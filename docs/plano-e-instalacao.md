@@ -31,11 +31,16 @@
 - Áudio e gerenciamento de energia, se viáveis.
 - Registrar limitações de GPU e codecs.
 
-### Fase 4 — interface InfoAND
-- Interface 2D leve, resolução nativa e operação por toque.
-- Inicialização direta na interface.
+### Fase 4 — interface InfoAND e Andy remoto
+- Interface 2D leve, resolução nativa (1280×800) e operação por toque.
+- Aplicar a identidade visual oficial InfoAND: navy `#142235`, navy secundário `#1b3048`, ciano `#28c5d8` e lima `#b6ed67`; tipografia DM Sans e Space Grotesk.
+- Iniciar diretamente na interface InfoAND, com navegação web e acesso ao Andy.
+- O agente de IA/serviço Andy permanece executando no `infoand-vnic`; o tablet não hospeda nem carrega o modelo de IA.
+- As respostas do Andy devem chegar progressivamente em tempo real pela rede (streaming verdadeiro, não texto simulado ou atualização por polling lento), com indicador de conexão, tratamento de queda/reconexão e autenticação.
+- Preferir HTTPS com streaming HTTP (SSE ou mecanismo já oferecido pela API existente). Usar WebSocket apenas se a API atual precisar de comunicação bidirecional, como voz ao vivo.
+- Não inventar endpoint nem alterar o serviço existente: antes de integrar, auditar a API real do Andy em `infoand-vnic`, seus caminhos, autenticação e suporte a streaming.
 - Navegador escolhido somente após medir memória e compatibilidade.
-- Serviços pesados podem ser acessados pela rede no servidor InfoAND.
+- Serviços pesados permanecem no servidor InfoAND.
 
 ### Fase 5 — imagem e procedimento de instalação
 Só produzir instruções de instalação depois de comprovar:
