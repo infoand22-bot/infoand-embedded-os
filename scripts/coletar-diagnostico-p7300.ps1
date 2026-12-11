@@ -5,6 +5,9 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+# O ADB pode escrever avisos/negativas de permissao em stderr. Isso deve ser registrado,
+# nao tratado como erro fatal pelo PowerShell 7.3+.
+$PSNativeCommandUseErrorActionPreference = $false
 
 if (-not (Test-Path -LiteralPath $Adb)) {
     throw "ADB not found at: $Adb. Adjust the -Adb parameter."
@@ -45,8 +48,17 @@ $commands = @(
 foreach ($item in $commands) {
     "`r`n========== $($item.Name) ==========" | Add-Content -Encoding UTF8 $Output
     "COMMAND: $($item.Cmd)" | Add-Content -Encoding UTF8 $Output
-    $result = & $Adb -s $Serial shell $item.Cmd 2>&1
-    $exit = $LASTEXITCODE
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        $result = & $Adb -s $Serial shell $item.Cmd 2>&1
+        $exit = $LASTEXITCODE
+    } catch {
+        $result = @($_.ToString())
+        $exit = if ($LASTEXITCODE -ne $null) { $LASTEXITCODE } else { 1 }
+    } finally {
+        $ErrorActionPreference = $previousPreference
+    }
     if ($null -eq $result -or $result.Count -eq 0) {
         "(no output)" | Add-Content -Encoding UTF8 $Output
     } else {
