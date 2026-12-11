@@ -33,7 +33,7 @@
 
 ### Fase 4 — interface InfoAND e Andy remoto
 - Interface 2D leve, resolução nativa (1280×800) e operação por toque.
-- Aplicar a identidade visual oficial InfoAND: navy `#142235`, navy secundário `#1b3048`, ciano `#28c5d8` e lima `#b6ed67`; tipografia DM Sans e Space Grotesk.
+- Aplicar a identidade visual oficial InfoAND: navy `#142235`, navy secundário `#1b3048`, ciano `#28c5d8` e lima `#b6ed67` e laranja complementar `#ff9f43`; tipografia DM Sans e Space Grotesk.
 - Iniciar diretamente na interface InfoAND, com navegação web e acesso ao Andy.
 - O agente de IA/serviço Andy permanece executando no `infoand-vnic`; o tablet não hospeda nem carrega o modelo de IA.
 - As respostas do Andy devem chegar progressivamente em tempo real pela rede (streaming verdadeiro, não texto simulado ou atualização por polling lento), com indicador de conexão, tratamento de queda/reconexão e autenticação.
