@@ -100,3 +100,43 @@ Fontes:
 
 A trilha Broadcom agora tem um candidato histórico concreto (BCM4330 B1 + firmware/NVRAM nomeados), mas não está liberada para Buildroot até comparar hashes e conteúdo com os arquivos do aparelho/ROM 7.1.2. A ABI ARMv7-A/VFPv3-D16 é confirmada para o build Android histórico, mas a escolha do ABI do userland Buildroot ainda exige verificar compatibilidade entre kernel, toolchain e bibliotecas.
 
+
+
+## Controladores SDHCI, Wi-Fi SDIO e memória DRAM
+
+A auditoria de `board-p5-sdhci.c` e `board-p5-memory.c` revelou detalhes que são essenciais para um kernel específico da placa.
+
+### Mapeamento SDHCI histórico
+
+A placa registra três controladores Tegra SDHCI:
+
+- **SDHCI 3:** marcado como `built_in=1` e barramento de 8 bits — candidato ao armazenamento interno eMMC.
+- **SDHCI 0:** fornece o dispositivo SDIO embutido e a notificação de presença de cartão usada pelo Wi-Fi.
+- **SDHCI 2:** usa GPIOs de detecção, proteção contra escrita e alimentação — caminho associado ao slot removível.
+
+Essa associação é extraída da configuração histórica de placa; o mapeamento físico final precisa ser comparado com os dispositivos reais do tablet.
+
+### Wi-Fi: pinos e sequência elétrica encontrados
+
+O código da placa configura:
+- habilitação WLAN: `TEGRA_GPIO_PQ2`;
+- IRQ WLAN: `TEGRA_GPIO_PS0`;
+- clock de 32 kHz obtido como `blink`;
+- ao ligar, habilita GPIO e aguarda 100 ms antes de habilitar o clock;
+- a função de reset do Wi-Fi é um no-op no código legado;
+- o Wi-Fi é apresentado ao driver como dispositivo `bcmdhd_wlan` ligado ao controlador SDHCI 0.
+
+### Divergência que impede fixar o chipset sem conferir os arquivos
+
+A configuração histórica `p5-common` declara `BOARD_WLAN_DEVICE_REV := bcm4330_b1`, mas o `board-p5-sdhci.c` declara uma CIS SDIO com vendor `0x02d0` e device `0x4329`; o defconfig genérico, por sua vez, contém `CONFIG_BCM4329=m` e não comprova a seleção do ramo BCM4330. São referências de árvores/configurações históricas que precisam ser reconciliadas com o módulo, firmware, NVRAM e identificação de hardware da ROM 7.1.2 que está no tablet.
+
+**Decisão:** não fixar ainda BCM4330 nem BCM4329 no Buildroot. Primeiro comparar os artefatos reais já preservados: `bcmdhd.ko`, firmware, NVRAM e logs/IDs do dispositivo.
+
+### Memória Tegra EMC
+
+O arquivo `board-p5-memory.c` contém uma tabela EMC específica identificada como **Samsung 300MHz**, com fabricante de memória `0x0101`. Isso é dado de inicialização de DRAM, não um ajuste cosmético de desempenho. Não substituir por timings de outra placa Tegra 2 nem editar frequências sem identificar os chips/revisão e validar o código de inicialização.
+
+Fontes:
+- [board-p5-sdhci.c](https://github.com/figue/android_kernel_samsung_p5_decatf/blob/aosp-lollipop-stable/arch/arm/mach-tegra/board-p5-sdhci.c)
+- [board-p5-memory.c](https://github.com/figue/android_kernel_samsung_p5_decatf/blob/aosp-lollipop-stable/arch/arm/mach-tegra/board-p5-memory.c)
+
