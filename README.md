@@ -25,6 +25,7 @@ Buildroot constrói o userland/root filesystem; ele não fornece automaticamente
 - [Mapa de hardware do kernel legado (LCD, toque e energia)](docs/mapa-hardware-kernel-legado-p7300.md)
 - [Auditoria aprofundada do kernel legado P5](docs/auditoria-kernel-p5-aprofundada.md)
 - [Plano de desenvolvimento e instalação segura](docs/plano-e-instalacao.md)
+- [Plano técnico de portabilidade P7300 — Buildroot, LCD, Melfas, Wi-Fi e boot](docs/plano-portabilidade-p7300.md)
 - [Interface InfoAND e integração remota do Andy](docs/interface-infoand-andy-remoto.md)
 - [Coleta segura via ADB no Windows](docs/coleta-de-diagnostico.md)
 - [Script de diagnóstico somente leitura](scripts/coletar-diagnostico-p7300.ps1)
