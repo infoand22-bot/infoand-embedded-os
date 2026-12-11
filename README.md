@@ -26,7 +26,7 @@ Buildroot constrói o userland/root filesystem; ele não fornece automaticamente
 - [Auditoria aprofundada do kernel legado P5](docs/auditoria-kernel-p5-aprofundada.md)
 - [Auditoria dos drivers LCD/backlight e Melfas](docs/auditoria-drivers-lcd-touch-p7300.md)
 - [Auditoria aprofundada CMC623, backlight e Melfas](docs/auditoria-cmc623-melfas-aprofundada-p7300.md)
-- [Plano técnico de portabilidade P7300 — Buildroot, LCD, Melfas, Wi-Fi e boot](docs/plano-portabilidade-p7300.md)
+- [Plano técnico de portabilidade P7300 — Buildroot, LCD, Melfas, Wi-Fi e boot](docs/plano-portabilidade-p7300.md)\n- [Preparação autenticada do Buildroot 2025.02.20](docs/preparacao-buildroot-p7300.md)\n- [Script de preparação/verificação do Buildroot](scripts/preparar-buildroot-p7300.sh)
 - [Plano de desenvolvimento e instalação segura](docs/plano-e-instalacao.md)
 - [Plano técnico de portabilidade P7300 — Buildroot, LCD, Melfas, Wi-Fi e boot](docs/plano-portabilidade-p7300.md)
 - [Interface InfoAND e integração remota do Andy](docs/interface-infoand-andy-remoto.md)
