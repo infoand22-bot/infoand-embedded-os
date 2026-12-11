@@ -22,6 +22,7 @@ Buildroot constrói o userland/root filesystem; ele não fornece automaticamente
 
 - [Compatibilidade do P7300](docs/compatibilidade-p7300.md)
 - [Inventário de drivers e componentes do P7300](docs/inventario-drivers-p7300.md)
+- [Mapa de hardware do kernel legado (LCD, toque e energia)](docs/mapa-hardware-kernel-legado-p7300.md)
 - [Plano de desenvolvimento e instalação segura](docs/plano-e-instalacao.md)
 - [Coleta segura via ADB no Windows](docs/coleta-de-diagnostico.md)
 - [Script de diagnóstico somente leitura](scripts/coletar-diagnostico-p7300.ps1)
