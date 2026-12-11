@@ -79,3 +79,17 @@ Isso não invalida a possibilidade de o usuário ter outros backups no Windows. 
 ## Segurança
 
 Nenhum procedimento deste documento grava partições. Não desbloquear bootloader, não usar Odin/fastboot/Recovery para instalar imagens e não sobrescrever Android enquanto kernel, device tree e restauração integral não estiverem validados.
+
+## Artefatos já fornecidos e analisados anteriormente
+
+Não solicitar novamente os mesmos arquivos ou uma coleta geral do aparelho. O histórico do trabalho registra:
+
+- ROM Android 7.1 específica do P7300: `aosp-7.1-p5-20171005.zip`, copiada para `Downloads\GT-P7300-recovery\aosp-7.1-p5-20171005.zip`; SHA-256 `467CEF2E71426B2BCF84063C98220884088B66E9E1C9CD486FF586C13AA02A4D`.
+- Recovery TWRP 3.0.2.0 específico do P7300: `twrp3020-20160927-p5.zip`, anteriormente em `C:\Users\Morgan\Downloads\GT-P7300-PACOTE\twrp3020-20160927-p5.zip`. O pacote contém `recovery/recovery.img` (4.775.936 bytes) e `recovery/hidden.img` (16.777.216 bytes). O recovery extraído teve SHA-256 `A1DDA7FEB5823FA3C398A2239CE811C857D5D0445F96772BF6A3E42C40383AE0`.
+- Em trabalho anterior com o conjunto donor/original foram extraídos 106 arquivos e conferidos os 106 hashes, sem divergências.
+- O kernel `zImage` desse conjunto tinha 9.867.776 bytes; a partição boot medida tinha 8.388.608 bytes. Portanto esse kernel não cabe nessa partição, mesmo sem ramdisk e cabeçalho. Não usar esse arquivo para montar uma imagem de boot.
+- O registro anterior também identificou pendências de kernel compacto, painel/CMC623 e HALs proprietárias; um DTB P5 de laboratório foi classificado como não inicializável. Nenhum flash foi realizado.
+- A pasta `/sdcard/TWRP` no aparelho foi descrita como contendo configurações, não um backup integral das partições. Isso é diferente dos 106 arquivos extraídos e verificados do conjunto donor/original.
+
+Observação de rastreabilidade: o histórico recuperado não expõe o caminho completo do diretório local que continha os 106 arquivos nem a listagem nominal dos 106 itens. Não inventar esse caminho ou afirmar que o conjunto está atualmente montado no ambiente. Os fatos e hashes acima, porém, já foram registrados e não devem ser pedidos novamente.
+
