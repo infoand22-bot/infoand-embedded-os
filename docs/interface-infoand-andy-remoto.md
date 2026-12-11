@@ -14,10 +14,11 @@ Usar o sistema visual oficial InfoAND, baseado na interface de referência do In
 | Navy secundário | `#1b3048` |
 | Ciano | `#28c5d8` |
 | Lima | `#b6ed67` |
+| Laranja de destaque | `#ff9f43` |
 | Tipografia de interface | DM Sans |
 | Tipografia de títulos | Space Grotesk |
 
-O visual deve ser leve, legível em 1280×800 e adequado a toque. Evitar efeitos, animações e sombras pesadas no hardware Tegra 2/1 GB RAM. Preservar a identidade e os elementos reconhecíveis do InfoAND, não criar uma marca visual paralela.
+O visual deve ser leve, legível em 1280×800 e adequado a toque. Evitar efeitos, animações e sombras pesadas no hardware Tegra 2/1 GB RAM. Usar o laranja `#ff9f43` como cor complementar de destaque — pequenos detalhes, ícones ativos, avisos leves e pontos de interação. Não substituir o ciano nem o lima, e evitar grandes áreas laranja. Preservar a identidade e os elementos reconhecíveis do InfoAND, não criar uma marca visual paralela.
 
 Texto de rodapé do Andy, quando houver rodapé:
 > Andy — seu parceiro de ideias e soluções da InfoAND.
