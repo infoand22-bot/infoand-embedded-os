@@ -75,3 +75,28 @@ O código da placa confirma:
 ## Estado
 
 Esta auditoria é análise estática de código-fonte. Não houve compilação, teste de boot no hardware nem alteração no tablet.
+
+
+## Cruzamento com a configuração histórica LineageOS/AOSP p5
+
+Também foram auditados os repositórios públicos de dispositivo `LineageOS/android_device_samsung_p5` e `LineageOS/android_device_samsung_p5-common`, branch `ics`. São referências históricas específicas de p5, não a configuração final da ROM Android 7.1.2 atualmente instalada.
+
+Fontes:
+- [BoardConfig.mk do p5](https://github.com/LineageOS/android_device_samsung_p5/blob/ics/BoardConfig.mk)
+- [BoardConfigCommon.mk do p5-common](https://github.com/LineageOS/android_device_samsung_p5-common/blob/ics/BoardConfigCommon.mk)
+- [p5-common.mk](https://github.com/LineageOS/android_device_samsung_p5-common/blob/ics/p5-common.mk)
+- [recovery.fstab do p5](https://github.com/LineageOS/android_device_samsung_p5/blob/ics/recovery.fstab)
+
+### Confirmações úteis
+
+- `BoardConfig.mk` usa `TARGET_PREBUILT_KERNEL`: o device tree histórico não compila nem fornece por si só o kernel. Isso confirma a necessidade de localizar o kernel prebuilt correto da ROM correspondente.
+- A ABI histórica é `armeabi-v7a`, secundária `armeabi`, ARMv7-A/Cortex-A9, VFPv3-D16, SMP.
+- A configuração comum identifica `BOARD_WLAN_DEVICE := bcmdhd` e `BOARD_WLAN_DEVICE_REV := bcm4330_b1`.
+- Firmware Wi-Fi esperado nessa configuração histórica: `fw_bcmdhd.bin`, `fw_bcmdhd_apsta.bin`, `fw_bcmdhd_p2p.bin`; NVRAM indicada como `/system/etc/wifi/nvram_net.txt`. Isso é uma referência muito mais específica que o defconfig genérico. Ainda é necessário comparar com os arquivos reais da ROM instalada antes de reutilizar.
+- A configuração de recovery histórica lista as partições eMMC por caminho `/dev/block/mmcblk0pN`: EFS p1, recovery p2, boot p3, system p4, cache p5, data p8 e preload p10. O histórico de medição já registrado indica boot de 8 MiB.
+- **Atenção:** esse fstab é uma referência histórica da árvore p5/ICS, não autorização para particionar ou gravar nada. A tabela real do tablet deve prevalecer e precisa ser lida em modo somente leitura antes de qualquer operação futura.
+
+### Consequência para a engenharia
+
+A trilha Broadcom agora tem um candidato histórico concreto (BCM4330 B1 + firmware/NVRAM nomeados), mas não está liberada para Buildroot até comparar hashes e conteúdo com os arquivos do aparelho/ROM 7.1.2. A ABI ARMv7-A/VFPv3-D16 é confirmada para o build Android histórico, mas a escolha do ABI do userland Buildroot ainda exige verificar compatibilidade entre kernel, toolchain e bibliotecas.
+
