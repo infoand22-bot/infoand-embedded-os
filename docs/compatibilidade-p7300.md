@@ -67,3 +67,20 @@ Antes de gerar device tree ou scripts de flash, obter do tablet e das fontes p5:
 5. nomes/IDs dos controladores de touchscreen, Wi-Fi, áudio e painel.
 
 Nenhuma partição deve ser apagada ou sobrescrita durante essa coleta.
+
+## Evidência extraída da configuração histórica do dispositivo
+
+Foi localizada a configuração pública LineageOS/CyanogenMod do GT-P7300 e sua configuração comum p5. Ela confirma parâmetros concretos usados no build Android histórico:
+
+- ABI `armeabi-v7a` e `armeabi` secundária.
+- Arquitetura ARMv7-A, CPU Cortex-A9 e FPU VFPv3-D16.
+- Plataforma `tegra` e SMP habilitado.
+- Wi-Fi Broadcom `bcmdhd`, com módulo e arquivos de firmware específicos.
+- A configuração histórica desabilitava WebGL (`ENABLE_WEBGL := false`), embora habilitasse o renderizador OpenGL do Android.
+- A configuração de dispositivo apontava para um kernel pré-compilado (`TARGET_PREBUILT_KERNEL`); portanto, esse repositório de device tree não entrega por si só um kernel Linux moderno pronto.
+
+Fontes consultadas:
+- [BoardConfig.mk do p5](https://github.com/LineageOS/android_device_samsung_p5/blob/ics/BoardConfig.mk)
+- [BoardConfigCommon.mk do p5-common](https://github.com/LineageOS/android_device_samsung_p5-common/blob/ics/BoardConfigCommon.mk)
+
+**Interpretação:** já temos uma referência útil para toolchain ARM32 e para identificar o Wi-Fi. Isso não comprova que o firmware Broadcom antigo seja diretamente utilizável no Linux atual, nem resolve painel, touchscreen, GPU ou boot. Os valores são de uma configuração Android antiga e não devem ser copiados automaticamente para o Buildroot.
