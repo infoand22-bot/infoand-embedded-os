@@ -98,7 +98,7 @@ Fontes:
 
 ### Consequência para a engenharia
 
-A trilha Broadcom agora tem um candidato histórico concreto (BCM4330 B1 + firmware/NVRAM nomeados), mas não está liberada para Buildroot até comparar hashes e conteúdo com os arquivos do aparelho/ROM 7.1.2. A ABI ARMv7-A/VFPv3-D16 é confirmada para o build Android histórico, mas a escolha do ABI do userland Buildroot ainda exige verificar compatibilidade entre kernel, toolchain e bibliotecas.
+A trilha Broadcom agora tem referências históricas concretas de firmware/NVRAM, mas há divergência entre BCM4330 B1, CIS SDIO 0x4329 e CONFIG_BCM4329 no defconfig genérico. Não escolher chipset nem firmware para Buildroot até comparar hashes e conteúdo com os arquivos do aparelho/ROM 7.1.2. A ABI ARMv7-A/VFPv3-D16 é confirmada para o build Android histórico, mas a escolha do ABI do userland Buildroot ainda exige verificar compatibilidade entre kernel, toolchain e bibliotecas.
 
 
 
