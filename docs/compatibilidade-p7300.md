@@ -45,9 +45,9 @@ A existência de suporte Tegra20 genérico **não prova** que o P7300 inicializa
 | Suspensão / bateria / carga | TPS6586x e mapa de reguladores P5 confirmados no código legado; sequência e consumo ainda a validar |
 | Modem 3G (P7300) | Não é requisito do primeiro protótipo |
 
-## Risco gráfico importante
+## Diretriz gráfica definida
 
-O Tegra 2 usa GPU ULP GeForce. Não devemos prometer aceleração gráfica moderna nem presumir que um driver proprietário Android funcionará em um Linux novo. O primeiro protótipo deve priorizar framebuffer/DRM e uma interface 2D leve; aceleração será investigada separadamente.
+A interface InfoAND será 2D leve como base. A GPU NVIDIA ULP GeForce/Tegra 2 será investigada apenas como aceleração opcional; o sistema não dependerá de OpenGL para iniciar ou operar. Não presumir que drivers proprietários Android funcionem em Linux. Ver [perfil gráfico leve](perfil-grafico-leve-p7300.md) para camadas, restrições e critérios de teste.
 
 ## Decisão técnica provisória
 
