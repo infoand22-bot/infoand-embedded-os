@@ -77,3 +77,16 @@ A integração só será considerada pronta quando, no próprio P7300:
 5. a autenticação funcionar sem credenciais fixas no cliente.
 
 Este documento define a arquitetura desejada. Não afirma que a integração já foi implementada ou testada.
+
+
+## Navegador obrigatório: InfoAND Browser existente
+
+O navegador do sistema será o **InfoAND Browser já desenvolvido**, cuja interface o mantenedor aprovou. Não substituir por Chromium genérico, navegador de terceiros ou uma nova interface improvisada.
+
+- Preservar a interface e a identidade visual já criadas para o InfoAND Browser.
+- O navegador será o cliente local para abrir os sistemas web InfoAND e conversar com o Andy remoto.
+- A integração no P7300 depende de validar compatibilidade do motor e dos componentes Android/WebView originais que já estavam em análise.
+- O fato de a interface estar aprovada não significa que o navegador esteja funcional no P7300/Linux neste momento. Não declarar compatibilidade nem funcionamento antes de teste real.
+- Respeitar a decisão de pausar novas alterações no Browser até concluir a engenharia reversa de `Browser.apk` e `webview.apk`. Não alterar seu código, API ou serviço no servidor como parte deste projeto sem autorização explícita.
+- Planejar a integração como componente do sistema InfoAND, mantendo o trabalho existente e corrigindo a causa real da falha em vez de recomeçar o navegador.
+
