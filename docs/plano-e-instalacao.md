@@ -39,7 +39,8 @@
 - As respostas do Andy devem chegar progressivamente em tempo real pela rede (streaming verdadeiro, não texto simulado ou atualização por polling lento), com indicador de conexão, tratamento de queda/reconexão e autenticação.
 - Preferir HTTPS com streaming HTTP (SSE ou mecanismo já oferecido pela API existente). Usar WebSocket apenas se a API atual precisar de comunicação bidirecional, como voz ao vivo.
 - Não inventar endpoint nem alterar o serviço existente: antes de integrar, auditar a API real do Andy em `infoand-vnic`, seus caminhos, autenticação e suporte a streaming.
-- Navegador escolhido somente após medir memória e compatibilidade.
+- Usar o InfoAND Browser já desenvolvido e aprovado; preservar sua interface. Não substituir por navegador genérico.
+- Antes da integração, concluir a análise autorizada de compatibilidade do Browser.apk/WebView original e testar o motor no ambiente-alvo. Não declarar funcionamento sem teste no P7300.
 - Serviços pesados permanecem no servidor InfoAND.
 
 ### Fase 5 — imagem e procedimento de instalação
