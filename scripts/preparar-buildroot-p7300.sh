@@ -5,6 +5,8 @@ VERSION="2025.02.20"
 BASE_URL="https://buildroot.org/downloads"
 ARCHIVE="buildroot-${VERSION}.tar.xz"
 WORKDIR="${1:-$PWD/.buildroot-src}"
+mkdir -p "$WORKDIR"
+WORKDIR="$(cd "$WORKDIR" && pwd)"
 DEST="${WORKDIR}/buildroot-${VERSION}"
 
 for cmd in curl xz tar gpg sha256sum; do
@@ -14,7 +16,6 @@ for cmd in curl xz tar gpg sha256sum; do
   }
 done
 
-mkdir -p "$WORKDIR"
 cd "$WORKDIR"
 
 if [[ ! -s "$ARCHIVE" ]]; then
