@@ -1,2 +1,34 @@
-# infoand-embedded-os
-Linux embarcado InfoAND para Samsung Galaxy Tab P7300 (Tegra 2 ARM32)
+# InfoAND Embedded OS — Samsung Galaxy Tab P7300
+
+Sistema Linux embarcado experimental para o Samsung Galaxy Tab 8.9 GT-P7300 (codinome **p5**, NVIDIA Tegra 2 / ARM32).
+
+## Direção fixa do projeto
+
+- **Base:** Buildroot.
+- **Alvo:** GT-P7300 / p5, Tegra 2 (ARMv7-A, Cortex-A9), 1 GB RAM.
+- **Interface:** touchscreen, inicialização em interface InfoAND leve.
+- **Uso principal:** aplicações web; serviços pesados podem ficar no servidor InfoAND.
+- **Android 7.1.2 atual:** preservar como sistema de recuperação até existir uma imagem Linux validada e um método de retorno testado.
+
+Não mudar de plataforma sem decisão explícita do mantenedor.
+
+## Estado atual
+
+**Fase 0 — levantamento de compatibilidade.** Este repositório ainda não contém uma ROM instalável. Não grave imagens genéricas no tablet.
+
+Buildroot constrói o userland/root filesystem; ele não fornece automaticamente o kernel, device tree, bootloader nem drivers específicos do P7300. Esses componentes precisam ser identificados e validados separadamente.
+
+## Documentos
+
+- [Compatibilidade do P7300](docs/compatibilidade-p7300.md)
+- [Plano de desenvolvimento e instalação segura](docs/plano-e-instalacao.md)
+
+## Critérios antes de qualquer instalação
+
+1. Identificar com precisão variante, bootloader, partições e método de recuperação.
+2. Obter e auditar fontes do kernel, device tree e configuração de hardware do p5.
+3. Validar boot de teste sem sobrescrever Android (quando o método do dispositivo permitir).
+4. Testar tela, toque, armazenamento, Wi-Fi, áudio, energia e suspensão.
+5. Só então gerar instruções específicas de instalação e restauração.
+
+**Regra de segurança:** nenhuma instrução de flash será publicada como executável até estar comprovada para o GT-P7300.
