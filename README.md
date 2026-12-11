@@ -24,6 +24,7 @@ Buildroot constrói o userland/root filesystem; ele não fornece automaticamente
 - [Inventário de drivers e componentes do P7300](docs/inventario-drivers-p7300.md)
 - [Mapa de hardware do kernel legado (LCD, toque e energia)](docs/mapa-hardware-kernel-legado-p7300.md)
 - [Plano de desenvolvimento e instalação segura](docs/plano-e-instalacao.md)
+- [Interface InfoAND e integração remota do Andy](docs/interface-infoand-andy-remoto.md)
 - [Coleta segura via ADB no Windows](docs/coleta-de-diagnostico.md)
 - [Script de diagnóstico somente leitura](scripts/coletar-diagnostico-p7300.ps1)
 
@@ -36,3 +37,6 @@ Buildroot constrói o userland/root filesystem; ele não fornece automaticamente
 5. Só então gerar instruções específicas de instalação e restauração.
 
 **Regra de segurança:** nenhuma instrução de flash será publicada como executável até estar comprovada para o GT-P7300.
+## Identidade visual e agente de IA
+
+A interface deve seguir o padrão visual oficial InfoAND. O agente Andy executa no servidor `infoand-vnic`; o P7300 funciona como terminal leve e recebe respostas transmitidas em tempo real pela rede. O modelo de IA não será executado localmente no tablet.
