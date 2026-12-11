@@ -37,6 +37,18 @@ Antes de habilitar aceleração, documentar:
 
 Não assumir suporte a Vulkan, OpenGL ES moderno, NEON ou qualquer recurso não comprovado. Não baixar ou instalar blobs aleatórios. Não incluir dependência obrigatória de Mesa/Panfrost: a GPU Tegra 2 não é Mali.
 
+
+## Evidência específica do Tegra 2
+
+A documentação upstream do Linux descreve o driver `drm/tegra` para Tegra20, incluindo host1x, KMS e blocos GR2D/GR3D. Isso é suporte da família SoC, não validação da placa P5: o painel RGB, CMC623, PWM, clocks, resets, reguladores e device tree ainda precisam ser portados.
+
+A documentação atual da Mesa lista NVIDIA Tegra a partir de Tegra K1 (Tegra124), não Tegra20. Assim, não assumir que Mesa forneça aceleração 3D para a ULP GeForce do P7300. GR3D fica experimental e fora dos requisitos. GR2D pode ser investigado separadamente, sem dependência no shell.
+
+Referências:
+- Kernel Linux DRM Tegra: https://docs.kernel.org/gpu/tegra.html
+- Mesa — plataformas e drivers: https://docs.mesa3d.org/systems.html
+- Auditoria detalhada: [auditoria gráfica Tegra 2](auditoria-grafica-tegra2-p7300.md)
+
 ## Plano de validação
 
 1. Construir primeiro uma sessão mínima sem aceleração 3D.
