@@ -6,7 +6,7 @@ Sistema Linux embarcado experimental para o Samsung Galaxy Tab 8.9 GT-P7300 (cod
 
 - **Base:** Buildroot.
 - **Alvo:** GT-P7300 / p5, Tegra 2 (ARMv7-A, Cortex-A9), 1 GB RAM.
-- **Interface:** touchscreen, inicialização em interface InfoAND leve.
+- **Interface:** touchscreen, 2D leve como base; 3D/GPU Tegra 2 apenas opcional após validação.
 - **Uso principal:** aplicações web; serviços pesados podem ficar no servidor InfoAND.
 - **Android 7.1.2 atual:** preservar como sistema de recuperação até existir uma imagem Linux validada e um método de retorno testado.
 
@@ -31,6 +31,7 @@ Buildroot constrói o userland/root filesystem; ele não fornece automaticamente
 - [Script de preparação/verificação do Buildroot](scripts/preparar-buildroot-p7300.sh)
 - [Plano de desenvolvimento e instalação segura](docs/plano-e-instalacao.md)
 - [Plano técnico de portabilidade P7300 — Buildroot, LCD, Melfas, Wi-Fi e boot](docs/plano-portabilidade-p7300.md)
+- [Perfil gráfico leve: 2D prioritário e 3D opcional](docs/perfil-grafico-leve-p7300.md)
 - [Interface InfoAND e integração remota do Andy](docs/interface-infoand-andy-remoto.md)
 - [Coleta segura via ADB no Windows](docs/coleta-de-diagnostico.md)
 - [Script de diagnóstico somente leitura](scripts/coletar-diagnostico-p7300.ps1)
