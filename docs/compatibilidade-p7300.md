@@ -35,14 +35,14 @@ A existência de suporte Tegra20 genérico **não prova** que o P7300 inicializa
 |---|---|
 | Bootloader / cadeia de boot | Não auditado nesta fase |
 | Device tree específico p5 | Localizar, comparar e validar |
-| Painel LCD e backlight | Driver e sequência elétrica a confirmar |
-| Touchscreen | Controlador, barramento e driver a confirmar |
+| Painel LCD e backlight | Samsung PLS, RGB paralelo, CMC623 e PWM confirmados no kernel legado; portabilidade ainda não validada |
+| Touchscreen | Melfas confirmado: I²C 0x48, bus 0, IRQ GPIO e alimentação GPIO; revisão/firmware ainda exigem validação |
 | eMMC / microSD | Identificar partições e suporte |
 | Wi-Fi / Bluetooth | Chipset, firmware e driver a confirmar |
-| Áudio / microfone | Codec, roteamento e driver a confirmar |
+| Áudio / microfone | WM8903/WM8753/TLV320AIC326X aparecem no defconfig legado; codec efetivo e roteamento P7300 ainda a validar |
 | Câmeras | Não é requisito inicial; suporte não confirmado |
 | GPU / aceleração 2D/3D | Alto risco; não assumir aceleração funcional |
-| Suspensão / bateria / carga | Driver e consumo a validar |
+| Suspensão / bateria / carga | TPS6586x e mapa de reguladores P5 confirmados no código legado; sequência e consumo ainda a validar |
 | Modem 3G (P7300) | Não é requisito do primeiro protótipo |
 
 ## Risco gráfico importante
@@ -84,3 +84,8 @@ Fontes consultadas:
 - [BoardConfigCommon.mk do p5-common](https://github.com/LineageOS/android_device_samsung_p5-common/blob/ics/BoardConfigCommon.mk)
 
 **Interpretação:** já temos uma referência útil para toolchain ARM32 e para identificar o Wi-Fi. Isso não comprova que o firmware Broadcom antigo seja diretamente utilizável no Linux atual, nem resolve painel, touchscreen, GPU ou boot. Os valores são de uma configuração Android antiga e não devem ser copiados automaticamente para o Buildroot.
+
+
+## Atualização após auditoria direta do kernel P5
+
+A árvore `figue/android_kernel_samsung_p5_decatf` na branch `aosp-lollipop-stable` identifica Linux 3.1.10. O código legado usa platform-data de placa, e não uma configuração DTS pronta. Foram confirmados o painel Samsung PLS em RGB paralelo com CMC623/PWM, o touchscreen Melfas e o PMIC TPS6586x. Há risco de atualização automática de firmware no probe do driver Melfas; não ativá-lo em testes iniciais sem isolar essa rotina e validar os binários. Consulte [auditoria aprofundada](auditoria-kernel-p5-aprofundada.md).
