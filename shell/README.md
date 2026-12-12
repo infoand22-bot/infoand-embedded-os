@@ -38,7 +38,7 @@ Do not run this configuration on the P7300 until its framebuffer device and pane
 ## Known gaps
 
 - No P5 DTS or working kernel integration.
-- No verified framebuffer or touchscreen on the tablet.
+- No verified framebuffer or touchscreen on the tablet; evdev code is implemented but not hardware-validated.
 - No persistent settings, file manager, Wi-Fi manager, audio, power management or browser engine integration.
 - No Buildroot product image.
 - This simulator is not an installable tablet image.
