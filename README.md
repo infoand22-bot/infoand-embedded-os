@@ -18,7 +18,7 @@ Não mudar de plataforma sem decisão explícita do mantenedor.
 
 A inspeção do BusyBox confirmou ELF ARM 32-bit, EABI5 soft-float e ARMv7-A. Este resultado valida a geração do userland de laboratório, não a inicialização no tablet. O perfil glibc/soft-float permanece provisório.
 
-**Próxima fase — fechar a plataforma de boot e a compatibilidade do userland.** Antes de gerar kernel/DTB ou imagem instalável, concluir a auditoria do bootloader/partições, reconciliar os recursos de placa P5 com drivers upstream e decidir a ABI final. O artefato atual não contém kernel, DTB, bootloader, drivers específicos, interface gráfica ou navegador.
+**Fase atual — protótipo UX e preparação do shell.** Foi criado um protótipo navegável para PC em `ui-prototype/`, seguindo a especificação InfoAND. Ele valida a estrutura visual e a navegação, mas ainda não usa LVGL nem controla hardware. Em paralelo, continuam pendentes a auditoria do bootloader/partições, a reconciliação dos recursos P5 com drivers upstream e a decisão da ABI final. O rootfs de laboratório não contém kernel, DTB, bootloader, drivers específicos ou navegador.
 
 Buildroot constrói o userland/root filesystem; ele não fornece automaticamente kernel, device tree, bootloader nem drivers específicos do P7300. Não grave imagens genéricas no tablet.
 
@@ -44,6 +44,8 @@ Buildroot constrói o userland/root filesystem; ele não fornece automaticamente
 - [Auditoria inicial do suporte upstream Tegra20 para o P5](docs/auditoria-upstream-tegra20-p5.md)
 - [Auditoria do painel P7300: CMC623, GPIOs, clocks e backlight](docs/auditoria-painel-cmc623-p7300.md)
 - [UX/UI e arquitetura funcional do InfoAND Embedded OS](docs/ux-ui-e-arquitetura-infoand-embedded-os.md)
+- [Protótipo navegável da interface InfoAND (PC)](ui-prototype/index.html)
+- [Instruções e limites do protótipo UX](ui-prototype/README.md)
 - [Interface InfoAND e integração remota do Andy](docs/interface-infoand-andy-remoto.md)
 - [Coleta segura via ADB no Windows](docs/coleta-de-diagnostico.md)
 - [Script de diagnóstico somente leitura](scripts/coletar-diagnostico-p7300.ps1)
