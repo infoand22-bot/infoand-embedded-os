@@ -56,6 +56,8 @@ Buildroot constrói o userland/root filesystem; ele não fornece automaticamente
 - [Build-base Linux 6.12.121 ARM32 Tegra20](docs/kernel-6.12-arm32-baseline.md)
 - [Workflow de compilação ARM32 Tegra20](.github/workflows/kernel-6.12-arm32.yml)
 - [Auditoria do painel P7300: CMC623, GPIOs, clocks e backlight](docs/auditoria-painel-cmc623-p7300.md)
+- [Auditoria K3 de portabilidade do kernel P5](docs/k3-auditoria-portabilidade-kernel-p5.md)
+- [Protocolo e estratégia segura do touchscreen Melfas P5](docs/k3-touchscreen-melfas-protocol-p5.md)
 - [UX/UI e arquitetura funcional do InfoAND Embedded OS](docs/ux-ui-e-arquitetura-infoand-embedded-os.md)
 - [Etapas de execução após a conclusão do kernel P5](docs/etapas-apos-kernel-p5.md)
 - [Protótipo navegável da interface InfoAND (PC)](ui-prototype/index.html)
