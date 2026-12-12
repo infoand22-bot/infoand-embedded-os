@@ -1,6 +1,10 @@
 # InfoAND Embedded OS — Samsung Galaxy Tab P7300
 
-Sistema Linux embarcado experimental para o Samsung Galaxy Tab 8.9 GT-P7300 (codinome **p5**, NVIDIA Tegra 2 / ARM32).
+**Produto-alvo:** sistema operacional InfoAND completo, utilizável e orientado à experiência do usuário para o Samsung Galaxy Tab 8.9 GT-P7300 (codinome **p5**, NVIDIA Tegra 2 / ARM32). Buildroot é a infraestrutura de construção, não o produto entregue.
+
+## Roadmap de produto
+
+A execução agora é organizada por marcos de produto: shell nativo, sistema base integrado, kernel e drivers P5, aplicativos, segurança e imagem homologada. Consulte [Roadmap de produto InfoAND Embedded OS](docs/roadmap-produto-infoand-embedded-os.md).
 
 ## Direção fixa do projeto
 
@@ -18,11 +22,13 @@ Não mudar de plataforma sem decisão explícita do mantenedor.
 
 A inspeção do BusyBox confirmou ELF ARM 32-bit, EABI5 soft-float e ARMv7-A. Este resultado valida a geração do userland de laboratório, não a inicialização no tablet. O perfil glibc/soft-float permanece provisório.
 
-**Fase atual — protótipo UX e preparação do shell.** Foi criado um protótipo navegável para PC em `ui-prototype/`, seguindo a especificação InfoAND. Ele valida a estrutura visual e a navegação, mas ainda não usa LVGL nem controla hardware. Em paralelo, continuam pendentes a auditoria do bootloader/partições, a reconciliação dos recursos P5 com drivers upstream e a decisão da ABI final. O rootfs de laboratório não contém kernel, DTB, bootloader, drivers específicos ou navegador.
+**Estado do produto — P0 parcial.** Existe um protótipo HTML navegável para revisão UX em PC, mas ainda não há shell nativo, rootfs de produto ou imagem inicializável. O próximo marco é o shell nativo executável e seu simulador desktop; depois ele será integrado à camada Buildroot de produto. Em paralelo, seguem a auditoria do bootloader/partições, a portabilidade dos drivers P5 e a decisão da ABI final. O rootfs de laboratório continua apenas como referência técnica.
 
 Buildroot constrói o userland/root filesystem; ele não fornece automaticamente kernel, device tree, bootloader nem drivers específicos do P7300. Não grave imagens genéricas no tablet.
 
 ## Documentos
+
+- [Roadmap de produto e critérios de aceite](docs/roadmap-produto-infoand-embedded-os.md)
 
 - [Compatibilidade do P7300](docs/compatibilidade-p7300.md)
 - [Inventário de drivers e componentes do P7300](docs/inventario-drivers-p7300.md)
