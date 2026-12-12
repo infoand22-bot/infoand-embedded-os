@@ -36,9 +36,9 @@ jobs:
           install -m 0644 kernel/p5/melfas/p5_melfas_i2c.c linux/drivers/input/touchscreen/
           install -m 0644 kernel/p5/melfas/p5_melfas_parser.c linux/drivers/input/touchscreen/
           install -m 0644 kernel/p5/melfas/p5_melfas_parser.h linux/drivers/input/touchscreen/
-          printf '\\n' >> linux/drivers/input/touchscreen/Kconfig
+          printf '\n' >> linux/drivers/input/touchscreen/Kconfig
           cat kernel/p5/melfas/Kconfig.fragment >> linux/drivers/input/touchscreen/Kconfig
-          printf '\\n' >> linux/drivers/input/touchscreen/Makefile
+          printf '\n' >> linux/drivers/input/touchscreen/Makefile
           cat kernel/p5/melfas/Makefile.fragment >> linux/drivers/input/touchscreen/Makefile
           tail -n 5 linux/drivers/input/touchscreen/Makefile
           install -m 0644 kernel/p5/melfas/samsung,p5-melfas.yaml \
@@ -56,8 +56,10 @@ jobs:
         working-directory: linux
         run: |
           make -j2 ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- \
-            drivers/input/touchscreen/p5_melfas.o
-          file drivers/input/touchscreen/p5_melfas.o
+            drivers/input/touchscreen/p5_melfas_i2c.o \
+            drivers/input/touchscreen/p5_melfas_parser.o
+          file drivers/input/touchscreen/p5_melfas_i2c.o \
+            drivers/input/touchscreen/p5_melfas_parser.o
 
       - name: Validate P5 Device Tree binding
         working-directory: linux
