@@ -1,0 +1,4 @@
+menu "InfoAND Embedded OS packages"
+source "$BR2_EXTERNAL_INFOAND_PATH/package/infoand-lvgl/Config.in"
+source "$BR2_EXTERNAL_INFOAND_PATH/package/infoand-shell/Config.in"
+endmenu
