@@ -139,3 +139,14 @@ A análise do driver legado `drivers/input/touchscreen/melfas_ts.c` identificou 
 No Linux 6.12.121 existem drivers Melfas MIP4 e MMS114-family, mas os protocolos e registradores não correspondem ao caminho de leitura legado identificado. Não associar o P5 a `melfas,mms114` ou `melfas,mip4_ts` sem prova do CI e do protocolo.
 
 Especificação completa: [Protocolo e estratégia segura do touchscreen Melfas P5](k3-touchscreen-melfas-protocol-p5.md).
+
+
+## Entrega de código — parser isolado do touchscreen
+
+Foi criado `kernel/p5/melfas/p5_melfas_parser.c` com parser puro dos relatórios de 5 bytes, sem I²C/GPIO/reset/firmware, e testes para press, release, rotação 270°, slot 10, IDs especiais, IDs inválidos e coordenadas fora da faixa.
+
+- Workflow: `.github/workflows/p5-melfas-parser.yml`.
+- GitHub Actions run: `49018614557`.
+- Resultado: **success**; compilação com `-Wall -Wextra -Werror -pedantic` e execução dos testes concluídas.
+
+Esse teste valida o parser isolado. Não equivale a compilar o driver dentro do kernel nem comprova o protocolo no hardware físico. O driver I²C, DTS, binding e validação de IRQ continuam pendentes.
