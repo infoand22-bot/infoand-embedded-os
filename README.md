@@ -14,9 +14,13 @@ Não mudar de plataforma sem decisão explícita do mantenedor.
 
 ## Estado atual
 
-**Fase 0 — levantamento de compatibilidade.** Este repositório ainda não contém uma ROM instalável. Não grave imagens genéricas no tablet.
+**Fase 1 — rootfs ARM32 de laboratório compilado e validado.** O workflow GitHub Actions `48970660371` concluiu com sucesso em 2026-12-12. O artefato `infoand-p5-lab-rootfs` contém `rootfs.tar` (3.840.000 bytes), configuração Buildroot, commit da fonte e metadados. O SHA-256 interno do TAR foi conferido: `37f0a48e3a26c7b1a671a23bc72c70ca419624de44b645b0f7db7ee57977855c`.
 
-Buildroot constrói o userland/root filesystem; ele não fornece automaticamente o kernel, device tree, bootloader nem drivers específicos do P7300. Esses componentes precisam ser identificados e validados separadamente.
+A inspeção do BusyBox confirmou ELF ARM 32-bit, EABI5 soft-float e ARMv7-A. Este resultado valida a geração do userland de laboratório, não a inicialização no tablet. O perfil glibc/soft-float permanece provisório.
+
+**Próxima fase — fechar a plataforma de boot e a compatibilidade do userland.** Antes de gerar kernel/DTB ou imagem instalável, concluir a auditoria do bootloader/partições, reconciliar os recursos de placa P5 com drivers upstream e decidir a ABI final. O artefato atual não contém kernel, DTB, bootloader, drivers específicos, interface gráfica ou navegador.
+
+Buildroot constrói o userland/root filesystem; ele não fornece automaticamente kernel, device tree, bootloader nem drivers específicos do P7300. Não grave imagens genéricas no tablet.
 
 ## Documentos
 
