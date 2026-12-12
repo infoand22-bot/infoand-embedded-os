@@ -1,0 +1,8 @@
+config TOUCHSCREEN_P5_MELFAS
+	tristate "Samsung P5 legacy Melfas touchscreen"
+	depends on I2C
+	depends on INPUT
+	help
+	  Support the five-byte legacy Melfas touch event protocol used by
+	  the Samsung Galaxy Tab GT-P7300 (P5). This driver performs event
+	  reads only; it does not update firmware or configure the controller.
