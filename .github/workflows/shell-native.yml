@@ -1,0 +1,52 @@
+name: InfoAND native shell — desktop build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "shell/**"
+      - ".github/workflows/shell-native.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-desktop-shell:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build build-essential libsdl2-dev
+
+      - name: Configure native shell
+        run: cmake -S shell -B build -G Ninja -DINFOAND_DESKTOP=ON -DINFOAND_FBDEV=OFF -DCMAKE_BUILD_TYPE=Release
+
+      - name: Compile LVGL and InfoAND shell
+        run: cmake --build build --parallel 2
+
+      - name: Verify executable
+        run: |
+          test -x build/infoand-shell
+          file build/infoand-shell
+          ldd build/infoand-shell
+
+      - name: Package desktop simulator
+        run: |
+          mkdir -p out
+          cp build/infoand-shell out/
+          cp shell/lv_conf.h out/
+          sha256sum out/infoand-shell > out/SHA256SUMS
+          printf '%s\n' "LVGL v9.2.2" "Desktop simulator only; not a P5 target image." > out/BUILD-LIMITATIONS.txt
+
+      - name: Upload desktop simulator
+        uses: actions/upload-artifact@v4
+        with:
+          name: infoand-shell-desktop-simulator
+          path: out/
+          if-no-files-found: error
+          retention-days: 30
