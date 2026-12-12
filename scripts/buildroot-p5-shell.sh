@@ -31,7 +31,7 @@ make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" olddefconfig
 
 for symbol in \
   BR2_arm BR2_cortex_a9 BR2_ARM_EABI BR2_ARM_SOFT_FLOAT \
-  BR2_PACKAGE_INFOAND_SHELL BR2_PACKAGE_INFOAND_LVGL BR2_TARGET_ROOTFS_TAR; do
+  BR2_INSTALL_LIBSTDCPP BR2_PACKAGE_INFOAND_SHELL BR2_PACKAGE_INFOAND_LVGL BR2_TARGET_ROOTFS_TAR; do
   grep -qx "$symbol=y" "$OUTPUT_DIR/.config" || {
     echo "ERRO: opção obrigatória ausente: $symbol" >&2
     exit 3
