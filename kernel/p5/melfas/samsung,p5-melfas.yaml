@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/input/touchscreen/samsung,p5-melfas.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: Samsung P5 legacy Melfas touchscreen controller
+
+maintainers:
+  - InfoAND Embedded OS <opensource@infoand.example>
+
+description:
+  The Samsung GT-P7300 P5 uses a legacy Melfas controller with a
+  five-byte event report read from register 0x10. This is not the
+  Melfas MMS114 or MIP4 protocol.
+
+allOf:
+  - $ref: touchscreen.yaml#
+
+properties:
+  compatible:
+    const: samsung,p5-melfas
+
+  reg:
+    maxItems: 1
+
+  interrupts:
+    maxItems: 1
+    description: Active-low interrupt from the touchscreen controller.
+
+  touchscreen-size-x:
+    const: 1280
+
+  touchscreen-size-y:
+    const: 800
+
+required:
+  - compatible
+  - reg
+  - interrupts
+  - touchscreen-size-x
+  - touchscreen-size-y
+
+additionalProperties: false
+
+examples:
+  - |
+    i2c {
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        touchscreen@48 {
+            compatible = "samsung,p5-melfas";
+            reg = <0x48>;
+            interrupt-parent = <&gpio>;
+            interrupts = <190 8>;
+            touchscreen-size-x = <1280>;
+            touchscreen-size-y = <800>;
+        };
+    };
+...
