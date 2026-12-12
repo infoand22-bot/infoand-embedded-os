@@ -1,0 +1,214 @@
+#include <stdio.h>
+#include <string.h>
+#include "lvgl.h"
+#include "infoand_ui.h"
+
+#define C_NAVY       0x142235
+#define C_NAVY2      0x1B3048
+#define C_PANEL      0x20364E
+#define C_CYAN       0x28C5D8
+#define C_LIME       0xB6ED67
+#define C_ORANGE     0xFF9F43
+#define C_TEXT       0xF4F7FB
+#define C_MUTED      0xAAB8C8
+#define C_LINE       0x34485E
+
+static lv_obj_t * content;
+static lv_obj_t * page_title;
+static lv_obj_t * page_subtitle;
+static lv_obj_t * page_body;
+static lv_obj_t * nav_buttons[6];
+static const char * page_names[] = {"Painel", "Browser", "Andy", "Arquivos", "Rede", "Configurações"};
+static const char * page_subtitles[] = {
+    "Seu espaço de trabalho",
+    "Navegador InfoAND",
+    "Assistente remoto InfoAND",
+    "Arquivos deste dispositivo",
+    "Conectividade do P5",
+    "Preferências do sistema"
+};
+
+static lv_color_t color(uint32_t hex) { return lv_color_hex(hex); }
+
+static void label(lv_obj_t * parent, const char * value, uint32_t hex, const lv_font_t * font)
+{
+    lv_obj_t * item = lv_label_create(parent);
+    lv_label_set_text(item, value);
+    lv_obj_set_style_text_color(item, color(hex), 0);
+    lv_obj_set_style_text_font(item, font, 0);
+}
+
+static lv_obj_t * panel(lv_obj_t * parent)
+{
+    lv_obj_t * box = lv_obj_create(parent);
+    lv_obj_set_width(box, LV_PCT(100));
+    lv_obj_set_height(box, LV_SIZE_CONTENT);
+    lv_obj_set_style_bg_color(box, color(C_NAVY2), 0);
+    lv_obj_set_style_border_color(box, color(C_LINE), 0);
+    lv_obj_set_style_border_width(box, 1, 0);
+    lv_obj_set_style_radius(box, 14, 0);
+    lv_obj_set_style_pad_all(box, 20, 0);
+    lv_obj_set_style_pad_row(box, 12, 0);
+    lv_obj_set_flex_flow(box, LV_FLEX_FLOW_COLUMN);
+    return box;
+}
+
+static void clear_body(void)
+{
+    if(page_body) lv_obj_delete(page_body);
+    page_body = lv_obj_create(content);
+    lv_obj_set_width(page_body, LV_PCT(100));
+    lv_obj_set_height(page_body, LV_SIZE_CONTENT);
+    lv_obj_set_style_bg_opa(page_body, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_border_width(page_body, 0, 0);
+    lv_obj_set_style_pad_all(page_body, 0, 0);
+    lv_obj_set_style_pad_row(page_body, 16, 0);
+    lv_obj_set_flex_flow(page_body, LV_FLEX_FLOW_COLUMN);
+}
+
+static void add_card(const char * title, const char * description, const char * state)
+{
+    lv_obj_t * card = panel(page_body);
+    label(card, title, C_TEXT, &lv_font_montserrat_20);
+    label(card, description, C_MUTED, &lv_font_montserrat_14);
+    label(card, state, C_ORANGE, &lv_font_montserrat_14);
+}
+
+static void show_page(unsigned page)
+{
+    if(page > 5) return;
+    lv_label_set_text(page_title, page_names[page]);
+    lv_label_set_text(page_subtitle, page_subtitles[page]);
+    for(unsigned i = 0; i < 6; i++) {
+        lv_obj_set_style_bg_color(nav_buttons[i], color(i == page ? C_NAVY2 : C_NAVY), 0);
+        lv_obj_set_style_border_color(nav_buttons[i], color(i == page ? C_CYAN : C_NAVY), 0);
+    }
+    clear_body();
+
+    if(page == 0) {
+        add_card("InfoAND Browser", "Navegação web integrada ao sistema.", "Integração Linux ARM32 ainda não validada");
+        add_card("Andy", "Assistente executado no servidor InfoAND.", "Aguardando integração segura da API");
+        add_card("Arquivos", "Gerenciamento do armazenamento local.", "Backend de arquivos pendente");
+        add_card("Rede", "Wi-Fi, conexão e serviços.", "BCM4330: driver, firmware e NVRAM pendentes");
+        add_card("Sistema P5", "Tela 1280×800 · Tegra 2 · ARMv7-A.", "Portabilidade de hardware em andamento");
+    }
+    else if(page == 1) {
+        add_card("InfoAND Browser", "O navegador Android existente não é tratado como binário Linux.", "Motor Linux ARM32 e integração pendentes");
+    }
+    else if(page == 2) {
+        add_card("Andy remoto", "O processamento de IA permanece no servidor infoand-vnic.", "HTTPS, autenticação e streaming ainda não integrados");
+    }
+    else if(page == 3) {
+        add_card("Armazenamento", "Arquivos e diretórios serão exibidos após integração do backend.", "Nenhuma operação de disco simulada");
+    }
+    else if(page == 4) {
+        add_card("Wi-Fi BCM4330", "Conectividade do tablet P5.", "Driver, firmware e NVRAM ainda não validados");
+        add_card("Rede segura", "DHCP, DNS e TLS.", "Serviços ainda não conectados");
+    }
+    else {
+        add_card("Tela e toque", "Resolução-alvo 1280×800; controles dimensionados para toque.", "Drivers LCD, CMC623 e touchscreen pendentes");
+        add_card("Energia e áudio", "Suspensão, bateria, volume e áudio.", "Hardware ainda não integrado");
+        add_card("Acessibilidade", "Contraste alto e navegação com foco visível.", "Preferências persistentes serão adicionadas");
+    }
+}
+
+static void nav_event(lv_event_t * event)
+{
+    unsigned page = (unsigned)(uintptr_t)lv_event_get_user_data(event);
+    show_page(page);
+}
+
+static void create_nav_button(lv_obj_t * parent, unsigned page)
+{
+    lv_obj_t * button = lv_button_create(parent);
+    nav_buttons[page] = button;
+    lv_obj_set_width(button, LV_PCT(100));
+    lv_obj_set_height(button, 58);
+    lv_obj_set_style_radius(button, 10, 0);
+    lv_obj_set_style_bg_color(button, color(page == 0 ? C_NAVY2 : C_NAVY), 0);
+    lv_obj_set_style_border_color(button, color(page == 0 ? C_CYAN : C_NAVY), 0);
+    lv_obj_set_style_border_width(button, 1, 0);
+    lv_obj_add_event_cb(button, nav_event, LV_EVENT_CLICKED, (void *)(uintptr_t)page);
+    lv_obj_t * text = lv_label_create(button);
+    lv_label_set_text(text, page_names[page]);
+    lv_obj_center(text);
+}
+
+void infoand_ui_create(void)
+{
+    lv_obj_t * screen = lv_screen_active();
+    lv_obj_set_style_bg_color(screen, color(C_NAVY), 0);
+    lv_obj_set_style_text_color(screen, color(C_TEXT), 0);
+
+    lv_obj_t * root = lv_obj_create(screen);
+    lv_obj_set_size(root, LV_PCT(100), LV_PCT(100));
+    lv_obj_set_style_bg_color(root, color(C_NAVY), 0);
+    lv_obj_set_style_border_width(root, 0, 0);
+    lv_obj_set_style_pad_all(root, 0, 0);
+    lv_obj_set_flex_flow(root, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_style_pad_row(root, 0, 0);
+
+    lv_obj_t * header = lv_obj_create(root);
+    lv_obj_set_width(header, LV_PCT(100));
+    lv_obj_set_height(header, 66);
+    lv_obj_set_style_bg_color(header, color(0x101C2B), 0);
+    lv_obj_set_style_border_color(header, color(C_LINE), 0);
+    lv_obj_set_style_radius(header, 0, 0);
+    lv_obj_set_style_pad_hor(header, 24, 0);
+    lv_obj_set_flex_flow(header, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(header, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    label(header, "InfoAND", C_CYAN, &lv_font_montserrat_24);
+    label(header, "P5  ·  ARM32  ·  Sistema em desenvolvimento", C_MUTED, &lv_font_montserrat_14);
+
+    lv_obj_t * main = lv_obj_create(root);
+    lv_obj_set_width(main, LV_PCT(100));
+    lv_obj_set_flex_grow(main, 1);
+    lv_obj_set_style_bg_opa(main, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_border_width(main, 0, 0);
+    lv_obj_set_style_pad_all(main, 0, 0);
+    lv_obj_set_flex_flow(main, LV_FLEX_FLOW_ROW);
+    lv_obj_set_style_pad_column(main, 0, 0);
+
+    lv_obj_t * sidebar = lv_obj_create(main);
+    lv_obj_set_width(sidebar, 220);
+    lv_obj_set_height(sidebar, LV_PCT(100));
+    lv_obj_set_style_bg_color(sidebar, color(0x17283B), 0);
+    lv_obj_set_style_border_color(sidebar, color(C_LINE), 0);
+    lv_obj_set_style_radius(sidebar, 0, 0);
+    lv_obj_set_style_pad_all(sidebar, 12, 0);
+    lv_obj_set_style_pad_row(sidebar, 9, 0);
+    lv_obj_set_flex_flow(sidebar, LV_FLEX_FLOW_COLUMN);
+    for(unsigned i = 0; i < 6; i++) create_nav_button(sidebar, i);
+
+    content = lv_obj_create(main);
+    lv_obj_set_flex_grow(content, 1);
+    lv_obj_set_height(content, LV_PCT(100));
+    lv_obj_set_style_bg_opa(content, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_border_width(content, 0, 0);
+    lv_obj_set_style_pad_all(content, 28, 0);
+    lv_obj_set_style_pad_row(content, 10, 0);
+    lv_obj_set_flex_flow(content, LV_FLEX_FLOW_COLUMN);
+    page_title = lv_label_create(content);
+    lv_label_set_text(page_title, "Painel");
+    lv_obj_set_style_text_color(page_title, color(C_TEXT), 0);
+    lv_obj_set_style_text_font(page_title, &lv_font_montserrat_24, 0);
+    page_subtitle = lv_label_create(content);
+    lv_label_set_text(page_subtitle, "Seu espaço de trabalho");
+    lv_obj_set_style_text_color(page_subtitle, color(C_MUTED), 0);
+    lv_obj_set_style_text_font(page_subtitle, &lv_font_montserrat_16, 0);
+
+    page_body = NULL;
+    show_page(0);
+
+    lv_obj_t * footer = lv_obj_create(root);
+    lv_obj_set_width(footer, LV_PCT(100));
+    lv_obj_set_height(36);
+    lv_obj_set_style_bg_color(footer, color(C_NAVY), 0);
+    lv_obj_set_style_border_color(footer, color(C_LINE), 0);
+    lv_obj_set_style_radius(footer, 0, 0);
+    lv_obj_set_style_pad_hor(footer, 18, 0);
+    lv_obj_set_flex_flow(footer, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(footer, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    label(footer, "InfoAND Embedded OS · Shell nativo 0.1", C_MUTED, &lv_font_montserrat_14);
+    label(footer, "Andy — seu parceiro de ideias e soluções da InfoAND.", C_TEXT, &lv_font_montserrat_14);
+}
