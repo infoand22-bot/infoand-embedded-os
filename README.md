@@ -22,13 +22,17 @@ Não mudar de plataforma sem decisão explícita do mantenedor.
 
 A inspeção do BusyBox confirmou ELF ARM 32-bit, EABI5 soft-float e ARMv7-A. Este resultado valida a geração do userland de laboratório, não a inicialização no tablet. O perfil glibc/soft-float permanece provisório.
 
-**Estado do produto — P0 parcial.** Existe um protótipo HTML navegável para revisão UX em PC, mas ainda não há shell nativo, rootfs de produto ou imagem inicializável. O próximo marco é o shell nativo executável e seu simulador desktop; depois ele será integrado à camada Buildroot de produto. Em paralelo, seguem a auditoria do bootloader/partições, a portabilidade dos drivers P5 e a decisão da ABI final. O rootfs de laboratório continua apenas como referência técnica.
+**Estado do produto — shell nativo em validação.** O shell C/LVGL 9.2.2 já compila como simulador desktop SDL2 em GitHub Actions, com artefato publicado. A interface contém Painel, Browser, Andy, Arquivos, Rede e Configurações, com estados pendentes explícitos. Não é mais apenas um protótipo HTML.
+
+A camada `br2-external` foi criada com pacotes Buildroot para LVGL e InfoAND Shell. O alvo P5 usa framebuffer Linux e inclui descoberta de touchscreen via evdev (ABS_X/ABS_Y + BTN_TOUCH); a detecção ainda precisa ser validada no hardware real. Um workflow está compilando o rootfs ARM32 candidato. Esse rootfs, mesmo após compilar, não será uma imagem inicializável: ainda faltam kernel P5, DTS, bootloader, sequência CMC623/painel, validação do touchscreen e demais periféricos.
+
+O perfil glibc/soft-float continua provisório. A compilação desktop valida o código do shell e LVGL no host; não valida o framebuffer, evdev ou drivers do P7300.
 
 Buildroot constrói o userland/root filesystem; ele não fornece automaticamente kernel, device tree, bootloader nem drivers específicos do P7300. Não grave imagens genéricas no tablet.
 
 ## Documentos
 
-- [Roadmap de produto e critérios de aceite](docs/roadmap-produto-infoand-embedded-os.md)
+- [Roadmap de produto e critérios de aceite](docs/roadmap-produto-infoand-embedded-os.md)\n- [Shell nativo InfoAND: build e limitações](shell/README.md)\n- [Camada externa Buildroot e pacotes](br2-external/README.md)\n- [Defconfig candidato do shell P5](configs/p5_shell_candidate_defconfig)\n- [Workflow do rootfs candidato P5](.github/workflows/p5-shell-rootfs.yml)\n- [Workflow do simulador desktop](.github/workflows/shell-native.yml)
 
 - [Compatibilidade do P7300](docs/compatibilidade-p7300.md)
 - [Inventário de drivers e componentes do P7300](docs/inventario-drivers-p7300.md)
