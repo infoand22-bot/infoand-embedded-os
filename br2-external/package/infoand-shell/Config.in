@@ -1,0 +1,7 @@
+config BR2_PACKAGE_INFOAND_SHELL
+	bool "InfoAND native shell"
+	depends on BR2_USE_MMU
+	select BR2_PACKAGE_INFOAND_LVGL
+	help
+	  Native InfoAND Embedded OS user interface for Linux framebuffer.
+	  This package does not provide a P5 kernel, device tree or boot image.
