@@ -202,7 +202,7 @@ void infoand_ui_create(void)
 
     lv_obj_t * footer = lv_obj_create(root);
     lv_obj_set_width(footer, LV_PCT(100));
-    lv_obj_set_height(36);
+    lv_obj_set_height(footer, 36);
     lv_obj_set_style_bg_color(footer, color(C_NAVY), 0);
     lv_obj_set_style_border_color(footer, color(C_LINE), 0);
     lv_obj_set_style_radius(footer, 0, 0);
