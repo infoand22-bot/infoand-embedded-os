@@ -2,6 +2,9 @@
 #include <stdio.h>
 #include <time.h>
 #include "lvgl.h"
+#if defined(INFOAND_DESKTOP)
+#include <SDL.h>
+#endif
 #include "infoand_ui.h"
 
 #if defined(INFOAND_DESKTOP)
