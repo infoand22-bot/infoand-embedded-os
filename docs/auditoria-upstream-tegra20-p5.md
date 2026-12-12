@@ -104,3 +104,18 @@ Esses sinais são sequência de controle do circuito de imagem/painel, não deve
 ### Próxima etapa após esta extração
 
 Converter este inventário em tabela de bindings upstream: Tegra RGB/DRM, PWM, I²C-GPIO, reguladores TPS6586x e touchscreen somente após confirmar o CI Melfas/Iljin. Antes de escrever o DTS, auditar integralmente a sequência CMC623 de power-on, suspend, resume e shutdown, incluindo as diferenças por revisão de placa.
+
+## Sequência CMC623 observada no código legado
+
+A leitura de `cmc623_pre_resume()`, `__cmc623_resume()`, `lcd_power_off()` e `cmc623_shutdown()` confirma que a inicialização não é apenas ligar um backlight PWM:
+
+1. Coloca reset, alimentação do CMC623, bypass, sleep, shutdown do painel, MLCD_ON/MLCD_ON1 e BL_RESET em nível baixo.
+2. Aguarda 200 ms antes de habilitar as linhas MLCD_ON e MLCD_ON1.
+3. A variante Fujitsu e a variante S.LSI usam ordens e intervalos diferentes para liberar BYPASS, SLEEP e PWREN.
+4. O reset do CMC623 é pulsado; o código espera aproximadamente 5–6 ms após o nível baixo e mais 5–6 ms após liberar o reset.
+5. Depois escreve a tabela de inicialização correspondente à variante, aplica a configuração de imagem e só então libera LVDS_N_SHDN e agenda o backlight.
+6. O caminho de shutdown desliga BL_RESET, coloca SLEEP/BYPASS/PWREN e LVDS_N_SHDN em baixo, desabilita MLCD_ON1 e MLCD_ON e aguarda o intervalo definido no código.
+
+O código contém caminhos distintos para resume normal e para `lcd_power_on/off`, além de comentários e blocos condicionais antigos. Não consolidar esses caminhos numa sequência única por suposição. Antes de um driver novo, comparar todos os caminhos ativos de init, suspend, resume, shutdown e as diferenças por variante/revisão.
+
+**Decisão:** ainda não gerar DTS com `panel-simple`, `pwm-backlight` genérico ou reguladores fixos presumidos. Primeiro representar a sequência completa por estados e transições, validar a origem elétrica de cada rail e identificar o PWM real usado pelo backlight. O código legado é referência de comportamento, não prova de que cada GPIO/tempo pode ser copiado diretamente para o kernel moderno.
