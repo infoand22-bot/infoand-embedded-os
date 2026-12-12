@@ -92,3 +92,41 @@ Ordem de trabalho:
 ## Critério de saída K3
 
 K3 não será considerada concluída até existir um inventário rastreável, DTS P5 validado, kernel/DTB ARM32 compilados, hashes e tamanhos conferidos, e análise de compatibilidade com o bootloader. Nenhuma gravação/flash no tablet está autorizada nesta fase.
+
+
+## Inventário numérico GPIO — extração concluída nesta etapa
+
+Fontes adicionais consultadas na mesma branch legada `aosp-lollipop-stable`:
+
+- `arch/arm/mach-tegra/include/mach/gpio-p5.h`, blob `f8f5774226738ca1fe54bf201e931f7a0fe72fa7`.
+- `arch/arm/mach-tegra/gpio-names.h`, blob `cb3c5ce29c0fbca306f767889f2e8230432df1b7`.
+- `arch/arm/mach-tegra/board-p5.c`, blob `dd7bd1a99bbccca67b6fea763e1132d6f384fdb1`.
+
+Os números abaixo são os IDs legados `TEGRA_GPIO_P<PORT><BIT>` (offsets 0–255 do controlador Tegra20), calculados a partir das definições da própria árvore de origem. No DTS moderno, usar o controlador GPIO Tegra20 e confirmar o mapeamento de offsets no binding/driver da versão fixada; não copiar IDs de outros expansores GPIO.
+
+| Sinal | Macro legada | Offset Tegra20 | Uso / condição |
+|---|---|---:|---|
+| IMA_SLEEP | `GPIO_IMA_SLEEP` / PW0 | 176 | CMC623 |
+| IMA_BYPASS | `GPIO_IMA_BYPASS` / PZ4 | 204 | CMC623 |
+| IMA_PWREN | `GPIO_IMA_PWREN` / PQ4 | 132 | CMC623 |
+| LVDS_N_SHDN | `GPIO_LVDS_N_SHDN` / PC1 | 17 | CMC623 / painel |
+| MLCD_ON1 | `GPIO_MLCD_ON1` / PX0 | 184 | CMC623 |
+| IMA_N_RST | `GPIO_IMA_N_RST` / PN4 | 108 | CMC623 |
+| BL_RESET | `GPIO_BL_RESET` / PR5 | 141 | Revisões >= 9; revisões < 9 usam PK4 = 84 |
+| MLCD_ON | `GPIO_MLCD_ON` / PD0 | 24 | Revisões >= 6; revisões < 6 usam PI4 = 68 |
+| TOUCH_INT | `GPIO_TOUCH_INT` / PX6 | 190 | Entrada/IRQ Melfas |
+| TOUCH_EN | `GPIO_TOUCH_EN` / PJ2 | 74 | Enable de alimentação do touch |
+| TOUCH_ID | `GPIO_TOUCH_ID` / PH2 | 58 | Entrada de identificação, usada a partir da revisão 9 |
+
+A rotina legada configura TOUCH_EN como saída alta e TOUCH_INT como entrada. O dispositivo Melfas é registrado no I²C bus 0, endereço 0x48, com máximos X=799 e Y=1279. Em revisões anteriores a 9, o campo `gpio_touch_id` é fixado em software (0, exceto variante P5KORWIFI); a leitura física de TOUCH_ID ocorre a partir da revisão 9.
+
+### O que ainda não está autorizado a virar DTS final
+
+- O número de revisão física do tablet em mãos não foi obtido nesta sessão. Portanto, os GPIOs alternativos de BL_RESET e MLCD_ON permanecem condicionais.
+- O tipo CMC623 continua dependente de identificação da placa: o código escolhe 74,666667 MHz para S.LSI e 76 MHz para Fujitsu via parâmetro de boot `CMC623F`; não há confirmação física de qual componente está instalado.
+- O DTS deve representar polaridade, estado inicial e sequência de alimentação, não apenas listar números. A tabela acima não define por si só polaridades elétricas nem tempos de power sequencing.
+- O mapa de rails PMIC, clocks do painel e pinmux dos sinais ainda precisa de rastreamento completo.
+
+## Resultado incremental
+
+O bloqueio “mapeamento numérico dos GPIOs do painel e touchscreen” foi reduzido: os sinais acima têm origem e offset rastreados no código legado. O DTS completo continua bloqueado pelos pontos de revisão física, CMC623, polaridade/sequência e PMIC. Nenhum driver novo ou DTS foi inventado a partir de dados incompletos.
