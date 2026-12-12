@@ -1,0 +1,77 @@
+name: Kernel 6.12.121 ARM32 Tegra20 baseline
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/kernel-6.12-arm32.yml"
+      - "docs/kernel-6.12-arm32-baseline.md"
+
+permissions:
+  contents: read
+
+jobs:
+  build-tegra20-baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Install ARM32 build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential flex gcc-arm-linux-gnueabihf \
+            libssl-dev libelf-dev device-tree-compiler
+
+      - name: Fetch pinned Linux stable source
+        run: |
+          git clone --depth 1 --branch v6.12.121 \
+            https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux-stable.git linux
+          cd linux
+          actual="$(git rev-parse HEAD)"
+          expected="9d1a0a88d90ae4f45ec1a123b0a20ffd35ae54e4"
+          echo "Kernel tag: v6.12.121"
+          echo "Kernel commit: $actual"
+          test "$actual" = "$expected"
+
+      - name: Configure generic Tegra ARM32 baseline
+        working-directory: linux
+        run: |
+          make ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- tegra_defconfig
+          scripts/config --enable CONFIG_ARCH_TEGRA
+          scripts/config --enable CONFIG_DRM
+          scripts/config --enable CONFIG_DRM_TEGRA
+          scripts/config --enable CONFIG_OF
+          scripts/config --enable CONFIG_DEVTMPFS
+          scripts/config --enable CONFIG_DEVTMPFS_MOUNT
+          make ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- olddefconfig
+          cp .config ../kernel.config
+
+      - name: Build ARM32 zImage and Tegra device trees
+        working-directory: linux
+        run: |
+          make -j2 ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- zImage dtbs
+          mkdir -p ../out/dtbs
+          cp arch/arm/boot/zImage ../out/
+          find arch/arm/boot/dts -type f -name 'tegra20*.dtb' -exec cp {} ../out/dtbs/ \;
+          test -s ../out/zImage
+          test "$(find ../out/dtbs -type f -name '*.dtb' | wc -l)" -gt 0
+          cp ../kernel.config ../out/
+          git rev-parse HEAD > ../out/kernel-commit.txt
+          git describe --tags --exact-match > ../out/kernel-tag.txt
+          file ../out/zImage | tee ../out/zimage-file.txt
+          sha256sum ../out/zImage | tee ../out/SHA256SUMS
+          find ../out/dtbs -type f -name '*.dtb' -print0 | sort -z | xargs -0 sha256sum >> ../out/SHA256SUMS
+          {
+            echo "GENERIC TEGRA20 ARM32 BUILD — NOT A P5 IMAGE"
+            echo "Kernel tag: $(cat ../out/kernel-tag.txt)"
+            echo "Kernel commit: $(cat ../out/kernel-commit.txt)"
+            echo "No P5 DTS, CMC623, touchscreen, Wi-Fi, audio, bootloader or partition integration is included."
+            echo "Do not flash these files to a device."
+          } > ../out/BUILD-LIMITATIONS.txt
+
+      - name: Upload baseline artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: infoand-kernel-6.12.121-tegra20-baseline
+          path: out/
+          if-no-files-found: error
+          retention-days: 30
