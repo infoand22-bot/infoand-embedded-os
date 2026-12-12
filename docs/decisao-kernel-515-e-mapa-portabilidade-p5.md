@@ -10,18 +10,19 @@
 Manter duas referências distintas:
 
 - **Fonte de hardware P5:** `figue/android_kernel_samsung_p5_decatf`, branch `aosp-lollipop-stable`. É a referência para GPIOs, barramentos, timings, painel, CMC623, touch e demais particularidades da placa.
-- **Kernel-alvo de avaliação:** Linux **5.15.y ARM32**. É uma base candidata para portabilidade, não uma imagem pronta para o P7300.
+- **Kernel-alvo recomendado:** Linux **6.12.y ARM32**, por ser uma linha LTS ainda mantida e com suporte upstream Tegra20 documentado. Fixar uma tag/commit exato antes do build.
+- **Linux 5.15.y:** útil como referência comparativa, mas a série encerrou em 5.15.227 em 1º de dezembro de 2026 e foi marcada EOL pelo mantenedor. Não será a base de produto.
 - **Linux 4.4:** não foi localizada uma árvore P5 4.4 comprovada. Não será criada uma base 4.4 apenas por ser intermediária.
 
-A versão 5.15 deve ser fixada em um commit/tag exato antes de qualquer build. Não usar `master`, `stable` móvel ou uma árvore de fornecedor sem registrar origem e SHA.
+Não usar `master`, `stable` móvel ou árvore de fornecedor sem registrar origem e SHA. A escolha de 6.12 é uma decisão de engenharia inicial, sujeita a build ARM32 e validação de drivers; não significa suporte P5 pronto.
 
 ## 2. Achado importante: display Tegra20
 
-A documentação do kernel 5.15 confirma suporte do driver DRM Tegra a partir do Tegra20 e descreve o caminho KMS e os outputs. A interface RGB existe nas gerações anteriores ao Tegra124, portanto o Tegra20 é da família suportada.
+A documentação do kernel 6.12 confirma que o driver DRM Tegra suporta gerações desde Tegra20 e oferece infraestrutura Host1x/KMS com outputs RGB, HDMI e outros. A interface RGB existe nas gerações anteriores ao Tegra124, portanto o Tegra20 é da família suportada.
 
 Referências:
-- https://kernel.org/doc/html/v5.15/gpu/tegra.html
-- https://www.kernel.org/doc/html/v5.14/gpu/tegra.html
+- https://docs.kernel.org/6.12/gpu/tegra.html
+- https://www.kernel.org/doc/html/v5.15/gpu/tegra.html (referência histórica para comparação)
 
 Isso confirma que há infraestrutura upstream para o controlador Tegra20, mas **não** confirma que o painel do P5 funcione sem o circuito CMC623 e sua sequência específica.
 
@@ -33,7 +34,7 @@ Arquivo: `arch/arm/mach-tegra/board-p5-panel.c` (o cabeçalho interno do arquivo
 |---|---|---|
 | Saída | Tegra DC RGB paralelo | Mapear para DRM/KMS Tegra RGB |
 | Painel | 800 × 1280, framebuffer 32 bpp | Confirmar orientação e formato |
-| Barramento de pixels | 24 bits, MSB, ordem RED/BLUE, dithering ordenado | Conferir flags suportadas no driver 5.15 |
+| Barramento de pixels | 24 bits, MSB, ordem RED/BLUE, dithering ordenado | Conferir flags suportadas no driver 6.12 |
 | Sync | HSync e VSync negativos | Traduzir para flags de modo |
 | Variante S.LSI | 74.666667 MHz; HSync 16; VSync 3; HBP 90; VBP 12; HFP 48; VFP 4 | Variante A, sujeita à revisão real |
 | Variante Fujitsu | 76 MHz; HSync 16; VSync 8; HBP 90; VBP 30; HFP 48; VFP 10 | Variante B, não selecionar por suposição |
@@ -64,9 +65,9 @@ O nome do driver **não identifica sozinho o CI instalado**. O código legado co
 
 A seleção de um driver upstream, inclusive MMS114, fica bloqueada até identificar o componente exato e comparar protocolo, registradores, IRQ, reset e alimentação.
 
-## 4. Matriz de portabilidade para Linux 5.15
+## 4. Matriz de portabilidade para Linux 6.12
 
-| Bloco | Base upstream 5.15 | Trabalho P5 pendente | Situação |
+| Bloco | Base upstream 6.12 | Trabalho P5 pendente | Situação |
 |---|---|---|---|
 | Tegra20 SoC / clocks / GPIO | DTSI e drivers Tegra20 upstream | Conferir recursos e pinmux da placa | Parcial |
 | Host1x / display controller | DRM Tegra | DTS P5 e integração do painel | Candidato |
@@ -86,7 +87,7 @@ O DTS de outra placa Tegra20 (por exemplo PAZ00, Harmony ou Colibri) pode ser co
 
 Ordem obrigatória:
 
-1. Fixar uma release Linux 5.15.y e seu commit exato.
+1. Fixar uma release Linux 6.12.y e seu commit exato.
 2. Obter a árvore completa do kernel legado e registrar commit exato usado.
 3. Extrair para uma tabela os GPIOs, IRQs, buses, endereços, reguladores e dependências de energia de todos os dispositivos P5.
 4. Auditar o mapa de partições/bootloader e o limite de tamanho da partição boot. O kernel legado compilado anteriormente excedeu o tamanho conhecido da partição; não assumir que um kernel 5.15 caberá.
@@ -103,7 +104,7 @@ Não habilitar GPU 3D como requisito do shell. O primeiro shell InfoAND será 2D
 ## 7. Critérios de conclusão K1
 
 K1 só poderá ser marcada concluída quando houver:
-- commit/tag do kernel 5.15 fixado;
+- commit/tag do kernel 6.12 fixado;
 - commit do donor P5 fixado;
 - inventário de hardware rastreável aos arquivos de origem;
 - DTS P5 compilável e validado por ferramentas de Device Tree;
@@ -111,3 +112,15 @@ K1 só poderá ser marcada concluída quando houver:
 - relatório de tamanho/formato confrontado com o bootloader e mapa de partições.
 
 **Nenhuma instalação, gravação de partição, flash ou alteração no tablet está autorizada por este documento.** O Android 7.1.2 deve permanecer intacto até imagem completa, recuperação comprovada e autorização explícita do usuário.
+
+
+## 8. Estado de manutenção das versões
+
+Em 12/12/2026, o arquivo oficial kernel.org lista Linux 5.15.227 como EOL. O anúncio do mantenedor confirma que 5.15.227 foi a última versão da série. Por isso, 5.15 deixa de ser recomendação de base de produto.
+
+Linux 6.12 continua listado como linha longterm no kernel.org. A documentação 6.12 confirma o suporte genérico Tegra20 no DRM Tegra. Isso ainda não equivale a suporte específico ao Samsung P5.
+
+Fontes:
+- https://www.kernel.org/
+- https://lkml.rescloud.iu.edu/2612.0/00246.html
+- https://docs.kernel.org/6.12/gpu/tegra.html
