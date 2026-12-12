@@ -1,0 +1,22 @@
+# InfoAND P5 shell rootfs candidate.
+# NOT BOOTABLE: no P5 kernel, DTB, bootloader, panel sequence or input driver.
+# Keep the provisional lab ABI until hardware and vendor userspace requirements
+# are validated. This config is for package integration and cross-build only.
+
+BR2_arm=y
+BR2_cortex_a9=y
+BR2_ARM_EABI=y
+BR2_ARM_SOFT_FLOAT=y
+
+BR2_TOOLCHAIN_BUILDROOT=y
+BR2_TOOLCHAIN_BUILDROOT_GLIBC=y
+
+BR2_TARGET_GENERIC_HOSTNAME="infoand-p5"
+BR2_TARGET_GENERIC_ISSUE="InfoAND Embedded OS P5 - shell rootfs candidate, NOT BOOTABLE"
+BR2_ROOTFS_DEVICE_CREATION_DYNAMIC_DEVTMPFS=y
+BR2_SYSTEM_DHCP="eth0"
+BR2_TARGET_GENERIC_GETTY_PORT="tty1"
+
+BR2_PACKAGE_BUSYBOX=y
+BR2_PACKAGE_INFOAND_SHELL=y
+BR2_TARGET_ROOTFS_TAR=y
