@@ -191,3 +191,16 @@ LVGL é uma opção a validar por build ARM32, footprint, licenciamento e manute
 - Auditoria P5: [auditoria-upstream-tegra20-p5.md](auditoria-upstream-tegra20-p5.md)
 - Integração Andy: [interface-infoand-andy-remoto.md](interface-infoand-andy-remoto.md)
 - Perfil gráfico leve: [perfil-grafico-leve-p7300.md](perfil-grafico-leve-p7300.md)
+
+## 11. Verificação de integração LVGL no Buildroot fixado
+
+A consulta à árvore oficial Buildroot tag `2025.02.20` não encontrou um pacote `package/lvgl` (o caminho retorna 404 e o diretório `package/` não lista LVGL). Portanto, não habilitar uma opção inexistente no menuconfig nem presumir integração nativa.
+
+Se o protótipo LVGL for aprovado, será necessário adicionar uma receita Buildroot própria e reproduzível ou um br2-external do InfoAND, fixando uma versão/tag/commit do LVGL, checksum/fonte, opções de compilação e dependências. O pacote deve ser validado primeiro em simulador SDL no host e depois cruzado para ARM32 sem GPU. O backend de produção só será escolhido depois de existir um dispositivo de vídeo funcional: fbdev no protótipo inicial, ou DRM/KMS quando o driver Tegra/P5 estiver validado.
+
+Referências:
+- Árvore Buildroot 2025.02.20: https://github.com/buildroot/buildroot/tree/2025.02.20/package
+- LVGL Linux port: https://github.com/lvgl/lv_port_linux
+- LVGL documentação de Buildroot: https://lvgl.io/docs/open/integration/embedded_linux/distros/buildroot/app_deployment
+
+**Estado:** toolkit candidato identificado; pacote Buildroot próprio ainda não criado; nenhum binário de interface foi compilado.
