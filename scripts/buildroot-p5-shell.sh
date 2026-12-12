@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+BUILDROOT_DIR="${1:?Uso: $0 /caminho/buildroot-2025.02.20 [output-dir]}"
+OUTPUT_DIR="${2:-$PWD/output-p5-shell}"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DEFCONFIG="$REPO_ROOT/configs/p5_shell_candidate_defconfig"
+EXTERNAL="$REPO_ROOT/br2-external"
+VERSION="2025.02.20"
+
+[[ -f "$BUILDROOT_DIR/Makefile" ]] || { echo "ERRO: árvore Buildroot inválida." >&2; exit 2; }
+grep -Fqx "export BR2_VERSION := $VERSION" "$BUILDROOT_DIR/Makefile" || {
+  echo "ERRO: esperado Buildroot $VERSION; build cancelado." >&2
+  exit 2
+}
+[[ -f "$DEFCONFIG" && -f "$EXTERNAL/external.desc" ]] || {
+  echo "ERRO: defconfig ou árvore br2-external ausente." >&2
+  exit 2
+}
+
+mkdir -p "$OUTPUT_DIR"
+OUTPUT_DIR="$(cd "$OUTPUT_DIR" && pwd)"
+
+echo "== InfoAND P5 shell rootfs candidate =="
+echo "== Buildroot $VERSION =="
+echo "== ARMv7-A/Cortex-A9, EABI soft-float provisório =="
+echo "== Sem kernel, DTB, bootloader ou imagem de flash =="
+
+make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" BR2_DEFCONFIG="$DEFCONFIG" defconfig
+make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" olddefconfig
+
+for symbol in \
+  BR2_arm BR2_cortex_a9 BR2_ARM_EABI BR2_ARM_SOFT_FLOAT \
+  BR2_PACKAGE_INFOAND_SHELL BR2_PACKAGE_INFOAND_LVGL BR2_TARGET_ROOTFS_TAR; do
+  grep -qx "$symbol=y" "$OUTPUT_DIR/.config" || {
+    echo "ERRO: opção obrigatória ausente: $symbol" >&2
+    exit 3
+  }
+done
+
+if grep -q '^BR2_LINUX_KERNEL=y' "$OUTPUT_DIR/.config"; then
+  echo "ERRO: kernel não deve ser gerado neste artefato." >&2
+  exit 4
+fi
+
+make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" -j"${JOBS:-2}" rootfs-tar
+
+ROOTFS="$OUTPUT_DIR/images/rootfs.tar"
+[[ -s "$ROOTFS" ]] || { echo "ERRO: rootfs.tar não foi gerado." >&2; exit 5; }
+
+echo
+echo "ROOTFS CANDIDATO GERADO: $ROOTFS"
+sha256sum "$ROOTFS"
+echo "Não inicializável no P5. Não gravar no tablet."
