@@ -42,6 +42,7 @@ Buildroot constrói o userland/root filesystem; ele não fornece automaticamente
 - [Auditoria gráfica Tegra 2 — suporte Linux e limites Mesa](docs/auditoria-grafica-tegra2-p7300.md)
 - [Comparação de device tree Tegra20: P7300 versus PAZ00](docs/comparacao-devicetree-tegra20-p7300.md)
 - [Auditoria inicial do suporte upstream Tegra20 para o P5](docs/auditoria-upstream-tegra20-p5.md)
+- [Decisão de kernel 6.12 LTS e mapa de portabilidade P5](docs/decisao-kernel-515-e-mapa-portabilidade-p5.md)
 - [Auditoria do painel P7300: CMC623, GPIOs, clocks e backlight](docs/auditoria-painel-cmc623-p7300.md)
 - [UX/UI e arquitetura funcional do InfoAND Embedded OS](docs/ux-ui-e-arquitetura-infoand-embedded-os.md)
 - [Etapas de execução após a conclusão do kernel P5](docs/etapas-apos-kernel-p5.md)
