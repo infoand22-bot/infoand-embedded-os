@@ -56,3 +56,21 @@ O artefato `infoand-p5-lab-rootfs` contém:
 5. Não há kernel, DTB, imagem de boot ou flash.
 
 Mesmo aprovado, o TAR só prova a geração do rootfs. Não deve ser gravado no tablet nem confundido com imagem de boot.
+
+## Resultado executado — 2026-12-12
+
+Workflow GitHub Actions:
+- Run: [48970660371](https://github.com/infoand22-bot/infoand-embedded-os/actions/runs/48970660371)
+- Commit de configuração: `23146608b23b0624efe8af74817fa8d1055301ec`
+- Resultado: `success`; todas as etapas concluídas.
+- Artefato: `infoand-p5-lab-rootfs` (ID `16615879044`), disponível até 2027-01-11.
+- Pacote ZIP: 1.674.906 bytes.
+- `rootfs.tar`: 3.840.000 bytes.
+- SHA-256 do TAR: `37f0a48e3a26c7b1a671a23bc72c70ca419624de44b645b0f7db7ee57977855c` — verificação `sha256sum -c` aprovada.
+- BusyBox: ELF 32-bit LSB ARM, EABI5, ARMv7-A, soft-float; carregador dinâmico `/lib/ld-linux.so.3`.
+
+### Conclusão do marco
+
+Os critérios 1–5 desta etapa foram atendidos para o artefato de laboratório. A inspeção confirmou a arquitetura e o ABI declarados e que o pacote contém somente o rootfs/configuração/metadados, sem kernel, DTB ou imagem de boot. Isso **não** comprova boot no P7300, compatibilidade final do ABI com o navegador nem funcionamento de drivers/hardware.
+
+O perfil glibc + EABI soft-float continua provisório. Não instalar, gravar ou extrair este TAR diretamente em partições do tablet.
