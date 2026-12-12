@@ -58,6 +58,7 @@ Buildroot constrói o userland/root filesystem; ele não fornece automaticamente
 - [Auditoria do painel P7300: CMC623, GPIOs, clocks e backlight](docs/auditoria-painel-cmc623-p7300.md)
 - [Auditoria K3 de portabilidade do kernel P5](docs/k3-auditoria-portabilidade-kernel-p5.md)
 - [Protocolo e estratégia segura do touchscreen Melfas P5](docs/k3-touchscreen-melfas-protocol-p5.md)
+- [Parser C isolado do protocolo Melfas P5 e testes](kernel/p5/melfas/)
 - [UX/UI e arquitetura funcional do InfoAND Embedded OS](docs/ux-ui-e-arquitetura-infoand-embedded-os.md)
 - [Etapas de execução após a conclusão do kernel P5](docs/etapas-apos-kernel-p5.md)
 - [Protótipo navegável da interface InfoAND (PC)](ui-prototype/index.html)
