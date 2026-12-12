@@ -130,3 +130,12 @@ A rotina legada configura TOUCH_EN como saída alta e TOUCH_INT como entrada. O 
 ## Resultado incremental
 
 O bloqueio “mapeamento numérico dos GPIOs do painel e touchscreen” foi reduzido: os sinais acima têm origem e offset rastreados no código legado. O DTS completo continua bloqueado pelos pontos de revisão física, CMC623, polaridade/sequência e PMIC. Nenhum driver novo ou DTS foi inventado a partir de dados incompletos.
+
+
+## Touchscreen — protocolo e incompatibilidade upstream esclarecidos
+
+A análise do driver legado `drivers/input/touchscreen/melfas_ts.c` identificou um protocolo de eventos próprio do P5: leitura de 5 bytes a partir do registrador `0x10`, até 10 contatos e report IDs próprios. O código também contém caminho de atualização ISP/ISC, downloader MCS8000/MMS100 e atualização de firmware no probe. Esses caminhos foram explicitamente excluídos da estratégia de portabilidade.
+
+No Linux 6.12.121 existem drivers Melfas MIP4 e MMS114-family, mas os protocolos e registradores não correspondem ao caminho de leitura legado identificado. Não associar o P5 a `melfas,mms114` ou `melfas,mip4_ts` sem prova do CI e do protocolo.
+
+Especificação completa: [Protocolo e estratégia segura do touchscreen Melfas P5](k3-touchscreen-melfas-protocol-p5.md).
