@@ -13,6 +13,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: infoand-p5-shell-rootfs
+  cancel-in-progress: true
+
 jobs:
   build-p5-shell-rootfs:
     runs-on: ubuntu-24.04
