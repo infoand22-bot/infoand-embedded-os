@@ -98,7 +98,7 @@ int main(void)
         return 1;
     }
     const char * fbdev_path = getenv("INFOAND_FBDEV_DEVICE");
-    if(fbdev_path == NULL || fbdev_path[0] == '\\0') fbdev_path = "/dev/fb0";
+    if(fbdev_path == NULL || fbdev_path[0] == '\0') fbdev_path = "/dev/fb0";
     if(access(fbdev_path, W_OK) != 0) {
         perror("InfoAND: framebuffer device unavailable");
         return 1;
