@@ -41,6 +41,7 @@ Buildroot constrói o userland/root filesystem; ele não fornece automaticamente
 - [Perfil gráfico leve: 2D prioritário e 3D opcional](docs/perfil-grafico-leve-p7300.md)
 - [Auditoria gráfica Tegra 2 — suporte Linux e limites Mesa](docs/auditoria-grafica-tegra2-p7300.md)
 - [Comparação de device tree Tegra20: P7300 versus PAZ00](docs/comparacao-devicetree-tegra20-p7300.md)
+- [Auditoria inicial do suporte upstream Tegra20 para o P5](docs/auditoria-upstream-tegra20-p5.md)
 - [Auditoria do painel P7300: CMC623, GPIOs, clocks e backlight](docs/auditoria-painel-cmc623-p7300.md)
 - [Interface InfoAND e integração remota do Andy](docs/interface-infoand-andy-remoto.md)
 - [Coleta segura via ADB no Windows](docs/coleta-de-diagnostico.md)
