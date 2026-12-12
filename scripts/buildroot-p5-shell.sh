@@ -49,6 +49,18 @@ ROOTFS="$OUTPUT_DIR/images/rootfs.tar"
 [[ -s "$ROOTFS" ]] || { echo "ERRO: rootfs.tar não foi gerado." >&2; exit 5; }
 
 echo
+CHECK_DIR="$OUTPUT_DIR/shell-rootfs-check"
+mkdir -p "$CHECK_DIR"
+tar -xf "$ROOTFS" -C "$CHECK_DIR"
+SHELL_BIN="$CHECK_DIR/usr/bin/infoand-shell"
+[[ -x "$SHELL_BIN" ]] || { echo "ERRO: infoand-shell não foi instalado no rootfs." >&2; exit 6; }
+readelf -h "$SHELL_BIN" | grep -Eq 'Machine:.*ARM' || {
+  echo "ERRO: infoand-shell não é ELF ARM." >&2
+  file "$SHELL_BIN" >&2
+  exit 7
+}
+file "$SHELL_BIN" | tee "$OUTPUT_DIR/infoand-shell-elf.txt"
+
 echo "ROOTFS CANDIDATO GERADO: $ROOTFS"
 sha256sum "$ROOTFS"
 echo "Não inicializável no P5. Não gravar no tablet."
