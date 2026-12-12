@@ -44,6 +44,7 @@ Buildroot constrói o userland/root filesystem; ele não fornece automaticamente
 - [Auditoria inicial do suporte upstream Tegra20 para o P5](docs/auditoria-upstream-tegra20-p5.md)
 - [Auditoria do painel P7300: CMC623, GPIOs, clocks e backlight](docs/auditoria-painel-cmc623-p7300.md)
 - [UX/UI e arquitetura funcional do InfoAND Embedded OS](docs/ux-ui-e-arquitetura-infoand-embedded-os.md)
+- [Etapas de execução após a conclusão do kernel P5](docs/etapas-apos-kernel-p5.md)
 - [Protótipo navegável da interface InfoAND (PC)](ui-prototype/index.html)
 - [Instruções e limites do protótipo UX](ui-prototype/README.md)
 - [Interface InfoAND e integração remota do Andy](docs/interface-infoand-andy-remoto.md)
