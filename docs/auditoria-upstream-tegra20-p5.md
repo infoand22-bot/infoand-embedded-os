@@ -50,3 +50,57 @@ A auditoria não identificou ainda um driver upstream diretamente reutilizável 
 Extrair do kernel legado P5 os dados de placa necessários ao display e touchscreen e montar uma tabela de correspondência com os bindings/drivers upstream: controlador, endereço/bus, IRQ, GPIOs, reguladores, clocks, sequência de power-on/off e parâmetros de painel. Só depois escrever o primeiro DTS P5 compilável para validação estática.
 
 Nenhum comando de flash ou alteração no tablet faz parte desta etapa.
+
+## Extração direta dos arquivos de placa P5 do kernel legado
+
+Fonte consultada: `figue/android_kernel_samsung_p5_decatf`, branch `aosp-lollipop-stable`. Os valores abaixo são dados de código legado, ainda sujeitos à confirmação da revisão física e à comparação com a placa real.
+
+### Display e CMC623
+
+- Resolução de framebuffer e modo legado: 800 × 1280, 32 bpp.
+- Saída Tegra: RGB paralelo, 24 bits, alinhamento MSB, ordem RED/BLUE, dithering ordenado.
+- Sincronismos: H/V negativos.
+- Variante S.LSI: pixel clock 74.666.667 Hz; HSync 16, VSync 3; H back porch 90, V back porch 12; H front porch 48, V front porch 4.
+- Variante Fujitsu: pixel clock 76.000.000 Hz; HSync 16, VSync 8; H back porch 90, V back porch 30; H front porch 48, V front porch 10.
+- O código seleciona a variante Fujitsu quando o parâmetro de boot `CMC623F` ativa `cmc623_current_type=1`; caso contrário usa S.LSI.
+- CMC623: I²C bus 10 (I²C por GPIO), endereço 0x38, nome de dispositivo `image_convertor`.
+- Bus 10: SCL = `GPIO_IMAGE_I2C_SCL` (Tegra PC6); SDA = `GPIO_IMAGE_I2C_SDA` (Tegra PZ3).
+- O kernel legado registra também `sec_cmc623` e `cmc623_pwm_bl` como dispositivos de plataforma.
+
+### Sinais CMC623 / painel
+
+Macros encontrados em `gpio-p5.h` e usados por `cmc623.c`:
+- IMA_SLEEP = Tegra PW0.
+- IMA_BYPASS = Tegra PZ4.
+- IMA_PWREN = Tegra PQ4.
+- IMA_N_RST = Tegra PN4.
+- LVDS_N_SHDN = Tegra PC1.
+- MLCD_ON1 = Tegra PX0.
+- MLCD_ON = Tegra PD0; em revisão `system_rev < 6`, o código troca para Tegra PI4.
+- BL_RESET = Tegra PR5; em revisão `system_rev < 9`, o código troca para Tegra PK4.
+
+Esses sinais são sequência de controle do circuito de imagem/painel, não devem ser convertidos automaticamente em polaridades/estados de DTS sem auditar cada transição e dependência elétrica.
+
+### Touchscreen
+
+- Driver legado: `melfas_ts.c`, cliente I²C `melfas-ts`, bus 0, endereço 0x48.
+- IRQ: `GPIO_TOUCH_INT` = Tegra PX6.
+- Enable: `GPIO_TOUCH_EN` = Tegra PJ2.
+- SCL/SDA de touch: Tegra PC4 / PC5.
+- Coordenadas: X 0–799, Y 0–1279; pressão/largura até 255.
+- Touch ID: Tegra PH2 em revisões a partir de 0x9; revisões anteriores usam valor fixo no código (com exceção de variante regional).
+
+**Bloqueio de segurança confirmado:** o probe do driver legado lê versões e pode executar `firmware_update()`; os caminhos de atualização distinguem painel Melfas e Iljin. Portanto, o hardware não deve ser identificado apenas pelo nome do driver. A futura implementação Linux deve ser somente leitura/eventos, sem firmware downloader, sem ISP/ISC e sem gravação no controlador.
+
+### Arquivos de origem
+
+- [board-p5-panel.c](https://github.com/figue/android_kernel_samsung_p5_decatf/blob/aosp-lollipop-stable/arch/arm/mach-tegra/board-p5-panel.c)
+- [board-p5-gpioi2c.c](https://github.com/figue/android_kernel_samsung_p5_decatf/blob/aosp-lollipop-stable/arch/arm/mach-tegra/board-p5-gpioi2c.c)
+- [board-p5.c](https://github.com/figue/android_kernel_samsung_p5_decatf/blob/aosp-lollipop-stable/arch/arm/mach-tegra/board-p5.c)
+- [gpio-p5.h](https://github.com/figue/android_kernel_samsung_p5_decatf/blob/aosp-lollipop-stable/arch/arm/mach-tegra/include/mach/gpio-p5.h)
+- [cmc623.c](https://github.com/figue/android_kernel_samsung_p5_decatf/blob/aosp-lollipop-stable/drivers/video/tegra/cmc623.c)
+- [melfas_ts.c](https://github.com/figue/android_kernel_samsung_p5_decatf/blob/aosp-lollipop-stable/drivers/input/touchscreen/melfas_ts.c)
+
+### Próxima etapa após esta extração
+
+Converter este inventário em tabela de bindings upstream: Tegra RGB/DRM, PWM, I²C-GPIO, reguladores TPS6586x e touchscreen somente após confirmar o CI Melfas/Iljin. Antes de escrever o DTS, auditar integralmente a sequência CMC623 de power-on, suspend, resume e shutdown, incluindo as diferenças por revisão de placa.
