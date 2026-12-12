@@ -1,0 +1,5 @@
+config BR2_PACKAGE_INFOAND_LVGL
+	bool "InfoAND LVGL graphics library"
+	help
+	  LVGL 9.2.2, pinned to an upstream commit and configured for
+	  the InfoAND Embedded OS framebuffer interface.
