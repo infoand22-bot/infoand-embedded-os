@@ -36,8 +36,11 @@ jobs:
           install -m 0644 kernel/p5/melfas/p5_melfas_i2c.c linux/drivers/input/touchscreen/
           install -m 0644 kernel/p5/melfas/p5_melfas_parser.c linux/drivers/input/touchscreen/
           install -m 0644 kernel/p5/melfas/p5_melfas_parser.h linux/drivers/input/touchscreen/
+          printf '\\n' >> linux/drivers/input/touchscreen/Kconfig
           cat kernel/p5/melfas/Kconfig.fragment >> linux/drivers/input/touchscreen/Kconfig
+          printf '\\n' >> linux/drivers/input/touchscreen/Makefile
           cat kernel/p5/melfas/Makefile.fragment >> linux/drivers/input/touchscreen/Makefile
+          tail -n 5 linux/drivers/input/touchscreen/Makefile
           install -m 0644 kernel/p5/melfas/samsung,p5-melfas.yaml \
             linux/Documentation/devicetree/bindings/input/touchscreen/
 
