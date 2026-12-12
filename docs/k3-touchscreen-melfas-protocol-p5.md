@@ -78,6 +78,18 @@ O probe deve apenas validar o adaptador I²C, obter recursos descritos no DTS, h
 4. Executar `dtbs_check`, compilação do driver e testes do parser em CI.
 5. Confirmar orientação, pressão, latência e comportamento de IRQ no hardware antes de habilitar suspend/resume.
 
-## Situação
+## Implementação inicial do driver
 
-**Protocolo de evento legado parcialmente especificado e incompatibilidade upstream demonstrada por comparação de fontes.** O driver P5 novo ainda não foi implementado nem compilado. A revisão física e a identificação do CI continuam pendentes. Nenhuma escrita de firmware ou flash no tablet será executada.
+Foram adicionados:
+
+- `kernel/p5/melfas/p5_melfas_i2c.c`: driver I²C/Input com leitura combinada do registrador `0x10`, IRQ threaded low-level/oneshot e 10 slots multitouch.
+- `Kconfig.fragment` e `Makefile.fragment`: entradas de integração no kernel.
+- `samsung,p5-melfas.yaml`: binding DT provisório com compatibilidade própria `samsung,p5-melfas`.
+- `README.md`: contrato de coordenadas, limitações e integração.
+- Workflow `.github/workflows/p5-melfas-kernel.yml`: integra os arquivos na árvore Linux 6.12.121 fixada, compila o objeto do driver e executa `dt_binding_check`.
+
+A implementação não escreve no controlador, não faz firmware update, não reseta o CI e não aciona GPIO de alimentação. Em erro I²C, libera os slots para evitar toque preso. O binding não define ainda o controlador/offset IRQ definitivo; o DTS P5 permanece bloqueado até confirmar pinmux e revisão física.
+
+**Validação:** o workflow de compilação do driver foi disparado; resultado ainda pendente nesta revisão. O teste isolado do parser continua aprovado. Nenhum teste físico foi realizado.
+
+**Limites:** o código é uma primeira integração de software, não um driver homologado. Não habilitar no DTS de produção nem instalar no tablet até validar compilação, binding, IRQ, alimentação, orientação e eventos no hardware. Nenhuma escrita de firmware ou flash será executada.
