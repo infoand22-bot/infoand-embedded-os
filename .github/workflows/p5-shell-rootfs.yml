@@ -1,0 +1,54 @@
+name: InfoAND P5 shell rootfs candidate
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "shell/**"
+      - "br2-external/**"
+      - "configs/p5_shell_candidate_defconfig"
+      - "scripts/buildroot-p5-shell.sh"
+      - ".github/workflows/p5-shell-rootfs.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-p5-shell-rootfs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Checkout InfoAND Embedded OS
+        uses: actions/checkout@v4
+
+      - name: Install Buildroot host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential file wget cpio unzip rsync bc python3 libncurses-dev git perl xz-utils patch gzip bzip2 tar
+
+      - name: Fetch pinned Buildroot release
+        run: |
+          git clone --depth 1 --branch 2025.02.20 https://gitlab.com/buildroot.org/buildroot.git "$RUNNER_TEMP/buildroot-2025.02.20"
+          git -C "$RUNNER_TEMP/buildroot-2025.02.20" rev-parse HEAD | tee "$RUNNER_TEMP/buildroot-commit.txt"
+
+      - name: Build ARM32 shell rootfs candidate
+        run: |
+          chmod +x scripts/buildroot-p5-shell.sh
+          JOBS=2 scripts/buildroot-p5-shell.sh "$RUNNER_TEMP/buildroot-2025.02.20" "$RUNNER_TEMP/output-p5-shell"
+
+      - name: Collect candidate rootfs
+        run: |
+          mkdir -p dist/p5-shell-candidate
+          cp "$RUNNER_TEMP/output-p5-shell/images/rootfs.tar" dist/p5-shell-candidate/
+          cp "$RUNNER_TEMP/buildroot-commit.txt" dist/p5-shell-candidate/
+          cp "$RUNNER_TEMP/output-p5-shell/.config" dist/p5-shell-candidate/buildroot.config
+          (cd dist/p5-shell-candidate && sha256sum rootfs.tar > rootfs.tar.sha256)
+          printf '%s\n' "Buildroot: 2025.02.20" "LVGL: 9.2.2 pinned commit" "Target: ARMv7-A Cortex-A9 (provisional ABI)" "Kernel: none" "DTB: none" "Bootloader: none" "Touch input: not integrated" "Status: rootfs candidate only; NOT BOOTABLE; do not flash" > dist/p5-shell-candidate/BUILD-LIMITATIONS.txt
+
+      - name: Upload candidate rootfs
+        uses: actions/upload-artifact@v4
+        with:
+          name: infoand-p5-shell-rootfs-candidate
+          path: dist/p5-shell-candidate/
+          if-no-files-found: error
+          retention-days: 30
