@@ -9,7 +9,7 @@
 #define LV_USE_LOG 0
 #define LV_USE_SDL 0
 #define LV_USE_LINUX_FBDEV 1
-#define LV_USE_EVDEV 0
+#define LV_USE_EVDEV 1
 #define LV_USE_FREETYPE 0
 #define LV_USE_FONT_COMPRESSED 0
 #define LV_FONT_MONTSERRAT_14 1
