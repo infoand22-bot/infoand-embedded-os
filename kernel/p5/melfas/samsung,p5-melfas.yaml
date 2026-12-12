@@ -41,21 +41,5 @@ required:
   - touchscreen-size-x
   - touchscreen-size-y
 
-additionalProperties: false
-
-examples:
-  - |
-    i2c {
-        #address-cells = <1>;
-        #size-cells = <0>;
-
-        touchscreen@48 {
-            compatible = "samsung,p5-melfas";
-            reg = <0x48>;
-            interrupt-parent = <&gpio>;
-            interrupts = <190 8>;
-            touchscreen-size-x = <1280>;
-            touchscreen-size-y = <800>;
-        };
-    };
+unevaluatedProperties: false
 ...
