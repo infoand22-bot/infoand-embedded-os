@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InfoAND Embedded OS — Protótipo UX</title>
+<style>
+:root{color-scheme:dark;--navy:#142235;--navy2:#1b3048;--cyan:#28c5d8;--lime:#b6ed67;--orange:#ff9f43;--ink:#f4f7fb;--muted:#aab8c8;--line:#34485e;--panel:#20364e}
+*{box-sizing:border-box}body{margin:0;background:var(--navy);color:var(--ink);font:16px "DM Sans",system-ui,sans-serif;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+.shell{min-height:100vh;display:grid;grid-template-rows:68px 1fr 34px}.top{display:flex;align-items:center;justify-content:space-between;padding:0 26px;background:#101c2b;border-bottom:1px solid var(--line)}
+.brand{font-size:22px;font-weight:800;letter-spacing:.2px}.brand span{color:var(--cyan)}.topright{display:flex;align-items:center;gap:22px;color:var(--muted);font-size:14px}.status{display:inline-flex;align-items:center;gap:8px}.dot{width:9px;height:9px;border-radius:50%;background:var(--orange);display:inline-block}
+.main{display:grid;grid-template-columns:220px 1fr;min-height:0}.side{padding:22px 14px;background:#17283b;border-right:1px solid var(--line)}.nav{display:grid;gap:8px}.nav button{border:1px solid transparent;background:transparent;text-align:left;padding:14px;border-radius:10px;color:#c7d3df;font-weight:600}.nav button.active{background:var(--navy2);border-color:#3b6177;color:white}.nav button.active:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cyan);margin:0 10px 1px 0}
+.content{padding:30px 34px;overflow:auto}.eyebrow{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase}.heading{font-size:30px;margin:7px 0 6px;letter-spacing:-.7px}.sub{color:var(--muted);margin:0 0 26px}.grid{display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:16px}.tile{background:var(--navy2);border:1px solid var(--line);border-radius:15px;padding:20px;min-height:158px;display:flex;flex-direction:column;align-items:flex-start;text-align:left}.tile:hover{border-color:#5b8298}.tile .ico{font-size:27px;margin-bottom:15px}.tile strong{font-size:18px}.tile small{color:var(--muted);margin-top:7px;line-height:1.4}.tile .state{margin-top:auto;padding-top:14px;font-size:12px;color:var(--orange);font-weight:700}
+.panel{background:var(--navy2);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:20px}.panel h3{margin:0 0 8px}.panel p{color:var(--muted);margin:0;line-height:1.5}.row{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:15px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.tag{font-size:12px;color:var(--orange);border:1px solid #765b3f;padding:5px 9px;border-radius:20px}.tag.ok{color:var(--lime);border-color:#536c38}
+.action{border:1px solid #467082;background:#173f52;color:white;border-radius:9px;padding:9px 13px}.action:disabled{opacity:.55;cursor:not-allowed}
+.footer{display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}.footer strong{color:#dce6ef}
+.hidden{display:none}.notice{border-left:3px solid var(--orange);padding:12px 15px;background:#2b3540;color:#e7edf3;border-radius:0 8px 8px 0;margin-top:18px;font-size:14px}
+@media(max-width:850px){.main{grid-template-columns:76px 1fr}.side{padding:14px 8px}.nav button{font-size:0;text-align:center;padding:15px 5px}.nav button:after{content:attr(data-short);font-size:12px}.nav button.active:before{display:none}.content{padding:22px 18px}.grid{grid-template-columns:repeat(2,minmax(150px,1fr))}.top{padding:0 16px}.topright{gap:10px}}
+@media(max-width:540px){.grid{grid-template-columns:1fr}.topright .date{display:none}.heading{font-size:25px}.content{padding:18px 14px}}
+@media(prefers-reduced-motion:no-preference){button,.tile{transition:border-color .12s ease,background .12s ease}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="top"><div class="brand">Info<span>AND</span></div><div class="topright"><span class="status"><i class="dot"></i> Rede não verificada</span><span class="date">12 dez 2026</span><strong>11:18</strong></div></header>
+<div class="main">
+<aside class="side"><nav class="nav" aria-label="Navegação principal">
+<button class="active" data-page="home" data-short="Início">⌂　Painel</button>
+<button data-page="browser" data-short="Web">◎　Navegador</button>
+<button data-page="andy" data-short="Andy">✦　Andy</button>
+<button data-page="files" data-short="Arquivos">▤　Arquivos</button>
+<button data-page="network" data-short="Rede">⌁　Rede</button>
+<button data-page="settings" data-short="Ajustes">⚙　Configurações</button>
+</nav></aside>
+<main class="content">
+<section id="home">
+<div class="eyebrow">Sistema operacional InfoAND</div><h1 class="heading">Seu espaço de trabalho</h1><p class="sub">Uma interface leve, direta e pronta para toque.</p>
+<div class="grid">
+<button class="tile" data-open="browser"><span class="ico">◎</span><strong>InfoAND Browser</strong><small>Navegação web</small><span class="state">Não integrado ao Linux</span></button>
+<button class="tile" data-open="andy"><span class="ico">✦</span><strong>Andy</strong><small>Assistente InfoAND remoto</small><span class="state">Servidor não conectado</span></button>
+<button class="tile" data-open="files"><span class="ico">▤</span><strong>Arquivos</strong><small>Gerenciador local</small><span class="state">Protótipo visual</span></button>
+<button class="tile" data-open="network"><span class="ico">⌁</span><strong>Rede</strong><small>Conectividade e dispositivos</small><span class="state">Driver Wi-Fi pendente</span></button>
+<button class="tile" data-open="settings"><span class="ico">⚙</span><strong>Configurações</strong><small>Tela, som, energia e sistema</small><span class="state">Prévia de interface</span></button>
+</div>
+<div class="panel"><h3>Estado do projeto</h3><p>Esta tela é uma simulação de UX no computador. Não controla o tablet, não inicia serviços e não representa hardware já funcional.</p></div>
+</section>
+<section id="browser" class="hidden"><div class="eyebrow">Aplicativo</div><h1 class="heading">InfoAND Browser</h1><p class="sub">Integração do navegador existente será avaliada separadamente.</p><div class="panel"><div class="row"><strong>Motor e binário Linux ARM32</strong><span class="tag">Não validado</span></div><div class="row"><strong>Integração com o shell</strong><span class="tag">Pendente</span></div><p>O APK Android atual não é considerado compatível com este Linux. Nenhum navegador genérico será apresentado como substituto.</p></div></section>
+<section id="andy" class="hidden"><div class="eyebrow">Assistente remoto</div><h1 class="heading">Andy</h1><p class="sub">Processamento permanece no servidor InfoAND.</p><div class="panel"><div class="row"><strong>Servidor infoand-vnic</strong><span class="tag">Não conectado</span></div><div class="row"><strong>API HTTPS e autenticação</strong><span class="tag">A validar</span></div><div class="row"><strong>Streaming de respostas</strong><span class="tag">Não integrado</span></div><p>O shell não armazena senhas ou tokens. A conexão será implementada após auditoria da API.</p></div></section>
+<section id="files" class="hidden"><div class="eyebrow">Aplicativo local</div><h1 class="heading">Arquivos</h1><p class="sub">Gerenciador de armazenamento do dispositivo.</p><div class="panel"><h3>Gerenciador ainda não conectado</h3><p>Leitura de armazenamento, cópia, movimentação e exclusão serão habilitadas somente após montar e validar o sistema de arquivos no Linux.</p></div></section>
+<section id="network" class="hidden"><div class="eyebrow">Conectividade</div><h1 class="heading">Rede</h1><p class="sub">Wi-Fi, Ethernet/USB e estado dos serviços.</p><div class="panel"><div class="row"><strong>Wi-Fi BCM4330</strong><span class="tag">Driver/firmware pendentes</span></div><div class="row"><strong>DHCP e DNS</strong><span class="tag">Não testados</span></div><div class="row"><strong>Conexão segura TLS</strong><span class="tag">Pendente</span></div></div></section>
+<section id="settings" class="hidden"><div class="eyebrow">Sistema</div><h1 class="heading">Configurações</h1><p class="sub">Controles previstos para o dispositivo P5.</p><div class="panel">
+<div class="row"><div><strong>Brilho e orientação</strong><p>Dependem do driver do painel.</p></div><span class="tag">Hardware pendente</span></div>
+<div class="row"><div><strong>Áudio e volume</strong><p>Dependem do driver e mixer.</p></div><span class="tag">Hardware pendente</span></div>
+<div class="row"><div><strong>Energia e bateria</strong><p>Suspensão e desligamento seguro.</p></div><span class="tag">Hardware pendente</span></div>
+<div class="row"><div><strong>Acessibilidade</strong><p>Escala, contraste e reduzir movimento.</p></div><span class="tag ok">Requisito definido</span></div>
+</div></section>
+</main>
+</div>
+<footer class="footer"><span><strong>InfoAND Embedded OS</strong> · Protótipo UX 0.1</span><span>Andy — seu parceiro de ideias e soluções da InfoAND.</span></footer>
+</div>
+<script>
+const pages=[...document.querySelectorAll('main section')],nav=[...document.querySelectorAll('.nav button')];
+function openPage(id){pages.forEach(p=>p.classList.toggle('hidden',p.id!==id));nav.forEach(b=>b.classList.toggle('active',b.dataset.page===id));}
+nav.forEach(b=>b.addEventListener('click',()=>openPage(b.dataset.page)));
+document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openPage(b.dataset.open)));
+</script>
+</body></html>
