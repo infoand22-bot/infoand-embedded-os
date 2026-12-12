@@ -46,6 +46,7 @@ jobs:
           cp "$RUNNER_TEMP/output-p5-shell/images/rootfs.tar" dist/p5-shell-candidate/
           cp "$RUNNER_TEMP/buildroot-commit.txt" dist/p5-shell-candidate/
           cp "$RUNNER_TEMP/output-p5-shell/.config" dist/p5-shell-candidate/buildroot.config
+          cp "$RUNNER_TEMP/output-p5-shell/infoand-shell-elf.txt" dist/p5-shell-candidate/
           (cd dist/p5-shell-candidate && sha256sum rootfs.tar > rootfs.tar.sha256)
           printf '%s\n' "Buildroot: 2025.02.20" "LVGL: 9.2.2 pinned commit" "Target: ARMv7-A Cortex-A9 (provisional ABI)" "Kernel: none" "DTB: none" "Bootloader: none" "Touch input: not integrated" "Status: rootfs candidate only; NOT BOOTABLE; do not flash" > dist/p5-shell-candidate/BUILD-LIMITATIONS.txt
 
