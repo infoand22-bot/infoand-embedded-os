@@ -134,6 +134,7 @@ static int p5_melfas_probe(struct i2c_client *client)
 	input->name = "InfoAND P5 Melfas Touchscreen";
 	input->id.bustype = BUS_I2C;
 	input->dev.parent = dev;
+	input_set_capability(input, EV_KEY, BTN_TOUCH);
 
 	input_set_abs_params(input, ABS_MT_POSITION_X, 0, P5_MELFAS_X_MAX, 0, 0);
 	input_set_abs_params(input, ABS_MT_POSITION_Y, 0, P5_MELFAS_Y_MAX, 0, 0);
