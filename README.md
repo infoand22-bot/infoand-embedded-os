@@ -41,6 +41,7 @@ Buildroot constrói o userland/root filesystem; ele não fornece automaticamente
 - [Auditoria dos drivers LCD/backlight e Melfas](docs/auditoria-drivers-lcd-touch-p7300.md)
 - [Auditoria aprofundada CMC623, backlight e Melfas](docs/auditoria-cmc623-melfas-aprofundada-p7300.md)
 - [K4 — especificação segura do driver CMC623 P5](docs/k4-especificacao-driver-cmc623-p5.md)
+- [K5 — protocolo CMC623 P5 e testes automatizados](docs/k5-protocolo-cmc623-p5.md)
 - [Plano técnico de portabilidade P7300 — Buildroot, LCD, Melfas, Wi-Fi e boot](docs/plano-portabilidade-p7300.md)
 - [Preparação autenticada do Buildroot 2025.02.20](docs/preparacao-buildroot-p7300.md)
 - [Build de laboratório: rootfs ARM32](docs/build-lab-rootfs-p7300.md)
