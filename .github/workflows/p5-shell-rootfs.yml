@@ -47,6 +47,11 @@ jobs:
           sh tests/test-p5-shell-init.sh
           grep -q 'BR2_ROOTFS_OVERLAY=' configs/p5_shell_candidate_defconfig
 
+      - name: Validate local package source paths
+        run: |
+          test -f shell/CMakeLists.txt
+          grep -Fq 'INFOAND_SHELL_SITE = $(abspath $(BR2_EXTERNAL_INFOAND_PATH)/../shell)' br2-external/package/infoand-shell/infoand-shell.mk
+
       - name: Fetch pinned Buildroot release
         run: |
           git clone --depth 1 --branch 2025.02.20 https://gitlab.com/buildroot.org/buildroot.git "$RUNNER_TEMP/buildroot-2025.02.20"
