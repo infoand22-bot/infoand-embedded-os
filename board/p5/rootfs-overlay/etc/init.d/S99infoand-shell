@@ -1,12 +1,15 @@
 #!/bin/sh
-# InfoAND native shell launcher. Console boot remains available without fbdev.
-NAME="infoand-shell"
-PIDFILE="/run/infoand-shell.pid"
-LOGFILE="/var/log/infoand-shell.log"
-SHELL_BIN="/usr/bin/infoand-shell"
-FBDEV="/dev/fb0"
+# InfoAND native shell launcher. Keep the console boot path if fbdev is absent.
+PIDFILE="${INFOAND_SHELL_PIDFILE:-/run/infoand-shell.pid}"
+LOGFILE="${INFOAND_SHELL_LOGFILE:-/var/log/infoand-shell.log}"
+SHELL_BIN="${INFOAND_SHELL_BIN:-/usr/bin/infoand-shell}"
+FBDEV="${INFOAND_FBDEV_DEVICE:-/dev/fb0}"
+WAIT_SECONDS="${INFOAND_FBDEV_WAIT_SECONDS:-45}"
 
 start() {
+    case "$WAIT_SECONDS" in
+        ''|*[!0-9]*) echo "Invalid INFOAND_FBDEV_WAIT_SECONDS"; return 2 ;;
+    esac
     [ -x "$SHELL_BIN" ] || {
         echo "InfoAND shell binary missing: $SHELL_BIN"
         return 1
@@ -14,8 +17,9 @@ start() {
     if [ -s "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
         return 0
     fi
+
     attempts=0
-    while [ ! -e "$FBDEV" ] && [ "$attempts" -lt 45 ]; do
+    while [ ! -e "$FBDEV" ] && [ "$attempts" -lt "$WAIT_SECONDS" ]; do
         sleep 1
         attempts=$((attempts + 1))
     done
@@ -23,15 +27,18 @@ start() {
         echo "InfoAND shell not started: framebuffer $FBDEV unavailable"
         return 0
     fi
+
     export INFOAND_FBDEV_DEVICE="$FBDEV"
     start-stop-daemon -S -b -m -p "$PIDFILE" -x "$SHELL_BIN" -- >>"$LOGFILE" 2>&1
 }
+
 stop() {
     if [ -s "$PIDFILE" ]; then
         start-stop-daemon -K -p "$PIDFILE" -R TERM/5/KILL/2
         rm -f "$PIDFILE"
     fi
 }
+
 case "$1" in
     start) start ;;
     stop) stop ;;
