@@ -6,6 +6,7 @@ on:
     paths:
       - "shell/**"
       - "br2-external/**"
+      - "board/p5/rootfs-overlay/**"
       - "configs/p5_shell_candidate_defconfig"
       - "scripts/buildroot-p5-shell.sh"
       - ".github/workflows/p5-shell-rootfs.yml"
@@ -29,6 +30,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential file wget cpio unzip rsync bc python3 libncurses-dev git perl xz-utils patch gzip bzip2 tar
+
+      - name: Validate product overlay
+        run: |
+          test -x board/p5/rootfs-overlay/etc/init.d/S99infoand-shell
+          sh -n board/p5/rootfs-overlay/etc/init.d/S99infoand-shell
+          grep -q 'BR2_ROOTFS_OVERLAY=' configs/p5_shell_candidate_defconfig
 
       - name: Fetch pinned Buildroot release
         run: |
