@@ -95,7 +95,7 @@ Um pacote compilado isoladamente não representa uma funcionalidade pronta. Cada
 - Shell: aplicação C/LVGL com simulador desktop SDL2 e workflow de compilação; integração de produto, backend P5 e testes de UX continuam pendentes. Browser e Andy ainda são pontos de integração, não serviços operacionais.
 - Linux 6.12.121: compilação ARM32 Tegra genérica confirmada. O driver de transporte I²C CMC623 foi compilado como objeto ARM32 e o binding DT validado no workflow `49062860111` (sucesso). Isso não equivale a kernel P5 completo.
 - Melfas: objeto do driver compilado em CI; eventos, coordenadas, IRQ, alimentação e calibração ainda não foram validados no tablet.
-- DTS P5: ainda não existe versão validada e integrada com todos os dispositivos.
+- DTS P5: ainda não existe versão validada e integrada com todos os dispositivos. A auditoria da fonte legada identificou barramentos/endereço do CMC623 e Melfas, GPIOs, duas variantes de timing do painel e dados históricos do PMIC; isso é referência de portabilidade, não validação elétrica.
 - Display/CMC623: apenas transporte I²C seguro; identificação de variante, sequência de energia, tabelas de inicialização, painel e backlight permanecem pendentes.
 - Wi-Fi BCM4330, áudio, PMIC, bateria, USB, armazenamento e suspensão: integração e teste pendentes.
 - Bootloader, mapa de partições e método reversível de boot: ainda precisam ser confirmados.
