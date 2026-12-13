@@ -39,7 +39,7 @@ Buildroot constrói o userland/root filesystem; ele não fornece automaticamente
 - [Mapa de hardware do kernel legado (LCD, toque e energia)](docs/mapa-hardware-kernel-legado-p7300.md)
 - [Auditoria aprofundada do kernel legado P5](docs/auditoria-kernel-p5-aprofundada.md)
 - [Auditoria dos drivers LCD/backlight e Melfas](docs/auditoria-drivers-lcd-touch-p7300.md)
-- [Auditoria aprofundada CMC623, backlight e Melfas](docs/auditoria-cmc623-melfas-aprofundada-p7300.md)
+- [Auditoria da fonte legada P5 para migração a DTS](docs/auditoria-fonte-legada-p5-para-dts.md)\n- [Auditoria aprofundada CMC623, backlight e Melfas](docs/auditoria-cmc623-melfas-aprofundada-p7300.md)
 - [K4 — especificação segura do driver CMC623 P5](docs/k4-especificacao-driver-cmc623-p5.md)
 - [K5 — protocolo CMC623 P5 e testes automatizados](docs/k5-protocolo-cmc623-p5.md)
 - [CMC623 — camada I²C Linux sem energização no probe](kernel/p5/cmc623/README.md)
