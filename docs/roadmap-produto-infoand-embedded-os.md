@@ -2,7 +2,7 @@
 
 **Alvo:** Samsung Galaxy Tab GT-P7300 (P5), Tegra 2 / ARMv7-A / 1 GB RAM.  
 **Objetivo:** sistema operacional utilizável, com experiência InfoAND completa.  
-**Estado:** planejamento de execução do produto; não existe ainda uma imagem inicializável para o P5.
+**Estado:** desenvolvimento ativo; não existe ainda uma imagem inicializável ou instalável para o P5.
 
 ## Regra de produto
 
@@ -89,15 +89,17 @@ Um pacote compilado isoladamente não representa uma funcionalidade pronta. Cada
 
 **Aceite:** o usuário liga o P5 e encontra o InfoAND Embedded OS navegável, estável e com os recursos declarados como funcionais.
 
-## Estado técnico confirmado
+## Estado técnico confirmado — atualização 2026-12-13
 
-- Buildroot 2025.02.20: existe um rootfs ARM32 de laboratório. Não é produto nem imagem inicializável.
-- Linux 6.12.121: workflow genérico Tegra20 criado; precisa concluir e ter artefatos inspecionados. Não é kernel P5.
-- DTS P5: ainda não existe versão validada.
-- Display/CMC623, touchscreen, Wi-Fi BCM4330, áudio e energia: integração e teste pendentes.
-- Shell: existe apenas protótipo HTML; shell nativo ainda não foi implementado.
-- Browser e Andy: não estão integrados ao Linux.
-- Android 7.1.2: permanece preservado no tablet.
+- Buildroot 2025.02.20: rootfs ARM32 de laboratório gerado; shell nativo LVGL e camada br2-external já existem. O rootfs candidato ainda não é uma imagem inicializável.
+- Shell: aplicação C/LVGL com simulador desktop SDL2 e workflow de compilação; integração de produto, backend P5 e testes de UX continuam pendentes. Browser e Andy ainda são pontos de integração, não serviços operacionais.
+- Linux 6.12.121: compilação ARM32 Tegra genérica confirmada. O driver de transporte I²C CMC623 foi compilado como objeto ARM32 e o binding DT validado no workflow `49062860111` (sucesso). Isso não equivale a kernel P5 completo.
+- Melfas: objeto do driver compilado em CI; eventos, coordenadas, IRQ, alimentação e calibração ainda não foram validados no tablet.
+- DTS P5: ainda não existe versão validada e integrada com todos os dispositivos.
+- Display/CMC623: apenas transporte I²C seguro; identificação de variante, sequência de energia, tabelas de inicialização, painel e backlight permanecem pendentes.
+- Wi-Fi BCM4330, áudio, PMIC, bateria, USB, armazenamento e suspensão: integração e teste pendentes.
+- Bootloader, mapa de partições e método reversível de boot: ainda precisam ser confirmados.
+- Android 7.1.2: permanece preservado no tablet; nenhum flash foi realizado.
 
 ## Próxima execução obrigatória
 
