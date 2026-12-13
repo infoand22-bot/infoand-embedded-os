@@ -43,6 +43,8 @@ jobs:
         run: |
           test -x board/p5/rootfs-overlay/etc/init.d/S99infoand-shell
           sh -n board/p5/rootfs-overlay/etc/init.d/S99infoand-shell
+          sh -n tests/test-p5-shell-init.sh
+          tests/test-p5-shell-init.sh
           grep -q 'BR2_ROOTFS_OVERLAY=' configs/p5_shell_candidate_defconfig
 
       - name: Fetch pinned Buildroot release
