@@ -2,10 +2,21 @@ name: InfoAND P5 shell rootfs candidate
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "shell/**"
+      - "br2-external/**"
+      - "board/p5/rootfs-overlay/**"
+      - "configs/p5_shell_candidate_defconfig"
+      - "scripts/buildroot-p5-shell.sh"
+      - "tests/test-p5-shell-init.sh"
+      - ".github/workflows/p5-shell-rootfs.yml"
   push:
     paths:
       - "shell/**"
       - "br2-external/**"
+      - "board/p5/rootfs-overlay/**"
+      - "tests/test-p5-shell-init.sh"
       - "configs/p5_shell_candidate_defconfig"
       - "scripts/buildroot-p5-shell.sh"
       - ".github/workflows/p5-shell-rootfs.yml"
@@ -29,6 +40,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential file wget cpio unzip rsync bc python3 libncurses-dev git perl xz-utils patch gzip bzip2 tar
+
+      - name: Validate product overlay
+        run: |
+          chmod +x board/p5/rootfs-overlay/etc/init.d/S99infoand-shell tests/test-p5-shell-init.sh
+          sh -n board/p5/rootfs-overlay/etc/init.d/S99infoand-shell
+          sh tests/test-p5-shell-init.sh
 
       - name: Fetch pinned Buildroot release
         run: |
