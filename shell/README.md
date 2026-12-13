@@ -46,3 +46,10 @@ Do not run this configuration on the P7300 until its framebuffer device and pane
 - No persistent settings, file manager, Wi-Fi manager, audio, power management or browser engine integration.
 - No Buildroot product image.
 - This simulator is not an installable tablet image.
+
+
+## P5 rootfs candidate and hardware bring-up
+
+The Buildroot product rootfs now has a guarded init integration for the native LVGL shell. The shell starts only when the configured framebuffer node is present; otherwise the normal console boot path remains available. Its init script has a host-side regression test at `tests/test-p5-shell-init.sh`.
+
+The rootfs is still only a candidate and is not a bootable tablet image. Kernel, P5 DTB, CMC623 panel, and bootloader integration remain separate gates. See [CMC623 P5 power sequence](../docs/k3-cmc623-power-sequence-p5.md) before changing display or power code.
