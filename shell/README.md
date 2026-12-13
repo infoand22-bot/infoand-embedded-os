@@ -2,6 +2,10 @@
 
 First executable shell implementation for the InfoAND Embedded OS product.
 
+## Release 0.1-unstable preparation
+
+The first distributable milestone is an ARMv7 Buildroot rootfs candidate plus a separately built P5 kernel/DTB candidate. These artifacts must remain explicitly marked non-installable until the P5 DTS, CMC623 panel sequence, boot image layout and reversible boot path are validated. The release must never package a generic Tegra20 DTB as a P5 DTB.
+
 ## Desktop simulator
 
 Requirements: CMake 3.16+, C11 compiler, SDL2 development package, Git.
