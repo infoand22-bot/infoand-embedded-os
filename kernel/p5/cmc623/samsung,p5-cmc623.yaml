@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/mfd/samsung,p5-cmc623.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: Samsung P5 CMC623 image converter
+
+maintainers:
+  - InfoAND Embedded OS <opensource@infoand.example>
+
+description:
+  The Samsung GT-P7300 P5 board contains a CMC623 image converter on a
+  GPIO-based I2C bus. This binding describes only the I2C client. It does
+  not describe panel power sequencing, panel timings, or backlight control.
+
+properties:
+  compatible:
+    const: samsung,p5-cmc623
+
+  reg:
+    maxItems: 1
+
+required:
+  - compatible
+  - reg
+
+additionalProperties: false
+...
