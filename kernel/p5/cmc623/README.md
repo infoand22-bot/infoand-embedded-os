@@ -30,3 +30,14 @@ The historical read path uses two separate `i2c_transfer()` calls, not a
 single combined repeated-start transfer. A future regmap bus adapter must
 preserve and test this behavior rather than assuming generic regmap-I2C read
 semantics. Writes must preserve the exact three-byte big-endian format.
+
+## Linux I2C transport draft
+
+- `p5_cmc623_i2c.c` binds `samsung,p5-cmc623` and checks raw-I2C adapter support.
+- Probe only allocates state and initializes a mutex. It performs no I2C access, GPIO changes, regulator operations, reset, panel enable or backlight enable.
+- `p5_cmc623_write16()` sends the exact three-byte frame.
+- `p5_cmc623_read16()` performs two separate I2C transfers, preserving the legacy stop-separated register-select/read sequence.
+- Both helpers serialize access and reject short transfers.
+- The API takes the bound CMC623 I2C device. It is not yet called by a panel/backlight consumer.
+
+This is a transport driver only. It does not identify the chip variant, initialize its image-processing tables, sequence power, or provide a functional backlight. The kernel CI compile and binding check are pending.
