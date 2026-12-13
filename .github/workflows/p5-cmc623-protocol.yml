@@ -1,0 +1,28 @@
+name: P5 CMC623 protocol tests
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "kernel/p5/cmc623/**"
+      - ".github/workflows/p5-cmc623-protocol.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  protocol-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile with strict warnings
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -pedantic \
+            -Ikernel/p5/cmc623 \
+            kernel/p5/cmc623/p5_cmc623_protocol.c \
+            kernel/p5/cmc623/tests/test_p5_cmc623_protocol.c \
+            -o /tmp/test-p5-cmc623-protocol
+
+      - name: Run protocol tests
+        run: /tmp/test-p5-cmc623-protocol
