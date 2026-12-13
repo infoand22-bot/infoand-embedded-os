@@ -150,3 +150,10 @@ Foi criado `kernel/p5/melfas/p5_melfas_parser.c` com parser puro dos relatórios
 - Resultado: **success**; compilação com `-Wall -Wextra -Werror -pedantic` e execução dos testes concluídas.
 
 Esse teste valida o parser isolado. Não equivale a compilar o driver dentro do kernel nem comprova o protocolo no hardware físico. O driver I²C, DTS, binding e validação de IRQ continuam pendentes.
+
+
+## Cross-validação adicional CMC623
+
+Foi localizada e consultada uma segunda árvore Samsung P5, commit `b190cf1bf4ca0e597a51c820a323f2aa3b2c8585`. Ela confirma o CMC623 em endereço I²C `0x38`, no GPIO-I²C legado ID 10 (SDA PZ3, SCL PC6, aproximadamente 200 kHz), e fornece a sequência de sinais/tempos de energia, reset e backlight. A especificação rastreada está em [K3 — cross-validação do CMC623 e sequência do painel P5](k3-cmc623-power-sequence-p5.md).
+
+Essa descoberta fecha o mapeamento do barramento do CMC623, mas não valida a revisão física nem a variante do painel. O driver novo ainda precisa de implementação, revisão de polaridades/rails e testes; não usar a sequência diretamente no tablet.
