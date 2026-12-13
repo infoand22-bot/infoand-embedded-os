@@ -1,0 +1,67 @@
+name: P5 Melfas driver Linux 6.12.121 compile
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "kernel/p5/melfas/**"
+      - ".github/workflows/p5-melfas-kernel.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  compile-driver:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ARM32 kernel build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential flex gcc-arm-linux-gnueabihf \
+            libssl-dev libelf-dev device-tree-compiler python3-pip python3-setuptools
+          python3 -m pip install --break-system-packages dtschema
+
+      - name: Fetch pinned Linux 6.12.121
+        run: |
+          git clone --depth 1 --branch v6.12.121 \
+            https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux-stable.git linux
+          cd linux
+          test "$(git rev-parse HEAD)" = "9d1a0a88d90ae4f45ec1a123b0a20ffd35ae54e4"
+
+      - name: Integrate P5 driver into kernel source
+        run: |
+          install -m 0644 kernel/p5/melfas/p5_melfas_i2c.c linux/drivers/input/touchscreen/
+          install -m 0644 kernel/p5/melfas/p5_melfas_parser.c linux/drivers/input/touchscreen/
+          install -m 0644 kernel/p5/melfas/p5_melfas_parser.h linux/drivers/input/touchscreen/
+          printf '\n' >> linux/drivers/input/touchscreen/Kconfig
+          cat kernel/p5/melfas/Kconfig.fragment >> linux/drivers/input/touchscreen/Kconfig
+          printf '\n' >> linux/drivers/input/touchscreen/Makefile
+          cat kernel/p5/melfas/Makefile.fragment >> linux/drivers/input/touchscreen/Makefile
+          tail -n 5 linux/drivers/input/touchscreen/Makefile
+          install -m 0644 kernel/p5/melfas/samsung,p5-melfas.yaml \
+            linux/Documentation/devicetree/bindings/input/touchscreen/
+
+      - name: Configure ARM32 Tegra and enable P5 driver
+        working-directory: linux
+        run: |
+          make ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- tegra_defconfig
+          scripts/config --enable CONFIG_TOUCHSCREEN_P5_MELFAS
+          make ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- olddefconfig
+          grep -E '^CONFIG_(I2C|INPUT|TOUCHSCREEN_P5_MELFAS)=' .config
+
+      - name: Compile P5 driver against Linux 6.12.121
+        working-directory: linux
+        run: |
+          make -j2 ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- \
+            drivers/input/touchscreen/p5_melfas_i2c.o \
+            drivers/input/touchscreen/p5_melfas_parser.o
+          file drivers/input/touchscreen/p5_melfas_i2c.o \
+            drivers/input/touchscreen/p5_melfas_parser.o
+
+      - name: Validate P5 Device Tree binding
+        working-directory: linux
+        run: |
+          make dt_binding_check DT_SCHEMA_FILES=Documentation/devicetree/bindings/input/touchscreen/samsung,p5-melfas.yaml
