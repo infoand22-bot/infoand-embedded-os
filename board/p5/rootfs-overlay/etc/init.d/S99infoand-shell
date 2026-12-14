@@ -1,0 +1,32 @@
+#!/bin/sh
+#
+# InfoAND native shell startup.
+#
+case "$1" in
+  start)
+    if [ ! -c /dev/fb0 ]; then
+      echo "InfoAND shell: /dev/fb0 ausente; aguardando kernel/display P5."
+      exit 0
+    fi
+    if [ -x /usr/bin/infoand-shell ] && [ ! -s /run/infoand-shell.pid ]; then
+      INFOAND_FBDEV_DEVICE=/dev/fb0
+      export INFOAND_FBDEV_DEVICE
+      start-stop-daemon -S -b -m -p /run/infoand-shell.pid -x /usr/bin/infoand-shell
+    fi
+    ;;
+  stop)
+    if [ -s /run/infoand-shell.pid ]; then
+      start-stop-daemon -K -p /run/infoand-shell.pid
+      rm -f /run/infoand-shell.pid
+    fi
+    ;;
+  restart)
+    "$0" stop
+    "$0" start
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|restart}" >&2
+    exit 1
+    ;;
+esac
+exit 0
