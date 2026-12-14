@@ -85,7 +85,7 @@ jobs:
           """
           if "MUTEX_SHOULD_XCHG_COUNT" in s:
               raise SystemExit("Mutex debug predicate already exists; refusing duplicate patch")
-          p.write_text(s.rstrip() + "\\n\\n" + macro)
+          p.write_text(s.rstrip() + "\n\n" + macro)
           PY
 
       - name: Configure and compile P5 kernel
