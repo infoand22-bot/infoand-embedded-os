@@ -50,7 +50,8 @@ jobs:
 
       - name: Fetch Android boot image tools
         run: |
-          git clone --depth 1 https://github.com/LineageOS/android_system_tools_mkbootimg.git "$RUNNER_TEMP/mkbootimg"
+          git clone https://github.com/LineageOS/android_system_tools_mkbootimg.git "$RUNNER_TEMP/mkbootimg"
+          git -C "$RUNNER_TEMP/mkbootimg" checkout 808ecd09666ffe0ff5800f02af693abce56eb395
 
       - name: Build and validate ROM candidate bundle
         run: |
