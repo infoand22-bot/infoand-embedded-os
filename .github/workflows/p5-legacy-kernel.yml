@@ -110,6 +110,9 @@ jobs:
               "CONFIG_DEVTMPFS_MOUNT": "CONFIG_DEVTMPFS_MOUNT=y",
               "CONFIG_CMDLINE": 'CONFIG_CMDLINE="mem=448M@0M console=ttyS0,115200n8 earlyprintk"',
               "CONFIG_IOSCHED_SIO": "# CONFIG_IOSCHED_SIO is not set",
+              "CONFIG_IOSCHED_SIOPLUS": "# CONFIG_IOSCHED_SIOPLUS is not set",
+              "CONFIG_IOSCHED_VR": "# CONFIG_IOSCHED_VR is not set",
+              "CONFIG_IOSCHED_TRIPNDROID": "# CONFIG_IOSCHED_TRIPNDROID is not set",
           }
           for key, value in settings.items():
               lines = [line for line in lines if not line.startswith(key + "=") and line != "# " + key + " is not set"]
