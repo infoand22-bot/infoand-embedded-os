@@ -3,6 +3,7 @@ set -Eeuo pipefail
 
 BUILDROOT_DIR="${1:?Uso: $0 /caminho/buildroot-2025.02.20 [output-dir]}"
 OUTPUT_DIR="${2:-$PWD/output-p5-shell}"
+KERNEL_ARTIFACT_DIR="${3:-${INFOAND_KERNEL_ARTIFACT_DIR:-}}"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DEFCONFIG="$REPO_ROOT/configs/p5_shell_candidate_defconfig"
 EXTERNAL="$REPO_ROOT/br2-external"
@@ -13,6 +14,19 @@ grep -Fqx "export BR2_VERSION := $VERSION" "$BUILDROOT_DIR/Makefile" || {
   echo "ERRO: esperado Buildroot $VERSION; build cancelado." >&2
   exit 2
 }
+[[ -n "$KERNEL_ARTIFACT_DIR" && -d "$KERNEL_ARTIFACT_DIR" ]] || {
+  echo "ERRO: informe o diretório do artefato Linux 6.12.121 como terceiro argumento." >&2
+  exit 18
+}
+[[ -s "$KERNEL_ARTIFACT_DIR/System.map" && -s "$KERNEL_ARTIFACT_DIR/modules/p5_cmc623.ko" && -s "$KERNEL_ARTIFACT_DIR/modules/p5_melfas.ko" ]] || {
+  echo "ERRO: artefato de kernel incompleto (System.map/CMC623/Melfas)." >&2
+  exit 19
+}
+[[ "$(cat "$KERNEL_ARTIFACT_DIR/kernel-tag.txt")" == "v6.12.121" ]] || {
+  echo "ERRO: artefato não corresponde exatamente ao Linux v6.12.121." >&2
+  exit 24
+}
+export INFOAND_KERNEL_ARTIFACT_DIR="$(cd "$KERNEL_ARTIFACT_DIR" && pwd)"
 [[ -f "$DEFCONFIG" && -f "$EXTERNAL/external.desc" ]] || {
   echo "ERRO: defconfig ou árvore br2-external ausente." >&2
   exit 2
@@ -24,7 +38,7 @@ OUTPUT_DIR="$(cd "$OUTPUT_DIR" && pwd)"
 echo "== InfoAND P5 shell rootfs candidate =="
 echo "== Buildroot $VERSION =="
 echo "== ARMv7-A/Cortex-A9, EABI soft-float, uClibc-ng =="
-echo "== Rootfs independente; pareamento exclusivo com kernel 6.12.121 em etapa posterior =="
+echo "== Rootfs Buildroot + módulos P5 do kernel 6.12.121 =="
 
 make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" BR2_DL_DIR="$BUILDROOT_DIR/dl" BR2_DEFCONFIG="$DEFCONFIG" defconfig
 make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" BR2_DL_DIR="$BUILDROOT_DIR/dl" olddefconfig
