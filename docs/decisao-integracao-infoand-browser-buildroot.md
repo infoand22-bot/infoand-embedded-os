@@ -67,7 +67,7 @@ A documentação dos repositórios aponta para o serviço remoto Chromium e API 
 - `POST /api/browser/text`
 - `POST /api/browser/back`, `/reload` e `/forward`
 
-Base HTTPS documentada nos projetos Android: `https://wequilibriobemestar.sytes.net/browser-api`. A origem e a disponibilidade de cada rota devem ser confirmadas no servidor antes da integração; documentação antiga também referencia `infoand.sytes.net` e `infoand.sytes.net`, portanto não inferir que todos os domínios/paths são equivalentes.
+Base HTTPS documentada nos projetos Android: `https://wequilibriobemestar.sytes.net/browser-api`. A origem e a disponibilidade de cada rota devem ser confirmadas no servidor antes da integração; a documentação do Browser AOSP também referencia `https://infoand.sytes.net/browser-api`; os domínios e paths não devem ser considerados equivalentes sem teste no servidor.
 
 ## Requisitos obrigatórios para o cliente Linux
 
