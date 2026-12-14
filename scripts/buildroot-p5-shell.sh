@@ -54,7 +54,7 @@ for symbol in \
     exit 3
   }
 done
-grep -Fq 'BR2_ROOTFS_POST_BUILD_SCRIPT="$(BR2_EXTERNAL_INFOAND_PATH)/../scripts/p5-install-kernel-modules.sh"' "$OUTPUT_DIR/.config" || {
+grep -q '^BR2_ROOTFS_POST_BUILD_SCRIPT=.*p5-install-kernel-modules.sh' "$OUTPUT_DIR/.config" || {
   echo "ERRO: hook de instalação dos módulos P5 não está configurado." >&2
   exit 25
 }
