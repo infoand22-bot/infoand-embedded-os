@@ -22,7 +22,13 @@ SYSTEM_BYTES="$(stat -c %s "$SYSTEM_IMAGE")"
   echo "ERRO: rootfs.ext4 excede os 699744256 bytes da partição /system P5." >&2
   exit 3
 }
-tune2fs -l "$SYSTEM_IMAGE" >/dev/null
+EXT4_FEATURES="$(tune2fs -l "$SYSTEM_IMAGE" | awk -F: '/Filesystem features/ { print $2 }')"
+for feature in 64bit metadata_csum metadata_csum_seed orphan_file fast_commit casefold encrypt verity inline_data project; do
+  if grep -qw "$feature" <<<"$EXT4_FEATURES"; then
+    echo "ERRO: system.img usa recurso ext4 incompatível com Linux 3.1.10: $feature" >&2
+    exit 7
+  fi
+done
 command -v debugfs >/dev/null
 for required_path in /sbin/init /etc/init.d/rcS /etc/init.d/S99infoand-shell /usr/bin/infoand-shell; do
   debugfs -R "stat $required_path" "$SYSTEM_IMAGE" 2>&1 | grep -q "Inode:" || {
