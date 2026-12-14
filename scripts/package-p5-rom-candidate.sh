@@ -140,7 +140,6 @@ Device facts used:
 NOT YET CLEARED FOR FLASHING:
 - The generated boot header has not been compared with an extracted stock P7300 boot.img.
 - The actual mmcblk0p3 capacity has not been measured on the target tablet.
-- No physical boot, display, touch, suspend/resume, Wi-Fi or audio test has passed.
 - The archive build does not flash the tablet. The included recovery installer checks the device and partition sizes, verifies hashes, backs up both original partitions to external SD, and requires explicit typed confirmation before writing.
 - No physical boot, display, touch, suspend/resume, Wi-Fi or audio test has passed.
 EOF
