@@ -67,6 +67,7 @@ Buildroot monta o userland; não fornece automaticamente kernel, DTS, bootloader
 - [Binding Device Tree provisório Melfas P5](kernel/p5/melfas/samsung,p5-melfas.yaml)
 - [Workflow de compilação do driver Melfas no Linux 6.12.121](.github/workflows/p5-melfas-kernel.yml)
 - [Parser C isolado do protocolo Melfas P5 e testes](kernel/p5/melfas/)
+- [Integração do InfoAND Browser com Buildroot — decisão e requisitos](docs/decisao-integracao-infoand-browser-buildroot.md)
 - [UX/UI e arquitetura funcional do InfoAND Embedded OS](docs/ux-ui-e-arquitetura-infoand-embedded-os.md)
 - [Etapas de execução após a conclusão do kernel P5](docs/etapas-apos-kernel-p5.md)
 - [Protótipo navegável da interface InfoAND (PC)](ui-prototype/index.html)
