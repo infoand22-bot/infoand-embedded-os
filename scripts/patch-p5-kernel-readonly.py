@@ -144,7 +144,16 @@ source = "\n".join(lines) + "\n"
 # Keep download-related conditional blocks permanently disabled even if a build
 # accidentally supplies one of the vendor feature macros.
 source = source.replace("#ifdef SET_DOWNLOAD_BY_GPIO", "#if 0 /* INFOAND read-only: firmware writes disabled */")
-source = source.replace('#include "mcs8000_download.h"', "/* INFOAND read-only: ISP/ISC downloader not included. */")
+readonly_registers = """/* Read-only Melfas firmware version registers; no downloader code or firmware blobs. */
+#define MELFAS_FW_VER 0x43
+#define ILJIN_FW_VER 0x60
+#define MCSTS_FIRMWARE_VER_REG_MASTER 0x31
+#define MCSTS_FIRMWARE_VER_REG_SLAVE 0x32
+#define MCSTS_FIRMWARE_VER_REG_CORE 0x33
+#define MCSTS_FIRMWARE_VER_REG_PRIVATE_CUSTOM 0x34
+#define MCSTS_FIRMWARE_VER_REG_PUBLIC_CUSTOM 0x35
+"""
+replace_once('#include "mcs8000_download.h"', readonly_registers, "read-only firmware register constants")
 
 for forbidden in (
     "static int firmware_update(",
