@@ -2,6 +2,10 @@ name: InfoAND native shell — desktop build
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "shell/**"
+      - ".github/workflows/shell-native.yml"
   push:
     paths:
       - "shell/**"
@@ -24,10 +28,13 @@ jobs:
           sudo apt-get install -y cmake ninja-build build-essential libsdl2-dev
 
       - name: Configure native shell
-        run: cmake -S shell -B build -G Ninja -DINFOAND_DESKTOP=ON -DINFOAND_FBDEV=OFF -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S shell -B build -G Ninja -DINFOAND_DESKTOP=ON -DINFOAND_FBDEV=OFF -DINFOAND_TESTS=ON -DCMAKE_BUILD_TYPE=Release
 
       - name: Compile LVGL and InfoAND shell
         run: cmake --build build --parallel 2
+
+      - name: Run shell tests
+        run: ctest --test-dir build --output-on-failure
 
       - name: Verify executable
         run: |

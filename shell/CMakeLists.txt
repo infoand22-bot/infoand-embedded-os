@@ -1,9 +1,10 @@
 cmake_minimum_required(VERSION 3.16)
-project(infoand_shell VERSION 0.1.0 LANGUAGES C)
+project(infoand_shell VERSION 0.2.0 LANGUAGES C)
 
 option(INFOAND_DESKTOP "Build the SDL2 desktop simulator" ON)
 option(INFOAND_FBDEV "Build the Linux framebuffer target" OFF)
 option(INFOAND_USE_SYSTEM_LVGL "Link LVGL from the target sysroot" OFF)
+option(INFOAND_TESTS "Build the host tests" OFF)
 
 if(INFOAND_USE_SYSTEM_LVGL)
   find_path(LVGL_INCLUDE_DIR lvgl.h PATH_SUFFIXES lvgl REQUIRED)
@@ -30,7 +31,15 @@ else()
   FetchContent_MakeAvailable(lvgl)
 endif()
 
-add_executable(infoand-shell src/main.c src/ui.c)
+set(INFOAND_UI_SOURCES
+  src/ui.c
+  src/sys.c
+  src/fonts/infoand_font_14.c
+  src/fonts/infoand_font_16.c
+  src/fonts/infoand_font_20.c
+  src/fonts/infoand_font_24.c
+)
+add_executable(infoand-shell src/main.c ${INFOAND_UI_SOURCES})
 target_include_directories(infoand-shell PRIVATE include)
 target_link_libraries(infoand-shell PRIVATE lvgl::lvgl m)
 target_compile_features(infoand-shell PRIVATE c_std_11)
@@ -44,6 +53,20 @@ elseif(INFOAND_FBDEV)
   target_compile_definitions(infoand-shell PRIVATE INFOAND_FBDEV=1)
 else()
   message(FATAL_ERROR "Select INFOAND_DESKTOP=ON or INFOAND_FBDEV=ON")
+endif()
+
+if(INFOAND_TESTS)
+  enable_testing()
+
+  add_executable(test-sys tests/test_sys.c src/sys.c)
+  target_include_directories(test-sys PRIVATE include)
+  target_compile_options(test-sys PRIVATE -Wall -Wextra)
+  add_test(NAME sys COMMAND test-sys)
+
+  add_executable(test-ui tests/test_ui.c ${INFOAND_UI_SOURCES})
+  target_include_directories(test-ui PRIVATE include)
+  target_link_libraries(test-ui PRIVATE lvgl::lvgl m)
+  add_test(NAME ui COMMAND test-ui)
 endif()
 
 install(TARGETS infoand-shell RUNTIME DESTINATION bin)

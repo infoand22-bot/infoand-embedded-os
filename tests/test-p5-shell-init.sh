@@ -9,11 +9,17 @@ trap 'rm -rf "$TMP"' EXIT HUP INT TERM
 [ -x "$LAUNCHER" ] || { echo "launcher must be executable in Git" >&2; exit 1; }
 
 mkdir -p "$TMP/bin"
-: > "$TMP/shell"
+printf '#!/bin/sh\necho shell-output >&2\n' > "$TMP/shell"
 chmod +x "$TMP/shell"
 cat > "$TMP/bin/start-stop-daemon" <<'MOCK'
 #!/bin/sh
 printf '%s\n' "$*" >> "$MOCK_CALLS"
+# Like the real -b option, run the command with stdio sent to /dev/null.
+case " $* " in *" -S "*) ;; *) exit 0 ;; esac
+while [ "$1" != "-x" ]; do shift; done
+program="$2"
+shift 3
+"$program" "$@" >/dev/null 2>&1
 MOCK
 chmod +x "$TMP/bin/start-stop-daemon"
 export PATH="$TMP/bin:$PATH"
@@ -33,6 +39,8 @@ export INFOAND_FBDEV_DEVICE="$TMP/no-framebuffer"
 "$LAUNCHER" start
 grep -q -- '-S -b -m' "$MOCK_CALLS"
 grep -q -- "$INFOAND_SHELL_BIN" "$MOCK_CALLS"
+# The shell output must reach the log even though the daemon drops stdio.
+grep -q 'shell-output' "$INFOAND_SHELL_LOGFILE"
 
 # Stop requests termination and removes the PID file.
 printf '%s\n' "$$" > "$INFOAND_SHELL_PIDFILE"

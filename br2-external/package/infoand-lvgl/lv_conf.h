@@ -5,6 +5,8 @@
 /* P5 framebuffer profile: no SDL, no GPU acceleration. */
 #define LV_COLOR_DEPTH 16
 #define LV_USE_OS LV_OS_NONE
+/* The 64 KB default is too small for a folder listing. */
+#define LV_MEM_SIZE (2U * 1024U * 1024U)
 #define LV_USE_DRAW_SW 1
 #define LV_USE_LOG 0
 #define LV_USE_SDL 0

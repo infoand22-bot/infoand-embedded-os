@@ -44,9 +44,9 @@ Um pacote compilado isoladamente não representa uma funcionalidade pronta. Cada
 ### P1 — Shell nativo executável
 - [x] Selecionar LVGL 9.2.2 e fixar o commit upstream no pacote Buildroot; revisão final de licenciamento e UX continua pendente.
 - [x] Implementar shell C/LVGL e simulador SDL2 compartilhando a camada de UI; build desktop e rootfs ARM32 candidato já foram compilados.
-- [ ] Implementar painel, navegação global, voltar, relógio, estado do sistema e páginas locais.
+- [x] Implementar painel, navegação global, voltar, relógio, estado do sistema e páginas locais (simulador; falta o P5).
 - [ ] Implementar backend de vídeo e toque isolados por interfaces, sem presumir framebuffer ou touchscreen antes do teste.
-- [ ] Adicionar testes de navegação, estados e inicialização.
+- [x] Adicionar testes de navegação, estados e inicialização (host).
 - [ ] Medir tamanho, RAM e CPU; otimizar para 1 GB.
 
 **Aceite:** shell executável no simulador, sem ações fictícias; build ARM32 reproduzível; backend do P5 ainda pode permanecer desativado até o driver ser validado.

@@ -29,7 +29,10 @@ start() {
     fi
 
     export INFOAND_FBDEV_DEVICE="$FBDEV"
-    start-stop-daemon -S -b -m -p "$PIDFILE" -x "$SHELL_BIN" -- >>"$LOGFILE" 2>&1
+    # "start-stop-daemon -b" sends stdio to /dev/null, so redirect after it.
+    # exec keeps the PID recorded in PIDFILE.
+    start-stop-daemon -S -b -m -p "$PIDFILE" -x /bin/sh -- \
+        -c 'exec "$0" >>"$1" 2>&1' "$SHELL_BIN" "$LOGFILE"
 }
 
 stop() {
