@@ -53,6 +53,21 @@ jobs:
           test "$(git rev-parse HEAD)" = "7f68c1e8eaa1b9d6d4aa7aaf48fc10a07d564ce5"
           grep -E '^VERSION = 3|^PATCHLEVEL = 1|^SUBLEVEL = 10' Makefile
 
+      - name: Apply Perl compatibility fix for legacy kernel generator
+        working-directory: legacy-kernel
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("kernel/timeconst.pl")
+          s = p.read_text()
+          old = "if (!defined(@val)) {"
+          new = "if (!@val) {"
+          if old not in s:
+              raise SystemExit("Expected legacy Perl expression not found")
+          p.write_text(s.replace(old, new, 1))
+          PY
+
       - name: Configure and compile P5 kernel
         working-directory: legacy-kernel
         run: |
