@@ -43,12 +43,16 @@ if grep -q '^BR2_LINUX_KERNEL=y' "$OUTPUT_DIR/.config"; then
   exit 4
 fi
 
-make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" -j"${JOBS:-2}" rootfs-tar rootfs-cpio
+make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" -j"${JOBS:-2}" rootfs-tar rootfs-cpio rootfs-ext2
 
 ROOTFS="$OUTPUT_DIR/images/rootfs.tar"
 INITRAMFS="$OUTPUT_DIR/images/rootfs.cpio.gz"
+SYSTEM_IMAGE="$OUTPUT_DIR/images/rootfs.ext4"
 [[ -s "$ROOTFS" ]] || { echo "ERRO: rootfs.tar não foi gerado." >&2; exit 5; }
 [[ -s "$INITRAMFS" ]] || { echo "ERRO: rootfs.cpio.gz não foi gerado." >&2; exit 9; }
+[[ -s "$SYSTEM_IMAGE" ]] || { echo "ERRO: rootfs.ext4 não foi gerado." >&2; exit 10; }
+[[ "$(stat -c %s "$SYSTEM_IMAGE")" -le 699744256 ]] || { echo "ERRO: system image excede a partição P5 /system conhecida." >&2; exit 11; }
+tune2fs -l "$SYSTEM_IMAGE" >/dev/null
 gzip -t "$INITRAMFS"
 cpio -it < <(gzip -dc "$INITRAMFS") >/dev/null
 
@@ -69,5 +73,6 @@ file "$SHELL_BIN" | tee "$OUTPUT_DIR/infoand-shell-elf.txt"
 
 echo "ROOTFS CANDIDATO GERADO: $ROOTFS"
 echo "INITRAMFS CANDIDATO GERADO: $INITRAMFS"
-sha256sum "$ROOTFS" "$INITRAMFS"
+echo "SYSTEM EXT4 CANDIDATE: $SYSTEM_IMAGE"
+sha256sum "$ROOTFS" "$INITRAMFS" "$SYSTEM_IMAGE"
 echo "Não inicializável no P5. Não gravar no tablet."
