@@ -40,7 +40,7 @@ for symbol in \
     exit 3
   }
 done
-grep -Fqx 'BR2_PRIMARY_SITE="https://ftp.gnu.org/gnu/"' "$OUTPUT_DIR/.config" || {
+grep -Fqx 'BR2_PRIMARY_SITE="https://ftp.gnu.org/gnu/gcc/gcc-13.4.0/"' "$OUTPUT_DIR/.config" || {
   echo "ERRO: espelho primário GNU FTP não configurado." >&2
   exit 15
 }
