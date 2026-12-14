@@ -75,7 +75,9 @@ jobs:
             "$RUNNER_TEMP/mkbootimg" \
             "$RUNNER_TEMP/p5-rom" \
             "$RUNNER_TEMP/kernel/kernel.config" \
-            "$RUNNER_TEMP/rootfs.cpio.gz"
+            "$RUNNER_TEMP/rootfs.cpio.gz" \
+            "$RUNNER_TEMP/kernel/MELFAS-READONLY-ENFORCED.txt" \
+            "$RUNNER_TEMP/kernel/melfas_ts.c"
           mkdir -p dist
           cp "$RUNNER_TEMP/p5-rom/InfoAND-P5-Linux-ROM-candidate.zip" dist/
 
