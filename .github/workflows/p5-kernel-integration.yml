@@ -6,6 +6,7 @@ on:
     paths:
       - "kernel/p5/cmc623/**"
       - "kernel/p5/melfas/**"
+      - "board/p5/tegra20-p5-infoand.dts"
       - ".github/workflows/p5-kernel-integration.yml"
 
 permissions:
@@ -59,6 +60,9 @@ jobs:
           install -m 0644 kernel/p5/melfas/samsung,p5-melfas.yaml \
             linux/Documentation/devicetree/bindings/input/touchscreen/
 
+          install -m 0644 board/p5/tegra20-p5-infoand.dts linux/arch/arm/boot/dts/nvidia/tegra20-p5-infoand.dts
+          echo "dtb-$(CONFIG_ARCH_TEGRA_2x_SOC) += tegra20-p5-infoand.dtb" >> linux/arch/arm/boot/dts/nvidia/Makefile
+
       - name: Configure Tegra20 ARM32 with P5 drivers
         working-directory: linux
         run: |
@@ -76,9 +80,11 @@ jobs:
           make -j2 ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- zImage modules dtbs
           mkdir -p ../out/dtbs ../out/modules
           cp arch/arm/boot/zImage ../out/
+          cp arch/arm/boot/dts/nvidia/tegra20-p5-infoand.dtb ../out/dtbs/
           find arch/arm/boot/dts -type f -name 'tegra20*.dtb' -exec cp {} ../out/dtbs/ \;
           find . -type f \( -name 'p5_cmc623.ko' -o -name 'p5_melfas.ko' \) -exec cp {} ../out/modules/ \;
           test -s ../out/zImage
+          test -s ../out/dtbs/tegra20-p5-infoand.dtb
           test "$(find ../out/dtbs -type f -name '*.dtb' | wc -l)" -gt 0
           test -s ../out/modules/p5_cmc623.ko
           test -s ../out/modules/p5_melfas.ko
@@ -95,8 +101,9 @@ jobs:
             echo "GENERIC TEGRA20 INTEGRATION BUILD — NOT A P5 BOOT IMAGE"
             echo "Kernel tag: $(cat ../out/kernel-tag.txt)"
             echo "Kernel commit: $(cat ../out/kernel-commit.txt)"
-            echo "The P5-specific DTS, CMC623 panel sequencing, board power rails, bootloader and partition integration are not included."
-            echo "Do not flash or boot these artifacts on the GT-P7300."
+            echo "Includes the P5 draft DTB compiled from board/p5/tegra20-p5-infoand.dts."
+            echo "PMIC IRQ/topology remains disabled or TODO; CMC623 panel sequencing/backlight are not implemented."
+            echo "Syntax/build artifact only, not hardware validated. Do not flash or boot on the GT-P7300."
           } > ../out/BUILD-LIMITATIONS.txt
 
       - name: Validate P5 Device Tree bindings
