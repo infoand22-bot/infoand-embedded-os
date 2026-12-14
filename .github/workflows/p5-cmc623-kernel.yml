@@ -1,0 +1,67 @@
+name: P5 CMC623 transport Linux 6.12.121 compile
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "kernel/p5/cmc623/**"
+      - ".github/workflows/p5-cmc623-kernel.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  compile-driver:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ARM32 kernel build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential flex gcc-arm-linux-gnueabihf \
+            libssl-dev libelf-dev device-tree-compiler python3-pip python3-setuptools
+          python3 -m pip install --break-system-packages dtschema
+
+      - name: Fetch pinned Linux 6.12.121
+        run: |
+          git clone --depth 1 --branch v6.12.121 \
+            https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux-stable.git linux
+          cd linux
+          test "$(git rev-parse HEAD)" = "9d1a0a88d90ae4f45ec1a123b0a20ffd35ae54e4"
+
+      - name: Integrate CMC623 transport
+        run: |
+          install -m 0644 kernel/p5/cmc623/p5_cmc623_i2c.c linux/drivers/video/backlight/
+          install -m 0644 kernel/p5/cmc623/p5_cmc623_i2c.h linux/drivers/video/backlight/
+          install -m 0644 kernel/p5/cmc623/p5_cmc623_protocol.c linux/drivers/video/backlight/
+          install -m 0644 kernel/p5/cmc623/p5_cmc623_protocol.h linux/drivers/video/backlight/
+          printf '\n' >> linux/drivers/video/backlight/Kconfig
+          cat kernel/p5/cmc623/Kconfig.fragment >> linux/drivers/video/backlight/Kconfig
+          printf '\n' >> linux/drivers/video/backlight/Makefile
+          cat kernel/p5/cmc623/Makefile.fragment >> linux/drivers/video/backlight/Makefile
+          install -m 0644 kernel/p5/cmc623/samsung,p5-cmc623.yaml \
+            linux/Documentation/devicetree/bindings/mfd/
+
+      - name: Configure ARM32 Tegra and enable transport
+        working-directory: linux
+        run: |
+          make ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- tegra_defconfig
+          scripts/config --enable CONFIG_INFOAND_P5_CMC623
+          make ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- olddefconfig
+          grep '^CONFIG_INFOAND_P5_CMC623=' .config
+
+      - name: Compile CMC623 transport objects
+        working-directory: linux
+        run: |
+          make -j2 ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- \
+            drivers/video/backlight/p5_cmc623_i2c.o \
+            drivers/video/backlight/p5_cmc623_protocol.o
+          file drivers/video/backlight/p5_cmc623_i2c.o \
+            drivers/video/backlight/p5_cmc623_protocol.o
+
+      - name: Validate CMC623 Device Tree binding
+        working-directory: linux
+        run: |
+          make dt_binding_check DT_SCHEMA_FILES=Documentation/devicetree/bindings/mfd/samsung,p5-cmc623.yaml
