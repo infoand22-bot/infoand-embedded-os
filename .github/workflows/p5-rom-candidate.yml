@@ -4,7 +4,6 @@ on:
   workflow_run:
     workflows:
       - InfoAND P5 shell rootfs candidate
-      - P5 legacy kernel bring-up feasibility
     types:
       - completed
 
