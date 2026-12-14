@@ -2,6 +2,9 @@ name: InfoAND P5 shell rootfs candidate
 
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Generic Tegra20 ARM32 kernel + P5 modules (non-bootable baseline)"]
+    types: [completed]
   pull_request:
     paths:
       - "shell/**"
@@ -24,6 +27,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: infoand-p5-shell-rootfs
@@ -31,16 +35,39 @@ concurrency:
 
 jobs:
   build-p5-shell-rootfs:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
       - name: Checkout InfoAND Embedded OS
         uses: actions/checkout@v4
 
+      - name: Download kernel artifact from completed integration run
+        if: github.event_name == 'workflow_run'
+        uses: dawidd6/action-download-artifact@v6
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          run_id: ${{ github.event.workflow_run.id }}
+          name: infoand-p5-integrated-kernel-baseline
+          path: ${{ runner.temp }}/p5-kernel-artifact
+          if_no_artifact_found: fail
+
+      - name: Download latest successful kernel artifact
+        if: github.event_name != 'workflow_run'
+        uses: dawidd6/action-download-artifact@v6
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          workflow: p5-kernel-integration.yml
+          workflow_conclusion: success
+          branch: main
+          name: infoand-p5-integrated-kernel-baseline
+          path: ${{ runner.temp }}/p5-kernel-artifact
+          if_no_artifact_found: fail
+
       - name: Install Buildroot host dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential file wget cpio unzip rsync bc python3 libncurses-dev git perl xz-utils patch gzip bzip2 tar
+          sudo apt-get install -y build-essential file wget cpio unzip rsync bc python3 libncurses-dev git perl xz-utils patch gzip bzip2 tar e2fsprogs
 
       - name: Validate product overlay
         run: |
@@ -56,7 +83,7 @@ jobs:
       - name: Build ARM32 shell rootfs candidate
         run: |
           chmod +x scripts/buildroot-p5-shell.sh
-          JOBS=2 scripts/buildroot-p5-shell.sh "$RUNNER_TEMP/buildroot-2025.02.20" "$RUNNER_TEMP/output-p5-shell"
+          JOBS=2 scripts/buildroot-p5-shell.sh "$RUNNER_TEMP/buildroot-2025.02.20" "$RUNNER_TEMP/output-p5-shell" "$RUNNER_TEMP/p5-kernel-artifact"
 
       - name: Collect candidate rootfs
         run: |
@@ -67,8 +94,15 @@ jobs:
           cp "$RUNNER_TEMP/buildroot-commit.txt" dist/p5-shell-candidate/
           cp "$RUNNER_TEMP/output-p5-shell/.config" dist/p5-shell-candidate/buildroot.config
           cp "$RUNNER_TEMP/output-p5-shell/infoand-shell-elf.txt" dist/p5-shell-candidate/
-          (cd dist/p5-shell-candidate && sha256sum rootfs.tar rootfs.cpio.gz rootfs.ext4 > SHA256SUMS)
-          printf '%s\n' "Buildroot: 2025.02.20" "LVGL: 9.2.2 pinned commit" "Target: ARMv7-A Cortex-A9 (provisional ABI)" "Kernel: none" "DTB: none" "Bootloader: none" "Touch input: not integrated" "Initramfs: compressed cpio.gz, not yet paired with validated P5 kernel" "System: ext4 candidate for P5 mmcblk0p4; not flashable until kernel and boot packaging pass" "Status: rootfs/initramfs candidate only; NOT BOOTABLE; do not flash" > dist/p5-shell-candidate/BUILD-LIMITATIONS.txt
+          cp "$RUNNER_TEMP/p5-kernel-artifact/zImage" dist/p5-shell-candidate/
+          cp "$RUNNER_TEMP/p5-kernel-artifact/System.map" dist/p5-shell-candidate/
+          cp "$RUNNER_TEMP/p5-kernel-artifact/kernel-tag.txt" dist/p5-shell-candidate/
+          cp "$RUNNER_TEMP/p5-kernel-artifact/kernel-commit.txt" dist/p5-shell-candidate/
+          mkdir -p dist/p5-shell-candidate/dtbs dist/p5-shell-candidate/modules
+          cp "$RUNNER_TEMP/p5-kernel-artifact/dtbs/tegra20-p5-infoand.dtb" dist/p5-shell-candidate/dtbs/
+          cp "$RUNNER_TEMP/p5-kernel-artifact/modules/"*.ko dist/p5-shell-candidate/modules/
+          (cd dist/p5-shell-candidate && sha256sum rootfs.tar rootfs.cpio.gz rootfs.ext4 zImage System.map dtbs/*.dtb modules/*.ko > SHA256SUMS)
+          printf '%s\n' "Buildroot: 2025.02.20" "LVGL: 9.2.2 pinned commit" "Target: ARMv7-A Cortex-A9 (provisional ABI)" "Kernel: Linux 6.12.121 ARM32 generic Tegra20 build" "DTB: P5 draft compiled; hardware not validated" "Modules: P5 CMC623 + Melfas copied and depmod-indexed" "Bootloader: not packaged or validated" "Panel power sequence/PMIC activation: disabled or TODO" "Initramfs: compressed cpio.gz paired with kernel artifact" "System: ext4 candidate; not flashable until boot packaging and physical validation" "Status: integrated software candidate only; NOT BOOTABLE; do not flash" > dist/p5-shell-candidate/BUILD-LIMITATIONS.txt
 
       - name: Upload candidate rootfs
         uses: actions/upload-artifact@v4
