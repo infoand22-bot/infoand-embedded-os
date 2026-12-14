@@ -40,6 +40,10 @@ for symbol in \
     exit 3
   }
 done
+grep -Fqx 'BR2_PRIMARY_SITE="https://ftp.gnu.org/gnu/"' "$OUTPUT_DIR/.config" || {
+  echo "ERRO: espelho primário GNU FTP não configurado." >&2
+  exit 15
+}
 grep -Fqx 'BR2_TARGET_ROOTFS_EXT2_MKFS_OPTIONS="-O ^64bit,^metadata_csum,^metadata_csum_seed,^orphan_file,^fast_commit,^casefold,^encrypt,^verity,^inline_data,^project"' "$OUTPUT_DIR/.config" || {
   echo "ERRO: opções ext4 incompatíveis com Linux 3.1.10." >&2
   exit 13
