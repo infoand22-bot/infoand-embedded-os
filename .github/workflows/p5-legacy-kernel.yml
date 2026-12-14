@@ -18,7 +18,7 @@ concurrency:
 jobs:
   build-legacy-p5:
     runs-on: ubuntu-22.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Checkout InfoAND integration repository
         uses: actions/checkout@v4
@@ -26,7 +26,7 @@ jobs:
       - name: Install host dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison ccache flex libssl-dev libncurses5-dev             libelf-dev make perl python3 xz-utils wget
+          sudo apt-get install -y bc bison ccache flex libssl-dev libncurses5-dev libelf-dev make perl python3 xz-utils wget
 
       - name: Install pinned Linaro GCC 4.9.4 ARM soft-float toolchain
         run: |
@@ -35,7 +35,6 @@ jobs:
           curl --fail --location --retry 3 --retry-all-errors "$TOOLCHAIN_URL" -o /tmp/arm-toolchain.tar.xz
           test "$(stat -c %s /tmp/arm-toolchain.tar.xz)" -gt 50000000
           file /tmp/arm-toolchain.tar.xz | grep -q "XZ compressed data"
-          echo "Verified official Linaro 4.9.4 archive"
           xz --test /tmp/arm-toolchain.tar.xz
           mkdir -p "$RUNNER_TEMP/arm-toolchain"
           tar -xJf /tmp/arm-toolchain.tar.xz -C "$RUNNER_TEMP/arm-toolchain" --strip-components=1
@@ -63,10 +62,9 @@ jobs:
           p = Path("kernel/timeconst.pl")
           s = p.read_text()
           old = "if (!defined(@val)) {"
-          new = "if (!@val) {"
           if old not in s:
               raise SystemExit("Expected legacy Perl expression not found")
-          p.write_text(s.replace(old, new, 1))
+          p.write_text(s.replace(old, "if (!@val) {", 1))
           PY
 
       - name: Restore mutex slowpath predicate for DEBUG_MUTEXES
@@ -94,49 +92,8 @@ jobs:
         run: |
           set -euo pipefail
           make ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" samsung_p5_defconfig
-          grep -q '^CONFIG_MACH_SAMSUNG_P5=y          test -s arch/arm/boot/zImage
-          file arch/arm/boot/zImage
-
-      - name: Package non-flashable bring-up artifacts
-        run: |
-          set -euo pipefail
-          mkdir -p out/p5-legacy-kernel
-          cp legacy-kernel/arch/arm/boot/zImage out/p5-legacy-kernel/
-          cp legacy-kernel/.config out/p5-legacy-kernel/kernel.config
-          printf '%s\n' "7f68c1e8eaa1b9d6d4aa7aaf48fc10a07d564ce5" > out/p5-legacy-kernel/source-commit.txt
-          printf '%s\n' "Linux 3.1.10 legacy Samsung P5 kernel; build artifact only; not an installable image." > out/p5-legacy-kernel/BUILD-LIMITATIONS.txt
-          sha256sum out/p5-legacy-kernel/* > out/p5-legacy-kernel/SHA256SUMS
-
-      - name: Upload kernel feasibility artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: infoand-p5-legacy-kernel-feasibility
-          path: out/p5-legacy-kernel/
-          if-no-files-found: error
-          retention-days: 14
- .config
-          grep -q '^CONFIG_ARCH_TEGRA=y          test -s arch/arm/boot/zImage
-          file arch/arm/boot/zImage
-
-      - name: Package non-flashable bring-up artifacts
-        run: |
-          set -euo pipefail
-          mkdir -p out/p5-legacy-kernel
-          cp legacy-kernel/arch/arm/boot/zImage out/p5-legacy-kernel/
-          cp legacy-kernel/.config out/p5-legacy-kernel/kernel.config
-          printf '%s\n' "7f68c1e8eaa1b9d6d4aa7aaf48fc10a07d564ce5" > out/p5-legacy-kernel/source-commit.txt
-          printf '%s\n' "Linux 3.1.10 legacy Samsung P5 kernel; build artifact only; not an installable image." > out/p5-legacy-kernel/BUILD-LIMITATIONS.txt
-          sha256sum out/p5-legacy-kernel/* > out/p5-legacy-kernel/SHA256SUMS
-
-      - name: Upload kernel feasibility artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: infoand-p5-legacy-kernel-feasibility
-          path: out/p5-legacy-kernel/
-          if-no-files-found: error
-          retention-days: 14
- .config
-
+          grep -q '^CONFIG_MACH_SAMSUNG_P5=y$' .config
+          grep -q '^CONFIG_ARCH_TEGRA=y$' .config
           # This source snapshot enables SIO by default but omits sio-iosched.c.
           python3 - <<'PY'
           from pathlib import Path
@@ -155,27 +112,7 @@ jobs:
           kconfig.write_text(text.replace(old, new, 1))
           PY
           make ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" oldconfig </dev/null
-          grep -q '^# CONFIG_IOSCHED_SIO is not set          test -s arch/arm/boot/zImage
-          file arch/arm/boot/zImage
-
-      - name: Package non-flashable bring-up artifacts
-        run: |
-          set -euo pipefail
-          mkdir -p out/p5-legacy-kernel
-          cp legacy-kernel/arch/arm/boot/zImage out/p5-legacy-kernel/
-          cp legacy-kernel/.config out/p5-legacy-kernel/kernel.config
-          printf '%s\n' "7f68c1e8eaa1b9d6d4aa7aaf48fc10a07d564ce5" > out/p5-legacy-kernel/source-commit.txt
-          printf '%s\n' "Linux 3.1.10 legacy Samsung P5 kernel; build artifact only; not an installable image." > out/p5-legacy-kernel/BUILD-LIMITATIONS.txt
-          sha256sum out/p5-legacy-kernel/* > out/p5-legacy-kernel/SHA256SUMS
-
-      - name: Upload kernel feasibility artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: infoand-p5-legacy-kernel-feasibility
-          path: out/p5-legacy-kernel/
-          if-no-files-found: error
-          retention-days: 14
- .config
+          grep -q '^# CONFIG_IOSCHED_SIO is not set$' .config
           make ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" HOSTCC="gcc" -j2 zImage modules
           test -s arch/arm/boot/zImage
           file arch/arm/boot/zImage
