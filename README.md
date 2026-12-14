@@ -24,7 +24,7 @@ Não mudar de plataforma sem decisão explícita do mantenedor.
 
 **Drivers P5:** o transporte I²C CMC623 e o driver de eventos Melfas têm código separado para Linux 6.12.121. CI anterior compilou os objetos e validou os bindings; os testes isolados do protocolo CMC623 e do parser Melfas passaram. Isso não comprova comunicação com os componentes físicos.
 
-**Integração de kernel:** foi adicionado o workflow [p5-kernel-integration.yml](.github/workflows/p5-kernel-integration.yml), que tenta compilar um kernel ARM32 Tegra20 completo com os dois drivers como módulos. Execução atual: [49211814158](https://github.com/infoand22-bot/infoand-embedded-os/actions/runs/49211814158). Mesmo se passar, o resultado é baseline genérico Tegra20, não kernel P5.
+**Integração de kernel:** foi adicionado o workflow [p5-kernel-integration.yml](.github/workflows/p5-kernel-integration.yml), que tenta compilar um kernel ARM32 Tegra20 completo com os dois drivers como módulos. Execução atual: [49211814158](https://github.com/infoand22-bot/infoand-embedded-os/actions/runs/49213230005). Mesmo se passar, o resultado é baseline genérico Tegra20, não kernel P5.
 
 **Hardware conhecido:** diagnóstico ADB identifica GT-P7300, placa p5/p3, bootloader P7300XXKJ2 e revisão física 10. A revisão 10 resolve as alternativas condicionais de GPIO do código legado (MLCD_ON=PD0 e BL_RESET=PR5). A variante física do CMC623 (S.LSI/Fujitsu), o estado de TOUCH_ID, rails/polaridades e sequência do painel continuam sem confirmação.
 
@@ -34,14 +34,20 @@ Buildroot monta o userland; não fornece automaticamente kernel, DTS, bootloader
 
 ## Documentos
 
-- [Roadmap de produto e critérios de aceite](docs/roadmap-produto-infoand-embedded-os.md)\n- [Shell nativo InfoAND: build e limitações](shell/README.md)\n- [Camada externa Buildroot e pacotes](br2-external/README.md)\n- [Defconfig candidato do shell P5](configs/p5_shell_candidate_defconfig)\n- [Workflow do rootfs candidato P5](.github/workflows/p5-shell-rootfs.yml)\n- [Workflow do simulador desktop](.github/workflows/shell-native.yml)
+- [Roadmap de produto e critérios de aceite](docs/roadmap-produto-infoand-embedded-os.md)
+- [Shell nativo InfoAND: build e limitações](shell/README.md)
+- [Camada externa Buildroot e pacotes](br2-external/README.md)
+- [Defconfig candidato do shell P5](configs/p5_shell_candidate_defconfig)
+- [Workflow do rootfs candidato P5](.github/workflows/p5-shell-rootfs.yml)
+- [Workflow do simulador desktop](.github/workflows/shell-native.yml)
 
 - [Compatibilidade do P7300](docs/compatibilidade-p7300.md)
 - [Inventário de drivers e componentes do P7300](docs/inventario-drivers-p7300.md)
 - [Mapa de hardware do kernel legado (LCD, toque e energia)](docs/mapa-hardware-kernel-legado-p7300.md)
 - [Auditoria aprofundada do kernel legado P5](docs/auditoria-kernel-p5-aprofundada.md)
 - [Auditoria dos drivers LCD/backlight e Melfas](docs/auditoria-drivers-lcd-touch-p7300.md)
-- [Auditoria da fonte legada P5 para migração a DTS](docs/auditoria-fonte-legada-p5-para-dts.md)\n- [Auditoria aprofundada CMC623, backlight e Melfas](docs/auditoria-cmc623-melfas-aprofundada-p7300.md)
+- [Auditoria da fonte legada P5 para migração a DTS](docs/auditoria-fonte-legada-p5-para-dts.md)
+- [Auditoria aprofundada CMC623, backlight e Melfas](docs/auditoria-cmc623-melfas-aprofundada-p7300.md)
 - [K4 — especificação segura do driver CMC623 P5](docs/k4-especificacao-driver-cmc623-p5.md)
 - [K5 — protocolo CMC623 P5 e testes automatizados](docs/k5-protocolo-cmc623-p5.md)
 - [CMC623 — camada I²C Linux sem energização no probe](kernel/p5/cmc623/README.md)
