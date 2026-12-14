@@ -104,6 +104,9 @@ mkdir -p "$OUT/package"
 cp "$OUT/boot.img" "$OUT/package/boot.img"
 cp "$SYSTEM_IMAGE" "$OUT/package/system.img"
 cp "$KERNEL" "$OUT/package/zImage"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cp "$SCRIPT_DIR/install-p5-rom-from-recovery.sh" "$OUT/package/install-p5-rom-from-recovery.sh"
+chmod 0755 "$OUT/package/install-p5-rom-from-recovery.sh"
 [[ -z "$KERNEL_CONFIG" ]] || cp "$KERNEL_CONFIG" "$OUT/package/kernel.config"
 [[ -z "$INITRAMFS" ]] || cp "$INITRAMFS" "$OUT/package/rootfs.cpio.gz"
 [[ -z "$READONLY_MARKER" ]] || cp "$READONLY_MARKER" "$OUT/package/MELFAS-READONLY-ENFORCED.txt"
@@ -125,7 +128,8 @@ NOT YET CLEARED FOR FLASHING:
 - The generated boot header has not been compared with an extracted stock P7300 boot.img.
 - The actual mmcblk0p3 capacity has not been measured on the target tablet.
 - No physical boot, display, touch, suspend/resume, Wi-Fi or audio test has passed.
-- This archive does not alter or flash the tablet.
+- The archive build does not flash the tablet. The included recovery installer checks the device and partition sizes, verifies hashes, backs up both original partitions to external SD, and requires explicit typed confirmation before writing.
+- No physical boot, display, touch, suspend/resume, Wi-Fi or audio test has passed.
 EOF
 (
   cd "$OUT/package"
@@ -134,6 +138,7 @@ EOF
   [[ ! -f rootfs.cpio.gz ]] || sha256sum rootfs.cpio.gz >> SHA256SUMS
   [[ ! -f MELFAS-READONLY-ENFORCED.txt ]] || sha256sum MELFAS-READONLY-ENFORCED.txt >> SHA256SUMS
   [[ ! -f melfas_ts.c ]] || sha256sum melfas_ts.c >> SHA256SUMS
+  sha256sum install-p5-rom-from-recovery.sh >> SHA256SUMS
   zip -9 -q -r "$OUT/InfoAND-P5-Linux-ROM-candidate.zip" .
 )
 echo "Candidate bundle: $OUT/InfoAND-P5-Linux-ROM-candidate.zip"
