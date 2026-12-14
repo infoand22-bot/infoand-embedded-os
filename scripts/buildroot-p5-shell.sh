@@ -58,6 +58,17 @@ if grep -q '^BR2_LINUX_KERNEL=y' "$OUTPUT_DIR/.config"; then
   exit 4
 fi
 
+python3 - "$BUILDROOT_DIR/support/download/wget" <<'PY'
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+s = p.read_text()
+old = '    eval ${WGET} "${@}"'
+new = '    eval ${WGET} --timeout=30 --read-timeout=30 --continue "${@}"'
+if old not in s:
+    raise SystemExit("Buildroot wget helper changed; refusing unverified patch")
+p.write_text(s.replace(old, new, 1))
+PY
 export WGET="wget --timeout=30 --read-timeout=30 -nd -t 3 --connect-timeout=10"
 make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" -j"${JOBS:-2}" rootfs-tar rootfs-cpio rootfs-ext2
 
