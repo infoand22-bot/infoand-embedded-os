@@ -26,8 +26,8 @@ echo "== Buildroot $VERSION =="
 echo "== ARMv7-A/Cortex-A9, EABI soft-float, uClibc-ng =="
 echo "== Sem kernel, DTB, bootloader ou imagem de flash =="
 
-make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" BR2_DEFCONFIG="$DEFCONFIG" defconfig
-make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" olddefconfig
+make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" BR2_DL_DIR="$BUILDROOT_DIR/dl" BR2_DEFCONFIG="$DEFCONFIG" defconfig
+make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" BR2_DL_DIR="$BUILDROOT_DIR/dl" olddefconfig
 
 for symbol in \
   BR2_arm BR2_cortex_a9 BR2_ARM_EABI BR2_ARM_SOFT_FLOAT \
@@ -40,10 +40,6 @@ for symbol in \
     exit 3
   }
 done
-grep -Fqx 'BR2_PRIMARY_SITE="https://ftp.gnu.org/gnu/gcc/gcc-13.4.0/"' "$OUTPUT_DIR/.config" || {
-  echo "ERRO: espelho primário GNU FTP não configurado." >&2
-  exit 15
-}
 grep -Fqx 'BR2_TARGET_ROOTFS_EXT2_MKFS_OPTIONS="-O ^64bit,^metadata_csum,^metadata_csum_seed,^orphan_file,^fast_commit,^casefold,^encrypt,^verity,^inline_data,^project"' "$OUTPUT_DIR/.config" || {
   echo "ERRO: opções ext4 incompatíveis com Linux 3.1.10." >&2
   exit 13
@@ -58,19 +54,41 @@ if grep -q '^BR2_LINUX_KERNEL=y' "$OUTPUT_DIR/.config"; then
   exit 4
 fi
 
-python3 - "$BUILDROOT_DIR/support/download/wget" <<'PY'
-from pathlib import Path
-import sys
-p = Path(sys.argv[1])
-s = p.read_text()
-old = '    eval ${WGET} "${@}"'
-new = '    eval ${WGET} --timeout=30 --read-timeout=30 --continue "${@}"'
-if old not in s:
-    raise SystemExit("Buildroot wget helper changed; refusing unverified patch")
-p.write_text(s.replace(old, new, 1))
-PY
-export WGET="wget --timeout=30 --read-timeout=30 -nd -t 3 --connect-timeout=10"
-make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" -j"${JOBS:-2}" rootfs-tar rootfs-cpio rootfs-ext2
+# Prefetch GCC in bounded HTTP ranges. The runner connection can stall on
+# a single 84 MiB transfer; Buildroot will consume this verified dl cache file.
+GCC_VERSION="13.4.0"
+GCC_SIZE="88530720"
+GCC_SHA512="9b4b83ecf51ef355b868608b8d257b2fa435c06d2719cb86657a7c2c2a0828ff4ce04e9bac1055bbcad8ed5b4da524cafaef654785e23a50233d95d89201e35f"
+GCC_URL="https://ftp.gnu.org/gnu/gcc/gcc-${GCC_VERSION}/gcc-${GCC_VERSION}.tar.xz"
+GCC_CACHE="$BUILDROOT_DIR/dl/gcc/gcc-${GCC_VERSION}.tar.xz"
+mkdir -p "$(dirname "$GCC_CACHE")"
+if [[ ! -s "$GCC_CACHE" ]] || ! echo "$GCC_SHA512  $GCC_CACHE" | sha512sum -c - >/dev/null 2>&1; then
+  rm -f "$GCC_CACHE" "$GCC_CACHE.part"
+  CHUNK_SIZE=10485760
+  for ((start=0; start<GCC_SIZE; start+=CHUNK_SIZE)); do
+    end=$((start + CHUNK_SIZE - 1))
+    (( end >= GCC_SIZE )) && end=$((GCC_SIZE - 1))
+    part="$RUNNER_TEMP/gcc-${start}.part"
+    curl --fail --location --retry 5 --retry-all-errors --connect-timeout 15 --max-time 180 \
+      --range "${start}-${end}" "$GCC_URL" --output "$part"
+    expected=$((end - start + 1))
+    actual="$(stat -c %s "$part")"
+    [[ "$actual" -eq "$expected" ]] || {
+      echo "ERRO: chunk GCC inválido (${start}-${end}: ${actual}/${expected})." >&2
+      exit 16
+    }
+    cat "$part" >> "$GCC_CACHE.part"
+    rm -f "$part"
+  done
+  [[ "$(stat -c %s "$GCC_CACHE.part")" -eq "$GCC_SIZE" ]] || {
+    echo "ERRO: tamanho final do GCC incorreto." >&2
+    exit 17
+  }
+  echo "$GCC_SHA512  $GCC_CACHE.part" | sha512sum -c -
+  mv "$GCC_CACHE.part" "$GCC_CACHE"
+fi
+
+make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" BR2_DL_DIR="$BUILDROOT_DIR/dl" -j"${JOBS:-2}" rootfs-tar rootfs-cpio rootfs-ext2
 
 ROOTFS="$OUTPUT_DIR/images/rootfs.tar"
 INITRAMFS="$OUTPUT_DIR/images/rootfs.cpio.gz"
