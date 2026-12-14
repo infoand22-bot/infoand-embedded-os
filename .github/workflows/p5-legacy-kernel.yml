@@ -97,17 +97,22 @@ jobs:
           # The fork enables SIO by default but omits its source file.
           python3 - <<'PY'
           from pathlib import Path
-          import re
           makefile = Path("block/Makefile")
-          text, count = re.subn(r"^obj-\\$\\(CONFIG_IOSCHED_SIO\\)\\s*\\+=\\s*sio-iosched\\.o\\s*\\n", "", makefile.read_text(), count=1, flags=re.M)
-          if count != 1:
-              raise SystemExit("Missing SIO scheduler object entry")
-          makefile.write_text(text)
+          lines = makefile.read_text().splitlines()
+          matches = [line for line in lines if line.strip() == "obj-$(CONFIG_IOSCHED_SIO) += sio-iosched.o"]
+          if len(matches) != 1:
+              raise SystemExit("Missing or duplicate SIO scheduler object entry")
+          makefile.write_text("\\n".join(line for line in lines if line not in matches) + "\\n")
           kconfig = Path("block/Kconfig.iosched")
-          text, count = re.subn(r'(?m)^(config IOSCHED_SIO\\n\\s+tristate "Simple I/O scheduler"\\n\\s+default )y\\s*$', r'\\g<1>n', kconfig.read_text(), count=1)
-          if count != 1:
-              raise SystemExit("Missing SIO Kconfig default")
-          kconfig.write_text(text)
+          lines = kconfig.read_text().splitlines()
+          start = next((i for i, line in enumerate(lines) if line.strip() == "config IOSCHED_SIO"), None)
+          if start is None:
+              raise SystemExit("Missing SIO Kconfig entry")
+          default = next((i for i in range(start + 1, min(start + 6, len(lines))) if lines[i].strip() == "default y"), None)
+          if default is None:
+              raise SystemExit("Missing SIO default y")
+          lines[default] = lines[default].replace("default y", "default n", 1)
+          kconfig.write_text("\\n".join(lines) + "\\n")
           PY
           make ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" oldconfig </dev/null
           grep -q '^# CONFIG_IOSCHED_SIO is not set$' .config
