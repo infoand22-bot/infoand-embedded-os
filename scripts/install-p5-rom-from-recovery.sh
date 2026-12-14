@@ -1,8 +1,8 @@
 #!/sbin/sh
 set -eu
 
-BOOT_IMG="${BOOT_IMG:-./boot.img}"
-SYSTEM_IMG="${SYSTEM_IMG:-./system.img}"
+BOOT_IMG="./boot.img"
+SYSTEM_IMG="./system.img"
 BOOT_PART="/dev/block/mmcblk0p3"
 SYSTEM_PART="/dev/block/mmcblk0p4"
 BACKUP_MOUNT="${BACKUP_MOUNT:-/external_sd}"
