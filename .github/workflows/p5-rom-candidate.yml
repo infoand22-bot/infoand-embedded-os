@@ -59,6 +59,11 @@ jobs:
           ! grep -q 'store_firmware(' "$RUNNER_TEMP/kernel/melfas_ts.c"
           ! grep -q 'sec_touch_factory_attr_group' "$RUNNER_TEMP/kernel/melfas_ts.c"
 
+      - name: Validate recovery installer and ROM packager syntax
+        run: |
+          sh -n scripts/install-p5-rom-from-recovery.sh
+          bash -n scripts/package-p5-rom-candidate.sh
+
       - name: Fetch Android boot image tools
         run: |
           sudo apt-get update
