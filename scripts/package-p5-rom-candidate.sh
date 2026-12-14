@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-KERNEL="${1:?Uso: $0 zImage rootfs.ext4 mkbootimg-dir output-dir [kernel.config] [rootfs.cpio.gz] [readonly-marker] [patched-melfas.c]}"
+KERNEL="${1:?Uso: $0 zImage rootfs.ext4 mkbootimg-dir output-dir [kernel.config] [rootfs.cpio.gz] [readonly-marker] [patched-melfas.c] [kernel-source-commit.txt]}"
 SYSTEM_IMAGE="${2:?Informe rootfs.ext4}"
 MKBOOTIMG_DIR="${3:?Informe a pasta android_system_tools_mkbootimg}"
 OUT="${4:?Informe a pasta de saída}"
@@ -9,6 +9,7 @@ KERNEL_CONFIG="${5:-}"
 INITRAMFS="${6:-}"
 READONLY_MARKER="${7:-}"
 PATCHED_MELFAS="${8:-}"
+KERNEL_SOURCE_COMMIT="${9:-}"
 
 [[ -s "$KERNEL" && -s "$SYSTEM_IMAGE" && -s "$MKBOOTIMG_DIR/mkbootimg.py" && -s "$MKBOOTIMG_DIR/unpack_bootimg.py" ]] || {
   echo "ERRO: kernel, system image ou ferramentas mkbootimg ausentes." >&2
@@ -111,6 +112,7 @@ chmod 0755 "$OUT/package/install-p5-rom-from-recovery.sh"
 [[ -z "$INITRAMFS" ]] || cp "$INITRAMFS" "$OUT/package/rootfs.cpio.gz"
 [[ -z "$READONLY_MARKER" ]] || cp "$READONLY_MARKER" "$OUT/package/MELFAS-READONLY-ENFORCED.txt"
 [[ -z "$PATCHED_MELFAS" ]] || cp "$PATCHED_MELFAS" "$OUT/package/melfas_ts.c"
+[[ -z "$KERNEL_SOURCE_COMMIT" ]] || cp "$KERNEL_SOURCE_COMMIT" "$OUT/package/kernel-source-commit.txt"
 cat > "$OUT/package/LEIA-ME-INSTALACAO.txt" <<'EOF'
 InfoAND P5 — instalação manual pelo recovery
 
@@ -150,6 +152,7 @@ EOF
   [[ ! -f rootfs.cpio.gz ]] || sha256sum rootfs.cpio.gz >> SHA256SUMS
   [[ ! -f MELFAS-READONLY-ENFORCED.txt ]] || sha256sum MELFAS-READONLY-ENFORCED.txt >> SHA256SUMS
   [[ ! -f melfas_ts.c ]] || sha256sum melfas_ts.c >> SHA256SUMS
+  [[ ! -f kernel-source-commit.txt ]] || sha256sum kernel-source-commit.txt >> SHA256SUMS
   sha256sum install-p5-rom-from-recovery.sh >> SHA256SUMS
   zip -9 -q -r "$OUT/InfoAND-P5-Linux-ROM-candidate.zip" .
 )
