@@ -40,6 +40,10 @@ for symbol in \
     exit 3
   }
 done
+grep -Fqx 'BR2_TARGET_ROOTFS_EXT2_MKFS_OPTIONS="-O ^64bit,^metadata_csum,^metadata_csum_seed,^orphan_file,^fast_commit,^casefold,^encrypt,^verity,^inline_data,^project"' "$OUTPUT_DIR/.config" || {
+  echo "ERRO: opções ext4 incompatíveis com Linux 3.1.10." >&2
+  exit 13
+}
 grep -Fqx 'BR2_TARGET_ROOTFS_EXT2_SIZE="512M"' "$OUTPUT_DIR/.config" || {
   echo "ERRO: imagem ext4 deve ser limitada a 512M." >&2
   exit 12
@@ -59,7 +63,13 @@ SYSTEM_IMAGE="$OUTPUT_DIR/images/rootfs.ext4"
 [[ -s "$INITRAMFS" ]] || { echo "ERRO: rootfs.cpio.gz não foi gerado." >&2; exit 9; }
 [[ -s "$SYSTEM_IMAGE" ]] || { echo "ERRO: rootfs.ext4 não foi gerado." >&2; exit 10; }
 [[ "$(stat -c %s "$SYSTEM_IMAGE")" -le 699744256 ]] || { echo "ERRO: system image excede a partição P5 /system conhecida." >&2; exit 11; }
-tune2fs -l "$SYSTEM_IMAGE" >/dev/null
+EXT4_FEATURES="$(tune2fs -l "$SYSTEM_IMAGE" | awk -F: '/Filesystem features/ { print $2 }')"
+for feature in 64bit metadata_csum metadata_csum_seed orphan_file fast_commit casefold encrypt verity inline_data project; do
+  if grep -qw "$feature" <<<"$EXT4_FEATURES"; then
+    echo "ERRO: recurso ext4 incompatível com Linux 3.1.10: $feature" >&2
+    exit 14
+  fi
+done
 gzip -t "$INITRAMFS"
 cpio -it < <(gzip -dc "$INITRAMFS") >/dev/null
 
