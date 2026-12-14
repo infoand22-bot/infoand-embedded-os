@@ -111,6 +111,19 @@ chmod 0755 "$OUT/package/install-p5-rom-from-recovery.sh"
 [[ -z "$INITRAMFS" ]] || cp "$INITRAMFS" "$OUT/package/rootfs.cpio.gz"
 [[ -z "$READONLY_MARKER" ]] || cp "$READONLY_MARKER" "$OUT/package/MELFAS-READONLY-ENFORCED.txt"
 [[ -z "$PATCHED_MELFAS" ]] || cp "$PATCHED_MELFAS" "$OUT/package/melfas_ts.c"
+cat > "$OUT/package/LEIA-ME-INSTALACAO.txt" <<'EOF'
+InfoAND P5 — instalação manual pelo recovery
+
+1. Inicialize o GT-P7300 no recovery.
+2. Monte o cartão microSD externo e extraia todo este ZIP para uma pasta nele.
+3. Abra o Terminal do recovery na pasta extraída.
+4. Execute: sh install-p5-rom-from-recovery.sh
+5. O instalador verifica o aparelho, os tamanhos das partições e os hashes.
+6. Ele salva boot e system originais no microSD antes de qualquer gravação.
+7. Só grava depois de você digitar INSTALL-INFOAND-P5.
+
+Não remova o backup original do microSD.
+EOF
 cat > "$OUT/package/INSTALLATION-STATUS.txt" <<'EOF'
 InfoAND P5 native Linux — ROM candidate bundle
 
