@@ -110,3 +110,58 @@ jobs:
           path: out/
           if-no-files-found: error
           retention-days: 30
+
+
+  build-legacy-p5-board-kernel:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison flex libssl-dev libncurses5-dev libelf-dev perl wget xz-utils
+
+      - name: Install pinned ARM soft-float toolchain
+        run: |
+          set -euo pipefail
+          URL="https://releases.linaro.org/components/toolchain/binaries/4.9-2015.05/arm-linux-gnueabi/gcc-linaro-4.9-2015.05-x86_64_arm-linux-gnueabi.tar.xz"
+          wget -q "$URL" -O /tmp/arm-toolchain.tar.xz
+          mkdir -p "$RUNNER_TEMP/arm-toolchain"
+          tar -xJf /tmp/arm-toolchain.tar.xz -C "$RUNNER_TEMP/arm-toolchain" --strip-components=1
+          echo "$RUNNER_TEMP/arm-toolchain/bin" >> "$GITHUB_PATH"
+          echo "CROSS_COMPILE=$RUNNER_TEMP/arm-toolchain/bin/arm-linux-gnueabi-" >> "$GITHUB_ENV"
+
+      - name: Fetch exact P5 board-support kernel
+        run: |
+          set -euo pipefail
+          git init legacy-kernel
+          cd legacy-kernel
+          git remote add origin https://github.com/figue/android_kernel_samsung_p5_decatf.git
+          git fetch --depth=1 origin 7f68c1e8eaa1b9d6d4aa7aaf48fc10a07d564ce5
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "7f68c1e8eaa1b9d6d4aa7aaf48fc10a07d564ce5"
+          grep -E '^VERSION = 3|^PATCHLEVEL = 1|^SUBLEVEL = 10' Makefile
+
+      - name: Configure and compile P5 board kernel
+        working-directory: legacy-kernel
+        run: |
+          set -euo pipefail
+          make ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" samsung_p5_defconfig
+          grep -qx 'CONFIG_MACH_SAMSUNG_P5=y' .config
+          grep -qx 'CONFIG_ARCH_TEGRA=y' .config
+          make ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" HOSTCC=gcc -j2 zImage
+          test -s arch/arm/boot/zImage
+          file arch/arm/boot/zImage | tee ../legacy-kernel-file.txt
+
+      - name: Upload legacy P5 kernel feasibility artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: infoand-p5-legacy-kernel-feasibility
+          path: |
+            legacy-kernel/arch/arm/boot/zImage
+            legacy-kernel/.config
+            legacy-kernel-file.txt
+          if-no-files-found: error
+          retention-days: 14
