@@ -68,6 +68,26 @@ jobs:
           p.write_text(s.replace(old, new, 1))
           PY
 
+      - name: Restore mutex slowpath predicate for DEBUG_MUTEXES
+        working-directory: legacy-kernel
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("kernel/mutex-debug.h")
+          s = p.read_text()
+          macro = """/*
+           * Keep the debug mutex slowpath predicate in sync with mutex.h.
+           */
+          #ifndef MUTEX_SHOULD_XCHG_COUNT
+          #define MUTEX_SHOULD_XCHG_COUNT(mutex) (atomic_read(&(mutex)->count) != -1)
+          #endif
+          """
+          if "MUTEX_SHOULD_XCHG_COUNT" in s:
+              raise SystemExit("Mutex debug predicate already exists; refusing duplicate patch")
+          p.write_text(s.rstrip() + "\\n\\n" + macro)
+          PY
+
       - name: Configure and compile P5 kernel
         working-directory: legacy-kernel
         run: |
