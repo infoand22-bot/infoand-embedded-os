@@ -1,6 +1,6 @@
 # InfoAND P5 shell rootfs candidate.
 # NOT BOOTABLE: no P5 kernel, DTB, bootloader, panel sequence or input driver.
-# Soft-float EABI userspace is built with uClibc-ng for the preserved Linux 3.1.10 kernel.
+# Soft-float EABI userspace: conservative ARMv7 userspace for Tegra2 without NEON; rootfs is kernel-independent and will pair only with the Linux 6.12.121 P5 build.
 
 BR2_arm=y
 BR2_cortex_a9=y
