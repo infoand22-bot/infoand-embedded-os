@@ -50,7 +50,7 @@ jobs:
           git remote add origin https://github.com/figue/android_kernel_samsung_p5_decatf.git
           git fetch --depth=1 origin 7f68c1e8eaa1b9d6d4aa7aaf48fc10a07d564ce5
           git checkout --detach FETCH_HEAD
-          test "$(git rev-parse HEAD)" = "7f68c1e8eaa1b9d6d4aa7aaf48fc10a07d564ce5"
+          test "$(git rev-parse HEAD)" = "7f68c1e8eaa1b9d4aa7aaf48fc10a07d564ce5"
           grep -E '^VERSION = 3|^PATCHLEVEL = 1|^SUBLEVEL = 10' Makefile
 
       - name: Apply Perl compatibility fix for legacy kernel generator
@@ -84,7 +84,7 @@ jobs:
           """
           if "MUTEX_SHOULD_XCHG_COUNT" in s:
               raise SystemExit("Mutex debug predicate already exists; refusing duplicate patch")
-          p.write_text(s.rstrip() + "\n\n" + macro)
+          p.write_text(s.rstrip() + chr(10) + chr(10) + macro)
           PY
 
       - name: Configure and compile P5 kernel
@@ -94,7 +94,6 @@ jobs:
           make ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" samsung_p5_defconfig
           grep -q '^CONFIG_MACH_SAMSUNG_P5=y$' .config
           grep -q '^CONFIG_ARCH_TEGRA=y$' .config
-          # The fork enables SIO by default but omits its source file.
           python3 - <<'PY'
           from pathlib import Path
           makefile = Path("block/Makefile")
@@ -102,7 +101,7 @@ jobs:
           matches = [line for line in lines if line.split() == ["obj-$(CONFIG_IOSCHED_SIO)", "+=", "sio-iosched.o"]]
           if len(matches) != 1:
               raise SystemExit("Missing or duplicate SIO scheduler object entry")
-          makefile.write_text("\n".join(line for line in lines if line not in matches) + "\n")
+          makefile.write_text(chr(10).join(line for line in lines if line not in matches) + chr(10))
           kconfig = Path("block/Kconfig.iosched")
           lines = kconfig.read_text().splitlines()
           start = next((i for i, line in enumerate(lines) if line.strip() == "config IOSCHED_SIO"), None)
@@ -112,222 +111,38 @@ jobs:
           if default is None:
               raise SystemExit("Missing SIO default y")
           lines[default] = lines[default].replace("default y", "default n", 1)
-          kconfig.write_text("\n".join(lines) + "\n")
+          kconfig.write_text(chr(10).join(lines) + chr(10))
           PY
           make ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" oldconfig </dev/null
-          grep -q '^# CONFIG_IOSCHED_SIO is not set
-          test -s arch/arm/boot/zImage
-          file arch/arm/boot/zImage
+          grep -q '^# CONFIG_IOSCHED_SIO is not set$' .config
 
-      - name: Package non-flashable bring-up artifacts
-        run: |
-          set -euo pipefail
-          mkdir -p out/p5-legacy-kernel
-          cp legacy-kernel/arch/arm/boot/zImage out/p5-legacy-kernel/
-          cp legacy-kernel/.config out/p5-legacy-kernel/kernel.config
-          printf '%s\n' "7f68c1e8eaa1b9d6d4aa7aaf48fc10a07d564ce5" > out/p5-legacy-kernel/source-commit.txt
-          printf '%s\n' "Linux 3.1.10 legacy Samsung P5 kernel; build artifact only; not an installable image." > out/p5-legacy-kernel/BUILD-LIMITATIONS.txt
-          sha256sum out/p5-legacy-kernel/* > out/p5-legacy-kernel/SHA256SUMS
-
-      - name: Upload kernel feasibility artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: infoand-p5-legacy-kernel-feasibility
-          path: out/p5-legacy-kernel/
-          if-no-files-found: error
-          retention-days: 14
- .config
           python3 - <<'PY'
           from pathlib import Path
-          import re
           p = Path(".config")
-          s = p.read_text()
-          if "# CONFIG_DEVTMPFS is not set" not in s:
-              raise SystemExit("Expected disabled DEVTMPFS setting not found")
-          s = s.replace("# CONFIG_DEVTMPFS is not set", "CONFIG_DEVTMPFS=y", 1)
-          s, count = re.subn(r'^CONFIG_CMDLINE=".*"
-          test -s arch/arm/boot/zImage
-          file arch/arm/boot/zImage
-
-      - name: Package non-flashable bring-up artifacts
-        run: |
-          set -euo pipefail
-          mkdir -p out/p5-legacy-kernel
-          cp legacy-kernel/arch/arm/boot/zImage out/p5-legacy-kernel/
-          cp legacy-kernel/.config out/p5-legacy-kernel/kernel.config
-          printf '%s\n' "7f68c1e8eaa1b9d6d4aa7aaf48fc10a07d564ce5" > out/p5-legacy-kernel/source-commit.txt
-          printf '%s\n' "Linux 3.1.10 legacy Samsung P5 kernel; build artifact only; not an installable image." > out/p5-legacy-kernel/BUILD-LIMITATIONS.txt
-          sha256sum out/p5-legacy-kernel/* > out/p5-legacy-kernel/SHA256SUMS
-
-      - name: Upload kernel feasibility artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: infoand-p5-legacy-kernel-feasibility
-          path: out/p5-legacy-kernel/
-          if-no-files-found: error
-          retention-days: 14
-,
-                             'CONFIG_CMDLINE="mem=448M@0M console=ttyS0,115200n8 earlyprintk"',
-                             s, count=1, flags=re.M)
-          if count != 1:
-              raise SystemExit("Expected P5 debug command line not found")
-          p.write_text(s)
+          lines = p.read_text().splitlines()
+          found_devt = False
+          found_cmdline = False
+          for i, line in enumerate(lines):
+              if line == "# CONFIG_DEVTMPFS is not set":
+                  lines[i] = "CONFIG_DEVTMPFS=y"
+                  found_devt = True
+              elif line.startswith("CONFIG_CMDLINE="):
+                  lines[i] = 'CONFIG_CMDLINE="mem=448M@0M console=ttyS0,115200n8 earlyprintk"'
+                  found_cmdline = True
+          if not found_devt or not found_cmdline:
+              raise SystemExit("P5 DEVTMPFS or command-line config not found")
+          lines = [line for line in lines if not line.startswith("CONFIG_DEVTMPFS_MOUNT=") and line != "# CONFIG_DEVTMPFS_MOUNT is not set"]
+          lines.append("CONFIG_DEVTMPFS_MOUNT=y")
+          p.write_text(chr(10).join(lines) + chr(10))
           PY
           make ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" oldconfig </dev/null
-          grep -q '^CONFIG_DEVTMPFS=y
-          test -s arch/arm/boot/zImage
-          file arch/arm/boot/zImage
-
-      - name: Package non-flashable bring-up artifacts
-        run: |
-          set -euo pipefail
-          mkdir -p out/p5-legacy-kernel
-          cp legacy-kernel/arch/arm/boot/zImage out/p5-legacy-kernel/
-          cp legacy-kernel/.config out/p5-legacy-kernel/kernel.config
-          printf '%s\n' "7f68c1e8eaa1b9d6d4aa7aaf48fc10a07d564ce5" > out/p5-legacy-kernel/source-commit.txt
-          printf '%s\n' "Linux 3.1.10 legacy Samsung P5 kernel; build artifact only; not an installable image." > out/p5-legacy-kernel/BUILD-LIMITATIONS.txt
-          sha256sum out/p5-legacy-kernel/* > out/p5-legacy-kernel/SHA256SUMS
-
-      - name: Upload kernel feasibility artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: infoand-p5-legacy-kernel-feasibility
-          path: out/p5-legacy-kernel/
-          if-no-files-found: error
-          retention-days: 14
- .config
-          grep -q '^CONFIG_DEVTMPFS_MOUNT=y
-          test -s arch/arm/boot/zImage
-          file arch/arm/boot/zImage
-
-      - name: Package non-flashable bring-up artifacts
-        run: |
-          set -euo pipefail
-          mkdir -p out/p5-legacy-kernel
-          cp legacy-kernel/arch/arm/boot/zImage out/p5-legacy-kernel/
-          cp legacy-kernel/.config out/p5-legacy-kernel/kernel.config
-          printf '%s\n' "7f68c1e8eaa1b9d6d4aa7aaf48fc10a07d564ce5" > out/p5-legacy-kernel/source-commit.txt
-          printf '%s\n' "Linux 3.1.10 legacy Samsung P5 kernel; build artifact only; not an installable image." > out/p5-legacy-kernel/BUILD-LIMITATIONS.txt
-          sha256sum out/p5-legacy-kernel/* > out/p5-legacy-kernel/SHA256SUMS
-
-      - name: Upload kernel feasibility artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: infoand-p5-legacy-kernel-feasibility
-          path: out/p5-legacy-kernel/
-          if-no-files-found: error
-          retention-days: 14
- .config
-          grep -q '^CONFIG_EXT4_FS=y
-          test -s arch/arm/boot/zImage
-          file arch/arm/boot/zImage
-
-      - name: Package non-flashable bring-up artifacts
-        run: |
-          set -euo pipefail
-          mkdir -p out/p5-legacy-kernel
-          cp legacy-kernel/arch/arm/boot/zImage out/p5-legacy-kernel/
-          cp legacy-kernel/.config out/p5-legacy-kernel/kernel.config
-          printf '%s\n' "7f68c1e8eaa1b9d6d4aa7aaf48fc10a07d564ce5" > out/p5-legacy-kernel/source-commit.txt
-          printf '%s\n' "Linux 3.1.10 legacy Samsung P5 kernel; build artifact only; not an installable image." > out/p5-legacy-kernel/BUILD-LIMITATIONS.txt
-          sha256sum out/p5-legacy-kernel/* > out/p5-legacy-kernel/SHA256SUMS
-
-      - name: Upload kernel feasibility artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: infoand-p5-legacy-kernel-feasibility
-          path: out/p5-legacy-kernel/
-          if-no-files-found: error
-          retention-days: 14
- .config
-          grep -q '^CONFIG_MMC_SDHCI_TEGRA=y
-          test -s arch/arm/boot/zImage
-          file arch/arm/boot/zImage
-
-      - name: Package non-flashable bring-up artifacts
-        run: |
-          set -euo pipefail
-          mkdir -p out/p5-legacy-kernel
-          cp legacy-kernel/arch/arm/boot/zImage out/p5-legacy-kernel/
-          cp legacy-kernel/.config out/p5-legacy-kernel/kernel.config
-          printf '%s\n' "7f68c1e8eaa1b9d6d4aa7aaf48fc10a07d564ce5" > out/p5-legacy-kernel/source-commit.txt
-          printf '%s\n' "Linux 3.1.10 legacy Samsung P5 kernel; build artifact only; not an installable image." > out/p5-legacy-kernel/BUILD-LIMITATIONS.txt
-          sha256sum out/p5-legacy-kernel/* > out/p5-legacy-kernel/SHA256SUMS
-
-      - name: Upload kernel feasibility artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: infoand-p5-legacy-kernel-feasibility
-          path: out/p5-legacy-kernel/
-          if-no-files-found: error
-          retention-days: 14
- .config
-          grep -q '^CONFIG_MMC_BLOCK=y
-          test -s arch/arm/boot/zImage
-          file arch/arm/boot/zImage
-
-      - name: Package non-flashable bring-up artifacts
-        run: |
-          set -euo pipefail
-          mkdir -p out/p5-legacy-kernel
-          cp legacy-kernel/arch/arm/boot/zImage out/p5-legacy-kernel/
-          cp legacy-kernel/.config out/p5-legacy-kernel/kernel.config
-          printf '%s\n' "7f68c1e8eaa1b9d6d4aa7aaf48fc10a07d564ce5" > out/p5-legacy-kernel/source-commit.txt
-          printf '%s\n' "Linux 3.1.10 legacy Samsung P5 kernel; build artifact only; not an installable image." > out/p5-legacy-kernel/BUILD-LIMITATIONS.txt
-          sha256sum out/p5-legacy-kernel/* > out/p5-legacy-kernel/SHA256SUMS
-
-      - name: Upload kernel feasibility artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: infoand-p5-legacy-kernel-feasibility
-          path: out/p5-legacy-kernel/
-          if-no-files-found: error
-          retention-days: 14
- .config
-          grep -q '^CONFIG_FB_TEGRA_CMC623=y
-          test -s arch/arm/boot/zImage
-          file arch/arm/boot/zImage
-
-      - name: Package non-flashable bring-up artifacts
-        run: |
-          set -euo pipefail
-          mkdir -p out/p5-legacy-kernel
-          cp legacy-kernel/arch/arm/boot/zImage out/p5-legacy-kernel/
-          cp legacy-kernel/.config out/p5-legacy-kernel/kernel.config
-          printf '%s\n' "7f68c1e8eaa1b9d6d4aa7aaf48fc10a07d564ce5" > out/p5-legacy-kernel/source-commit.txt
-          printf '%s\n' "Linux 3.1.10 legacy Samsung P5 kernel; build artifact only; not an installable image." > out/p5-legacy-kernel/BUILD-LIMITATIONS.txt
-          sha256sum out/p5-legacy-kernel/* > out/p5-legacy-kernel/SHA256SUMS
-
-      - name: Upload kernel feasibility artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: infoand-p5-legacy-kernel-feasibility
-          path: out/p5-legacy-kernel/
-          if-no-files-found: error
-          retention-days: 14
- .config
-          grep -q '^CONFIG_TOUCHSCREEN_MELFAS=y
-          test -s arch/arm/boot/zImage
-          file arch/arm/boot/zImage
-
-      - name: Package non-flashable bring-up artifacts
-        run: |
-          set -euo pipefail
-          mkdir -p out/p5-legacy-kernel
-          cp legacy-kernel/arch/arm/boot/zImage out/p5-legacy-kernel/
-          cp legacy-kernel/.config out/p5-legacy-kernel/kernel.config
-          printf '%s\n' "7f68c1e8eaa1b9d6d4aa7aaf48fc10a07d564ce5" > out/p5-legacy-kernel/source-commit.txt
-          printf '%s\n' "Linux 3.1.10 legacy Samsung P5 kernel; build artifact only; not an installable image." > out/p5-legacy-kernel/BUILD-LIMITATIONS.txt
-          sha256sum out/p5-legacy-kernel/* > out/p5-legacy-kernel/SHA256SUMS
-
-      - name: Upload kernel feasibility artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: infoand-p5-legacy-kernel-feasibility
-          path: out/p5-legacy-kernel/
-          if-no-files-found: error
-          retention-days: 14
- .config
+          grep -q '^CONFIG_DEVTMPFS=y$' .config
+          grep -q '^CONFIG_DEVTMPFS_MOUNT=y$' .config
+          grep -q '^CONFIG_EXT4_FS=y$' .config
+          grep -q '^CONFIG_MMC_SDHCI_TEGRA=y$' .config
+          grep -q '^CONFIG_MMC_BLOCK=y$' .config
+          grep -q '^CONFIG_FB_TEGRA_CMC623=y$' .config
+          grep -q '^CONFIG_TOUCHSCREEN_MELFAS=y$' .config
           make ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" HOSTCC="gcc" -j2 zImage modules
           test -s arch/arm/boot/zImage
           file arch/arm/boot/zImage
