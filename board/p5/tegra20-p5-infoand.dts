@@ -16,8 +16,8 @@
  * Board-revision-dependent lines and electrical sequencing are intentionally
  * not driven by this DTS until verified against the exact P7300 revision.
  *
- * TODO: validate no source P5: confirm exact PCB revision and reconcile all
- * revision-dependent GPIO muxing and regulator/PMIC interrupt wiring.
+ * // TODO: validar no source P5 — confirmar revisão da placa e pinmux.
+ * // TODO: validar no source P5 — fechar IRQ do PMIC e topologia de rails.
  */
 
 / {
@@ -64,8 +64,7 @@
 /*
  * Legacy P5 bus 0 is Tegra I2C controller 1 (adapter_nr = 0).
  * PC4/PC5 are the documented touch SCL/SDA pins.
- * TODO: validate no source P5: verify the v6.12 pinmux state maps this
- * controller to PC4/PC5 on the exact board revision.
+ * // TODO: validar no source P5 — confirmar pinmux PC4/PC5 no kernel 6.12.
  */
 &{/i2c@7000c000} {
 	status = "okay";
@@ -200,7 +199,7 @@
 
 /*
  * Debug UART: board-p5.c explicitly selects UARTB as the debug console.
- * Pinmux for UARTB is not assumed here.
+ * // TODO: validar no source P5 — fechar pinmux físico da UARTB.
  */
 &uartb {
 	status = "okay";
@@ -222,10 +221,11 @@
  *   S.LSI: 74.666667 MHz; H/V sync 16/3; porches H 90/48, V 12/4.
  *   Fujitsu: 76 MHz; H/V sync 16/8; porches H 90/48, V 30/10.
  *
- * TODO: validate no source P5: finish a dedicated panel/CMC623 power driver,
- * resolve set_backlight_pwm(), PWM source/polarity, PCB revision selection,
- * and translate the exact init/suspend/resume/shutdown sequences. Until then
- * the display controller remains disabled and no panel GPIO is toggled.
+ * // TODO: validar no source P5 — concluir driver de energia do painel/CMC623,
+ * // TODO: validar no source P5 — resolver set_backlight_pwm(), PWM/polaridade,
+ * seleção da revisão da placa,
+ * e traduzir as sequências init/suspend/resume/shutdown. Até lá,
+ * o controlador de display permanece desabilitado e nenhum GPIO é acionado.
  */
 &{/host1x@50000000/dc@54200000} {
 	status = "disabled";
