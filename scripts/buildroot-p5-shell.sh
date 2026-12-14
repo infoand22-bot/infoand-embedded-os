@@ -54,6 +54,8 @@ mkdir -p "$CHECK_DIR"
 tar -xf "$ROOTFS" -C "$CHECK_DIR"
 SHELL_BIN="$CHECK_DIR/usr/bin/infoand-shell"
 [[ -x "$SHELL_BIN" ]] || { echo "ERRO: infoand-shell não foi instalado no rootfs." >&2; exit 6; }
+INIT_SCRIPT="$CHECK_DIR/etc/init.d/S99infoand-shell"
+[[ -x "$INIT_SCRIPT" ]] || { echo "ERRO: serviço S99infoand-shell não foi instalado no rootfs." >&2; exit 8; }
 readelf -h "$SHELL_BIN" | grep -Eq 'Machine:.*ARM' || {
   echo "ERRO: infoand-shell não é ELF ARM." >&2
   file "$SHELL_BIN" >&2
