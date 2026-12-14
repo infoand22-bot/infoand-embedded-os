@@ -23,7 +23,7 @@ OUTPUT_DIR="$(cd "$OUTPUT_DIR" && pwd)"
 
 echo "== InfoAND P5 shell rootfs candidate =="
 echo "== Buildroot $VERSION =="
-echo "== ARMv7-A/Cortex-A9, EABI soft-float provisório =="
+echo "== ARMv7-A/Cortex-A9, EABI soft-float, uClibc-ng =="
 echo "== Sem kernel, DTB, bootloader ou imagem de flash =="
 
 make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" BR2_DEFCONFIG="$DEFCONFIG" defconfig
@@ -31,12 +31,19 @@ make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" olddefconfig
 
 for symbol in \
   BR2_arm BR2_cortex_a9 BR2_ARM_EABI BR2_ARM_SOFT_FLOAT \
-  BR2_TOOLCHAIN_BUILDROOT_CXX BR2_PACKAGE_INFOAND_SHELL BR2_PACKAGE_INFOAND_LVGL BR2_TARGET_ROOTFS_TAR; do
+  BR2_TOOLCHAIN_BUILDROOT_UCLIBC BR2_TOOLCHAIN_BUILDROOT_CXX \
+  BR2_PACKAGE_INFOAND_SHELL BR2_PACKAGE_INFOAND_LVGL \
+  BR2_TARGET_ROOTFS_TAR BR2_TARGET_ROOTFS_CPIO BR2_TARGET_ROOTFS_CPIO_GZIP \
+  BR2_TARGET_ROOTFS_EXT2 BR2_TARGET_ROOTFS_EXT2_4; do
   grep -qx "$symbol=y" "$OUTPUT_DIR/.config" || {
     echo "ERRO: opção obrigatória ausente: $symbol" >&2
     exit 3
   }
 done
+grep -Fqx 'BR2_TARGET_ROOTFS_EXT2_SIZE="512M"' "$OUTPUT_DIR/.config" || {
+  echo "ERRO: imagem ext4 deve ser limitada a 512M." >&2
+  exit 12
+}
 
 if grep -q '^BR2_LINUX_KERNEL=y' "$OUTPUT_DIR/.config"; then
   echo "ERRO: kernel não deve ser gerado neste artefato." >&2
