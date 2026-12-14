@@ -31,4 +31,4 @@ BR2_TARGET_ROOTFS_EXT2_SIZE="512M"
 
 BR2_TARGET_ROOTFS_EXT2_MKFS_OPTIONS="-O ^64bit,^metadata_csum,^metadata_csum_seed,^orphan_file,^fast_commit,^casefold,^encrypt,^verity,^inline_data,^project"
 
-BR2_PRIMARY_SITE="https://ftp.gnu.org/gnu/"
+BR2_PRIMARY_SITE="https://ftp.gnu.org/gnu/gcc/gcc-13.4.0/"
