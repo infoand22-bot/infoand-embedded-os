@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-KERNEL="\${1:?Uso: $0 zImage rootfs.ext4 mkbootimg-dir output-dir [kernel.config] [rootfs.cpio.gz]}"
-SYSTEM_IMAGE="\${2:?Informe rootfs.ext4}"
-MKBOOTIMG_DIR="\${3:?Informe a pasta android_system_tools_mkbootimg}"
-OUT="\${4:?Informe a pasta de saída}"
-KERNEL_CONFIG="\${5:-}"
-INITRAMFS="\${6:-}"
+KERNEL="${1:?Uso: $0 zImage rootfs.ext4 mkbootimg-dir output-dir [kernel.config] [rootfs.cpio.gz]}"
+SYSTEM_IMAGE="${2:?Informe rootfs.ext4}"
+MKBOOTIMG_DIR="${3:?Informe a pasta android_system_tools_mkbootimg}"
+OUT="${4:?Informe a pasta de saída}"
+KERNEL_CONFIG="${5:-}"
+INITRAMFS="${6:-}"
 
 [[ -s "$KERNEL" && -s "$SYSTEM_IMAGE" && -s "$MKBOOTIMG_DIR/mkbootimg.py" && -s "$MKBOOTIMG_DIR/unpack_bootimg.py" ]] || {
   echo "ERRO: kernel, system image ou ferramentas mkbootimg ausentes." >&2
