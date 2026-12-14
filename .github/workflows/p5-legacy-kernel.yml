@@ -102,38 +102,19 @@ jobs:
           if len(matches) != 1:
               raise SystemExit("Missing or duplicate SIO scheduler object entry")
           makefile.write_text(chr(10).join(line for line in lines if line not in matches) + chr(10))
-          kconfig = Path("block/Kconfig.iosched")
-          lines = kconfig.read_text().splitlines()
-          start = next((i for i, line in enumerate(lines) if line.strip() == "config IOSCHED_SIO"), None)
-          if start is None:
-              raise SystemExit("Missing SIO Kconfig entry")
-          default = next((i for i in range(start + 1, min(start + 6, len(lines))) if lines[i].strip() == "default y"), None)
-          if default is None:
-              raise SystemExit("Missing SIO default y")
-          lines[default] = lines[default].replace("default y", "default n", 1)
-          kconfig.write_text(chr(10).join(lines) + chr(10))
-          PY
-          make ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" oldconfig </dev/null
-          grep -q '^# CONFIG_IOSCHED_SIO is not set$' .config
 
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path(".config")
-          lines = p.read_text().splitlines()
-          found_devt = False
-          found_cmdline = False
-          for i, line in enumerate(lines):
-              if line == "# CONFIG_DEVTMPFS is not set":
-                  lines[i] = "CONFIG_DEVTMPFS=y"
-                  found_devt = True
-              elif line.startswith("CONFIG_CMDLINE="):
-                  lines[i] = 'CONFIG_CMDLINE="mem=448M@0M console=ttyS0,115200n8 earlyprintk"'
-                  found_cmdline = True
-          if not found_devt or not found_cmdline:
-              raise SystemExit("P5 DEVTMPFS or command-line config not found")
-          lines = [line for line in lines if not line.startswith("CONFIG_DEVTMPFS_MOUNT=") and line != "# CONFIG_DEVTMPFS_MOUNT is not set"]
-          lines.append("CONFIG_DEVTMPFS_MOUNT=y")
-          p.write_text(chr(10).join(lines) + chr(10))
+          config = Path(".config")
+          lines = config.read_text().splitlines()
+          settings = {
+              "CONFIG_DEVTMPFS": "CONFIG_DEVTMPFS=y",
+              "CONFIG_DEVTMPFS_MOUNT": "CONFIG_DEVTMPFS_MOUNT=y",
+              "CONFIG_CMDLINE": 'CONFIG_CMDLINE="mem=448M@0M console=ttyS0,115200n8 earlyprintk"',
+              "CONFIG_IOSCHED_SIO": "# CONFIG_IOSCHED_SIO is not set",
+          }
+          for key, value in settings.items():
+              lines = [line for line in lines if not line.startswith(key + "=") and line != "# " + key + " is not set"]
+              lines.append(value)
+          config.write_text(chr(10).join(lines) + chr(10))
           PY
           make ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" oldconfig </dev/null
           grep -q '^CONFIG_DEVTMPFS=y$' .config
@@ -143,6 +124,10 @@ jobs:
           grep -q '^CONFIG_MMC_BLOCK=y$' .config
           grep -q '^CONFIG_FB_TEGRA_CMC623=y$' .config
           grep -q '^CONFIG_TOUCHSCREEN_MELFAS=y$' .config
+          if grep -q '^CONFIG_IOSCHED_SIO=[ym]$' .config; then
+            echo "SIO scheduler must remain disabled because source is absent" >&2
+            exit 1
+          fi
           make ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" HOSTCC="gcc" -j2 zImage modules
           test -s arch/arm/boot/zImage
           file arch/arm/boot/zImage
