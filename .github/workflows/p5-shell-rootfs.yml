@@ -6,6 +6,7 @@ on:
     paths:
       - "shell/**"
       - "br2-external/**"
+      - "br2-external/package/**"
       - "board/p5/rootfs-overlay/**"
       - "configs/p5_shell_candidate_defconfig"
       - "scripts/buildroot-p5-shell.sh"
