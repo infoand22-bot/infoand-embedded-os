@@ -1,6 +1,6 @@
 # Auditoria da fonte legada P5 para migração a Device Tree
 
-**Data:** 2026-12-13  
+**Data:** 2026-12-14  
 **Alvo:** Samsung GT-P7300 (P5), Tegra 2 / ARM32  
 **Finalidade:** converter evidências de uma implementação histórica em uma matriz rastreável para o futuro DTS Linux. Este documento não declara os sinais elétricos atuais como medidos.
 
@@ -20,9 +20,9 @@
 | CMC623 GPIO-I²C | SDA `PZ3`, SCL `PC6`, `udelay=1` (comentário legado: 200 kHz) | GPIO/pinmux precisam ser mapeados para o controlador GPIO atual e validados |
 | Touch Melfas | I²C bus 0, endereço `0x48`; IRQ `PX6`; habilitação `PJ2` | Driver em portabilidade; DT, regulador e eventos ainda não validados no aparelho |
 | Touch coordenadas | `max_x=799`, `max_y=1279`; pressão/largura máximas 255 | Evidência de orientação/coordenadas do driver legado; calibração real pendente |
-| Touch ID | `PH2` seleciona variante Melfas/Iljin em algumas revisões | Não codificar variante fixa sem identificar revisão da placa |
+| Touch ID | `PH2` seleciona variante Melfas/Iljin em algumas revisões | Diagnóstico ADB do aparelho: revisão 10; caminho de identificação física aplicável, leitura do sinal ainda pendente |
 | PMIC | TPS6586x no código legado; LDO4 1,8 V associado a `vddio_sys` e ao touchscreen legado; LDO3 3,3 V; LDO6 3,3 V | Não migrar tensões/estados para DTS sem conferir datasheet, revisão e consumidores |
-| Backlight | Driver legado `cmc623_pwm_bl`; reset GPIO `PR5` aparece no mapa GPIO | Driver e PWM ainda sem integração; polaridade/ordem de reset não confirmadas |
+| Backlight | Driver legado `cmc623_pwm_bl`; revisão 10 usa `BL_RESET=PR5` | Driver e PWM ainda sem integração; polaridade/ordem de reset não confirmadas |
 | Wi-Fi | GPIO `PQ2` aparece como WLAN_EN no mapa legado | BCM4330, firmware/NVRAM e sequência de alimentação pendentes |
 
 ## Modos de painel históricos
@@ -42,6 +42,10 @@ O driver legado contém duas configurações RGB alternativas, selecionadas conf
 | Sync polarity | H/V negativas | H/V negativas |
 
 **Não escolher uma das duas tabelas por suposição.** A variante física do CMC623 deste aparelho ainda precisa ser identificada. Os comentários e nomes de estruturas do código legado não substituem medição nem validação do painel.
+
+### Revisão física já conhecida
+
+O diagnóstico ADB fornecido em 11/12/2026 identifica o aparelho como revisão **10** (`P7300XXKJ2`). Isso permite eliminar as alternativas condicionais de revisão presentes no código legado: `MLCD_ON=PD0` e `BL_RESET=PR5`; `TOUCH_ID=PH2` deve ser tratado como sinal disponível para identificar a variante do touchscreen. Ainda não há leitura elétrica/ADB desse sinal nem identificação do tipo S.LSI/Fujitsu do CMC623. Portanto, a revisão 10 resolve a seleção dos GPIOs condicionais, mas não resolve a variante do painel.
 
 ## Barramentos e endereços extraídos
 
@@ -65,7 +69,7 @@ Esse arquivo é uma configuração antiga de recovery, não uma leitura do parti
 ## Decisões de portabilidade
 
 1. Manter o driver CMC623 em estado seguro: probe sem transações I²C, GPIO ou alimentação.
-2. Portar o touch como dispositivo I²C com IRQ e alimentação descritas explicitamente; não habilitar firmware update automático no primeiro boot.
+2. Para a revisão 10, usar como candidatos rastreados `TOUCH_INT=PX6`, `TOUCH_EN=PJ2` e `TOUCH_ID=PH2`; obter a leitura/estado real de TOUCH_ID antes de selecionar o protocolo/variante. Não habilitar firmware update automático.
 3. Manter os dois modos de painel como variantes ainda não selecionadas até identificar o componente físico.
 4. Não ligar backlight nem executar tabelas CMC623 até validar PMIC, GPIOs, polaridades, PWM e sequência.
 5. Criar DTS P5 em etapas: primeiro SoC/serial/console e memória baseada em dados verificáveis; depois barramentos periféricos individuais; por último display e energia após revisão.
@@ -75,10 +79,10 @@ Esse arquivo é uma configuração antiga de recovery, não uma leitura do parti
 
 - DTS P5 completo e compilado contra o kernel escolhido.
 - Kernel P5 com console e boot comprovados por procedimento reversível.
-- Variante CMC623, modo de painel, rails e backlight confirmados.
+- Variante CMC623 (S.LSI/Fujitsu), modo de painel, rails e backlight confirmados.
 - Touchscreen com IRQ, energia e coordenadas testados.
 - Wi-Fi, armazenamento, áudio, USB, PMIC/bateria e suspensão integrados ou explicitamente excluídos do escopo de primeira versão.
 - Bootloader, layout de imagem, método de recuperação e retorno ao Android validados.
 - Build completo reproduzível, manifesto, checksums e teste prolongado.
 
-**Status:** pesquisa de fonte legada concluída; nenhuma configuração de hardware foi ativada no tablet.
+**Status:** revisão física 10 incorporada à matriz de GPIOs; variante CMC623 e leitura de TOUCH_ID continuam pendentes. Pesquisa de fonte legada concluída; nenhuma configuração de hardware foi ativada no tablet.
