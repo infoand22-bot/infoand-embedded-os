@@ -102,7 +102,7 @@ jobs:
           matches = [line for line in lines if line.strip() == "obj-$(CONFIG_IOSCHED_SIO) += sio-iosched.o"]
           if len(matches) != 1:
               raise SystemExit("Missing or duplicate SIO scheduler object entry")
-          makefile.write_text("\\n".join(line for line in lines if line not in matches) + "\\n")
+          makefile.write_text("\n".join(line for line in lines if line not in matches) + "\n")
           kconfig = Path("block/Kconfig.iosched")
           lines = kconfig.read_text().splitlines()
           start = next((i for i, line in enumerate(lines) if line.strip() == "config IOSCHED_SIO"), None)
@@ -112,7 +112,7 @@ jobs:
           if default is None:
               raise SystemExit("Missing SIO default y")
           lines[default] = lines[default].replace("default y", "default n", 1)
-          kconfig.write_text("\\n".join(lines) + "\\n")
+          kconfig.write_text("\n".join(lines) + "\n")
           PY
           make ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" oldconfig </dev/null
           grep -q '^# CONFIG_IOSCHED_SIO is not set$' .config
