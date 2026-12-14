@@ -16,19 +16,21 @@ A execução agora é organizada por marcos de produto: shell nativo, sistema ba
 
 Não mudar de plataforma sem decisão explícita do mantenedor.
 
-## Estado atual
+## Estado atual — 2026-12-14
 
-**Fase 1 — rootfs ARM32 de laboratório compilado e validado.** O workflow GitHub Actions `48970660371` concluiu com sucesso em 2026-12-12. O artefato `infoand-p5-lab-rootfs` contém `rootfs.tar` (3.840.000 bytes), configuração Buildroot, commit da fonte e metadados. O SHA-256 interno do TAR foi conferido: `37f0a48e3a26c7b1a671a23bc72c70ca419624de44b645b0f7db7ee57977855c`.
+**Rootfs de laboratório e rootfs candidato:** Buildroot 2025.02.20 ARM32/Cortex-A9. O rootfs de laboratório foi validado anteriormente; o candidato com overlay de produto e shell LVGL ARM32 concluiu com sucesso no workflow [49109980982](https://github.com/infoand22-bot/infoand-embedded-os/actions/runs/49109980982). É um rootfs TAR, não uma imagem inicializável.
 
-A inspeção do BusyBox confirmou ELF ARM 32-bit, EABI5 soft-float e ARMv7-A. Este resultado valida a geração do userland de laboratório, não a inicialização no tablet. O perfil glibc/soft-float permanece provisório.
+**Shell nativo:** C/LVGL integrado ao pacote externo Buildroot; compilação desktop SDL2 e compilação cruzada ARM32 registradas. O launcher só inicia com framebuffer disponível e mantém fallback para console. Vídeo, toque, navegação e consumo ainda não foram validados no P5 real.
 
-**Estado do produto — shell nativo em validação.** O shell C/LVGL 9.2.2 já compila como simulador desktop SDL2 em GitHub Actions, com artefato publicado. A interface contém Painel, Browser, Andy, Arquivos, Rede e Configurações, com estados pendentes explícitos. Não é mais apenas um protótipo HTML.
+**Drivers P5:** o transporte I²C CMC623 e o driver de eventos Melfas têm código separado para Linux 6.12.121. CI anterior compilou os objetos e validou os bindings; os testes isolados do protocolo CMC623 e do parser Melfas passaram. Isso não comprova comunicação com os componentes físicos.
 
-A camada `br2-external` foi criada com pacotes Buildroot para LVGL e InfoAND Shell. O alvo P5 usa framebuffer Linux e inclui descoberta de touchscreen via evdev (ABS_X/ABS_Y + BTN_TOUCH); a detecção ainda precisa ser validada no hardware real. Um workflow está compilando o rootfs ARM32 candidato. Esse rootfs, mesmo após compilar, não será uma imagem inicializável: ainda faltam kernel P5, DTS, bootloader, sequência CMC623/painel, validação do touchscreen e demais periféricos.
+**Integração de kernel:** foi adicionado o workflow [p5-kernel-integration.yml](.github/workflows/p5-kernel-integration.yml), que tenta compilar um kernel ARM32 Tegra20 completo com os dois drivers como módulos. Execução atual: [49211814158](https://github.com/infoand22-bot/infoand-embedded-os/actions/runs/49211814158). Mesmo se passar, o resultado é baseline genérico Tegra20, não kernel P5.
 
-O perfil glibc/soft-float continua provisório. A compilação desktop valida o código do shell e LVGL no host; não valida o framebuffer, evdev ou drivers do P7300.
+**Hardware conhecido:** diagnóstico ADB identifica GT-P7300, placa p5/p3, bootloader P7300XXKJ2 e revisão física 10. A revisão 10 resolve as alternativas condicionais de GPIO do código legado (MLCD_ON=PD0 e BL_RESET=PR5). A variante física do CMC623 (S.LSI/Fujitsu), o estado de TOUCH_ID, rails/polaridades e sequência do painel continuam sem confirmação.
 
-Buildroot constrói o userland/root filesystem; ele não fornece automaticamente kernel, device tree, bootloader nem drivers específicos do P7300. Não grave imagens genéricas no tablet.
+**Bloqueio de imagem inicializável:** ainda não existe DTS específico P5 validado, kernel/DTB P5 integrado, sequência de painel CMC623 pronta, mapa atual de partições/bootloader confirmado nem teste de boot reversível. Wi-Fi BCM4330, áudio, bateria/PMIC, USB e suspensão também não foram homologados. O InfoAND Browser original continua sendo o navegador obrigatório do produto; não será substituído por navegador genérico. Andy permanece remoto no servidor InfoAND.
+
+Buildroot monta o userland; não fornece automaticamente kernel, DTS, bootloader ou drivers específicos da placa. Nenhum artefato genérico deve ser gravado no tablet. Android 7.1.2 permanece intacto como recuperação.
 
 ## Documentos
 
