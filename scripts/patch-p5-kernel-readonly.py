@@ -153,7 +153,7 @@ readonly_registers = """/* Read-only Melfas firmware version registers; no downl
 #define MCSTS_FIRMWARE_VER_REG_PRIVATE_CUSTOM 0x34
 #define MCSTS_FIRMWARE_VER_REG_PUBLIC_CUSTOM 0x35
 """
-replace_once('#ifdef SET_DOWNLOAD_BY_GPIO\\n#include "mcs8000_download.h"\\n#endif', readonly_registers, "read-only firmware register constants")
+replace_once('#ifdef SET_DOWNLOAD_BY_GPIO\n#include "mcs8000_download.h"\n#endif', readonly_registers, "read-only firmware register constants")
 
 for forbidden in (
     "static int firmware_update(",
