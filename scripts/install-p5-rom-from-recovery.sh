@@ -57,6 +57,8 @@ echo "Backup original: $BACKUP_DIR"
 dd if="$BOOT_PART" of="$BACKUP_DIR/boot-original.img" bs=1M
 dd if="$SYSTEM_PART" of="$BACKUP_DIR/system-original.img" bs=1M
 sync
+[ "$(wc -c < "$BACKUP_DIR/boot-original.img" | tr -d ' ')" = "$BOOT_BYTES" ] || fail "backup boot incompleto."
+[ "$(wc -c < "$BACKUP_DIR/system-original.img" | tr -d ' ')" = "$SYSTEM_BYTES" ] || fail "backup system incompleto."
 
 echo
 echo "Dispositivo: $DEVICE / $MODEL"
