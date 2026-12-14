@@ -1,0 +1,239 @@
+// SPDX-License-Identifier: GPL-2.0
+/dts-v1/;
+
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/gpio/tegra-gpio.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+
+#include "tegra20.dtsi"
+
+/*
+ * InfoAND P5 — Samsung Galaxy Tab 8.9 GT-P7300
+ * Target kernel: Linux 6.12.121, ARM32, NVIDIA Tegra20.
+ *
+ * TECHNICAL DRAFT ONLY.
+ * GPIO names and values below come from the audited legacy P5 board sources.
+ * Board-revision-dependent lines and electrical sequencing are intentionally
+ * not driven by this DTS until verified against the exact P7300 revision.
+ *
+ * TODO: validate no source P5: confirm exact PCB revision and reconcile all
+ * revision-dependent GPIO muxing and regulator/PMIC interrupt wiring.
+ */
+
+/ {
+	model = "Samsung Galaxy Tab 8.9 GT-P7300 (InfoAND Embedded OS)";
+	compatible = "samsung,gt-p7300", "nvidia,tegra20";
+
+	aliases {
+		serial0 = &uartb;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+		bootargs = "console=ttyS0,115200n8 earlycon";
+	};
+
+	/* GT-P7300 hardware inventory reports 1 GiB RAM. */
+	memory@0 {
+		device_type = "memory";
+		reg = <0x00000000 0x40000000>;
+	};
+
+	/*
+	 * CMC623 legacy bus 10 was GPIO-I2C:
+	 * SCL = Tegra PC6, SDA = Tegra PZ3, address = 0x38.
+	 * Adapter number is dynamically allocated by i2c-gpio in mainline.
+	 */
+	cmc623_i2c: i2c-cmc623 {
+		compatible = "i2c-gpio";
+		scl-gpios = <&gpio TEGRA_GPIO(C, 6) GPIO_ACTIVE_HIGH>;
+		sda-gpios = <&gpio TEGRA_GPIO(Z, 3) GPIO_ACTIVE_HIGH>;
+		i2c-gpio,delay-us = <5>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+		status = "okay";
+
+		cmc623: image-converter@38 {
+			compatible = "samsung,p5-cmc623";
+			reg = <0x38>;
+			status = "okay";
+		};
+	};
+};
+
+/*
+ * Legacy P5 bus 0 is Tegra I2C controller 1 (adapter_nr = 0).
+ * PC4/PC5 are the documented touch SCL/SDA pins.
+ * TODO: validate no source P5: verify the v6.12 pinmux state maps this
+ * controller to PC4/PC5 on the exact board revision.
+ */
+&{/i2c@7000c000} {
+	status = "okay";
+	clock-frequency = <400000>;
+
+	melfas: touchscreen@48 {
+		compatible = "samsung,p5-melfas";
+		reg = <0x48>;
+		interrupt-parent = <&gpio>;
+		interrupts = <TEGRA_GPIO(X, 6) IRQ_TYPE_LEVEL_LOW>;
+		touchscreen-size-x = <1280>;
+		touchscreen-size-y = <800>;
+		status = "okay";
+		/*
+		 * GPIO_TOUCH_EN = PJ2.
+		 * TODO: validate no source P5: add enable-gpios only after the
+		 * P5 Melfas binding/driver implements safe power sequencing.
+		 * The driver must remain event-read-only: no firmware update,
+		 * ISP/ISC, reset pulse or controller writes during probe.
+		 */
+	};
+};
+
+/*
+ * Legacy P5 PMIC: TPS6586x, legacy board-info address 0x74 is the
+ * 8-bit form; Device Tree uses the normalized 7-bit address 0x34.
+ * Legacy registration uses DVC adapter 4 (Tegra I2C controller @7000d000).
+ *
+ * Regulator voltage constraints and boot states are copied from
+ * board-p5-power.c. Input-supply topology and IRQ mapping are not yet closed.
+ */
+&{/i2c@7000d000} {
+	status = "okay";
+	clock-frequency = <100000>;
+
+	pmic: pmic@34 {
+		compatible = "ti,tps6586x";
+		reg = <0x34>;
+		/* TODO: validate no source P5: map INT_EXTERNAL_PMU to Tegra IRQ. */
+		status = "disabled";
+
+		regulators {
+			sm0_reg: sm0 {
+				regulator-name = "p5-vdd-core";
+				regulator-min-microvolt = <725000>;
+				regulator-max-microvolt = <1500000>;
+				regulator-always-on;
+			};
+
+			sm1_reg: sm1 {
+				regulator-name = "p5-vdd-cpu";
+				regulator-min-microvolt = <725000>;
+				regulator-max-microvolt = <1500000>;
+				regulator-always-on;
+			};
+
+			sm2_reg: sm2 {
+				regulator-name = "p5-vdd-sm2";
+				regulator-min-microvolt = <1800000>;
+				regulator-max-microvolt = <1800000>;
+				regulator-always-on;
+			};
+
+			ldo0_reg: ldo0 {
+				regulator-name = "p5-ldo0";
+				regulator-min-microvolt = <3300000>;
+				regulator-max-microvolt = <3300000>;
+			};
+
+			ldo1_reg: ldo1 {
+				regulator-name = "p5-avdd-pll";
+				regulator-min-microvolt = <1100000>;
+				regulator-max-microvolt = <1100000>;
+				regulator-always-on;
+			};
+
+			ldo2_reg: ldo2 {
+				regulator-name = "p5-ldo2";
+				regulator-min-microvolt = <725000>;
+				regulator-max-microvolt = <1500000>;
+				regulator-always-on;
+			};
+
+			ldo3_reg: ldo3 {
+				regulator-name = "p5-avdd-usb-lvds";
+				regulator-min-microvolt = <3300000>;
+				regulator-max-microvolt = <3300000>;
+				regulator-always-on;
+			};
+
+			ldo4_reg: ldo4 {
+				regulator-name = "p5-vddio-system";
+				regulator-min-microvolt = <1800000>;
+				regulator-max-microvolt = <1800000>;
+				regulator-always-on;
+			};
+
+			ldo5_reg: ldo5 {
+				regulator-name = "p5-vcore-mmc";
+				regulator-min-microvolt = <3300000>;
+				regulator-max-microvolt = <3300000>;
+			};
+
+			ldo6_reg: ldo6 {
+				regulator-name = "p5-ldo6";
+				regulator-min-microvolt = <3300000>;
+				regulator-max-microvolt = <3300000>;
+				regulator-boot-on;
+			};
+
+			ldo7_reg: ldo7 {
+				regulator-name = "p5-ldo7";
+				regulator-min-microvolt = <3300000>;
+				regulator-max-microvolt = <3300000>;
+			};
+
+			ldo8_reg: ldo8 {
+				regulator-name = "p5-ldo8";
+				regulator-min-microvolt = <2850000>;
+				regulator-max-microvolt = <2850000>;
+			};
+
+			ldo9_reg: ldo9 {
+				regulator-name = "p5-avdd-2v85";
+				regulator-min-microvolt = <2850000>;
+				regulator-max-microvolt = <2850000>;
+				regulator-always-on;
+			};
+		};
+	};
+};
+
+/*
+ * Debug UART: board-p5.c explicitly selects UARTB as the debug console.
+ * Pinmux for UARTB is not assumed here.
+ */
+&uartb {
+	status = "okay";
+};
+
+/*
+ * CMC623/panel GPIO map from gpio-p5.h and board-p5-panel.c:
+ *   IMA_SLEEP     PW0
+ *   IMA_BYPASS    PZ4
+ *   IMA_PWREN     PQ4
+ *   IMA_N_RST     PN4
+ *   LVDS_N_SHDN   PC1
+ *   MLCD_ON1      PX0
+ *   MLCD_ON       PD0 (system_rev < 6: PI4)
+ *   BL_RESET      PR5 (system_rev < 9: PK4)
+ *
+ * Do not add panel-simple or generic pwm-backlight here. The P5 uses a
+ * CMC623-specific sequence and two panel modes:
+ *   S.LSI: 74.666667 MHz; H/V sync 16/3; porches H 90/48, V 12/4.
+ *   Fujitsu: 76 MHz; H/V sync 16/8; porches H 90/48, V 30/10.
+ *
+ * TODO: validate no source P5: finish a dedicated panel/CMC623 power driver,
+ * resolve set_backlight_pwm(), PWM source/polarity, PCB revision selection,
+ * and translate the exact init/suspend/resume/shutdown sequences. Until then
+ * the display controller remains disabled and no panel GPIO is toggled.
+ */
+&{/host1x@50000000/dc@54200000} {
+	status = "disabled";
+};
+
+/*
+ * Wi-Fi legacy map (not enabled in this DTS draft):
+ * SDHCI0/SDIO, WLAN_EN = PQ2, WLAN_IRQ = PS0, 32-kHz blink clock.
+ * The legacy SDIO CIS (0x02d0:0x4329) conflicts with historical BCM4330 B1
+ * product metadata. Do not enable until the actual module/firmware is matched.
+ */
