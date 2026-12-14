@@ -1,4 +1,5 @@
 name: P5 legacy kernel bring-up feasibility
+# P5 legacy touch is read-only
 
 on:
   workflow_dispatch:
