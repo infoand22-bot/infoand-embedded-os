@@ -1,0 +1,29 @@
+name: P5 Melfas parser tests
+
+on:
+  push:
+    paths:
+      - "kernel/p5/melfas/**"
+      - ".github/workflows/p5-melfas-parser.yml"
+  pull_request:
+    paths:
+      - "kernel/p5/melfas/**"
+      - ".github/workflows/p5-melfas-parser.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  parser-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile parser with strict warnings
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror -pedantic \
+            kernel/p5/melfas/p5_melfas_parser.c \
+            kernel/p5/melfas/tests/test_p5_melfas_parser.c \
+            -o /tmp/test-p5-melfas-parser
+      - name: Run parser tests
+        run: /tmp/test-p5-melfas-parser
