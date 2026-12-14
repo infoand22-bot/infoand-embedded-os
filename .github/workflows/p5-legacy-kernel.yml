@@ -127,10 +127,12 @@ jobs:
           grep -q '^CONFIG_MMC_BLOCK=y$' .config
           grep -q '^CONFIG_FB_TEGRA_CMC623=y$' .config
           grep -q '^CONFIG_TOUCHSCREEN_MELFAS=y$' .config
-          if grep -q '^CONFIG_IOSCHED_SIO=[ym]$' .config; then
-            echo "SIO scheduler must remain disabled because source is absent" >&2
-            exit 1
-          fi
+          for scheduler in SIO SIOPLUS VR TRIPNDROID; do
+            if grep -q "^CONFIG_IOSCHED_${scheduler}=[ym]$" .config; then
+              echo "Optional scheduler ${scheduler} must remain disabled in this P5 source snapshot" >&2
+              exit 1
+            fi
+          done
           make ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" HOSTCC="gcc" -j2 zImage modules
           test -s arch/arm/boot/zImage
           file arch/arm/boot/zImage
