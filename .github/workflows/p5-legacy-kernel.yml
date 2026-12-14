@@ -28,19 +28,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y bc bison ccache flex libssl-dev libncurses5-dev             libelf-dev make perl python3 xz-utils wget
 
-      - name: Install pinned ARM soft-float toolchain
+      - name: Install ARM soft-float cross compiler
         run: |
           set -euo pipefail
-          TOOLCHAIN_URL="https://fpt.mirror.yandex.ru/mirrors/armbian/dl/_toolchain/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi.tar.xz"
-          curl --fail --location --retry 3 --retry-all-errors "$TOOLCHAIN_URL" -o /tmp/arm-toolchain.tar.xz
-          file /tmp/arm-toolchain.tar.xz
-          file /tmp/arm-toolchain.tar.xz | grep -q "XZ compressed data" || { echo "ERRO: download não é arquivo XZ válido"; head -c 500 /tmp/arm-toolchain.tar.xz; exit 1; }
-          xz --test /tmp/arm-toolchain.tar.xz
-          mkdir -p "$RUNNER_TEMP/arm-toolchain"
-          tar -xJf /tmp/arm-toolchain.tar.xz -C "$RUNNER_TEMP/arm-toolchain" --strip-components=1
-          "$RUNNER_TEMP/arm-toolchain/bin/arm-linux-gnueabi-gcc" --version
-          echo "$RUNNER_TEMP/arm-toolchain/bin" >> "$GITHUB_PATH"
-          echo "CROSS_COMPILE=$RUNNER_TEMP/arm-toolchain/bin/arm-linux-gnueabi-" >> "$GITHUB_ENV"
+          sudo apt-get install -y gcc-arm-linux-gnueabi binutils-arm-linux-gnueabi
+          arm-linux-gnueabi-gcc --version
+          echo "CROSS_COMPILE=arm-linux-gnueabi-" >> "$GITHUB_ENV"
 
       - name: Fetch exact Samsung P5 legacy kernel source
         run: |
