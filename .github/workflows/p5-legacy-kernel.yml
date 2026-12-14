@@ -1,0 +1,79 @@
+name: P5 legacy kernel bring-up feasibility
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - bringup/p5-legacy-kernel
+    paths:
+      - ".github/workflows/p5-legacy-kernel.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p5-legacy-kernel-bringup
+  cancel-in-progress: true
+
+jobs:
+  build-legacy-p5:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout InfoAND integration repository
+        uses: actions/checkout@v4
+
+      - name: Install host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison flex libssl-dev libncurses5-dev             libelf-dev make perl python3 xz-utils wget
+
+      - name: Install pinned ARM soft-float toolchain
+        run: |
+          set -euo pipefail
+          TOOLCHAIN_URL="https://releases.linaro.org/components/toolchain/binaries/4.9-2015.05/arm-linux-gnueabi/gcc-linaro-4.9-2015.05-x86_64_arm-linux-gnueabi.tar.xz"
+          wget -q "$TOOLCHAIN_URL" -O /tmp/arm-toolchain.tar.xz
+          mkdir -p "$RUNNER_TEMP/arm-toolchain"
+          tar -xJf /tmp/arm-toolchain.tar.xz -C "$RUNNER_TEMP/arm-toolchain" --strip-components=1
+          echo "$RUNNER_TEMP/arm-toolchain/bin" >> "$GITHUB_PATH"
+          echo "CROSS_COMPILE=$RUNNER_TEMP/arm-toolchain/bin/arm-linux-gnueabi-" >> "$GITHUB_ENV"
+
+      - name: Fetch exact Samsung P5 legacy kernel source
+        run: |
+          set -euo pipefail
+          git init legacy-kernel
+          cd legacy-kernel
+          git remote add origin https://github.com/figue/android_kernel_samsung_p5_decatf.git
+          git fetch --depth=1 origin 7f68c1e8eaa1b9d6d4aa7aaf48fc10a07d564ce5
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "7f68c1e8eaa1b9d6d4aa7aaf48fc10a07d564ce5"
+          grep -E '^VERSION = 3|^PATCHLEVEL = 1|^SUBLEVEL = 10' Makefile
+
+      - name: Configure and compile P5 kernel
+        working-directory: legacy-kernel
+        run: |
+          set -euo pipefail
+          make ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" samsung_p5_defconfig
+          grep -q '^CONFIG_MACH_SAMSUNG_P5=y$' .config
+          grep -q '^CONFIG_ARCH_TEGRA=y$' .config
+          make ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" HOSTCC=gcc -j2 zImage modules
+          test -s arch/arm/boot/zImage
+          file arch/arm/boot/zImage
+
+      - name: Package non-flashable bring-up artifacts
+        run: |
+          set -euo pipefail
+          mkdir -p out/p5-legacy-kernel
+          cp legacy-kernel/arch/arm/boot/zImage out/p5-legacy-kernel/
+          cp legacy-kernel/.config out/p5-legacy-kernel/kernel.config
+          printf '%s\n' "7f68c1e8eaa1b9d6d4aa7aaf48fc10a07d564ce5" > out/p5-legacy-kernel/source-commit.txt
+          printf '%s\n' "Linux 3.1.10 legacy Samsung P5 kernel; build artifact only; not an installable image." > out/p5-legacy-kernel/BUILD-LIMITATIONS.txt
+          sha256sum out/p5-legacy-kernel/* > out/p5-legacy-kernel/SHA256SUMS
+
+      - name: Upload kernel feasibility artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: infoand-p5-legacy-kernel-feasibility
+          path: out/p5-legacy-kernel/
+          if-no-files-found: error
+          retention-days: 14
