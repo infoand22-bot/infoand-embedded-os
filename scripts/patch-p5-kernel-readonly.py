@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""Disable all Melfas firmware programming and debug/factory write paths.
+
+The Samsung P5 Melfas input driver remains intact for normal I2C touch reporting.
+Only firmware flashing, debug-register writes and factory-test sysfs surfaces are
+removed from the Linux 3.1.10 bring-up kernel.
+"""
+from pathlib import Path
+import sys
+
+if len(sys.argv) != 2:
+    raise SystemExit("usage: patch-p5-kernel-readonly.py path/to/melfas_ts.c")
+
+path = Path(sys.argv[1])
+source = path.read_text()
+
+def remove_once(start: str, end: str, label: str) -> None:
+    global source
+    a = source.find(start)
+    if a < 0:
+        raise SystemExit(f"missing {label} start marker")
+    b = source.find(end, a + len(start))
+    if b < 0:
+        raise SystemExit(f"missing {label} end marker")
+    source = source[:a] + source[b:]
+
+def replace_once(old: str, new: str, label: str) -> None:
+    global source
+    if source.count(old) != 1:
+        raise SystemExit(f"expected one {label} marker, found {source.count(old)}")
+    source = source.replace(old, new, 1)
+
+# Never enable any of the legacy write-capable paths through local defines.
+for macro in (
+    "#define DEBUG_MODE\n",
+    "#define SET_DOWNLOAD_BY_GPIO\n",
+    "#define TSP_FACTORY_TEST\n",
+    "#define ENABLE_NOISE_TEST_MODE\n",
+):
+    if macro not in source:
+        raise SystemExit(f"missing legacy feature define: {macro.strip()}")
+    source = source.replace(macro, "", 1)
+
+# Remove the complete debug-register command interface and its I2C write helpers.
+remove_once(
+    "#ifdef DEBUG_MODE\nstatic bool debug_on = false;",
+    "#endif /* DEBUG_MODE */",
+    "debug register command block",
+)
+replace_once(
+    "#ifdef DEBUG_MODE\n\tif (debug_on) {\n\t\tlogging_function(ts);\n\t\treturn ;\n\t}\n#endif",
+    "",
+    "debug read-input hook",
+)
+replace_once("static bool debug_print = false;\n", "", "debug print flag")
+replace_once(
+    "\tif (debug_print)\n\t\tpr_info(\"[TSP] %s\\n\", __func__);\n",
+    "",
+    "debug IRQ log",
+)
+
+# Remove all code that can program the Melfas controller.
+remove_once(
+    "static int check_slave_boot(",
+    "static void inform_charger_connection(",
+    "firmware/ISP/ISC update routines",
+)
+remove_once(
+    "static ssize_t store_firmware(",
+    "static ssize_t show_firmware_bin(",
+    "firmware sysfs write handler",
+)
+
+# Remove debug sysfs write handlers.
+remove_once(
+    "static ssize_t store_debug_mode(",
+    "static ssize_t show_threshold(",
+    "debug sysfs write handlers",
+)
+
+# Replace the entire sysfs/factory section with firmware-version reads only.
+remove_once(
+    "static DEVICE_ATTR(fw_dev",
+    "static int melfas_ts_probe(",
+    "debug and factory sysfs groups",
+)
+safe_sysfs = """static DEVICE_ATTR(fw_dev, S_IRUGO, show_firmware_dev, NULL);
+static DEVICE_ATTR(fw_bin, S_IRUGO, show_firmware_bin, NULL);
+static DEVICE_ATTR(fw_bin_slv, S_IRUGO, show_firmware_bin_slv, NULL);
+static DEVICE_ATTR(fw_bin_detail, S_IRUGO, show_firmware_bin_detail, NULL);
+
+static struct attribute *sec_touch_attributes[] = {
+    &dev_attr_fw_dev.attr,
+    &dev_attr_fw_bin.attr,
+    &dev_attr_fw_bin_slv.attr,
+    &dev_attr_fw_bin_detail.attr,
+    NULL,
+};
+
+static struct attribute_group sec_touch_attr_group = {
+    .attrs = sec_touch_attributes,
+};
+
+static int melfas_ts_probe("""
+replace_once("static int melfas_ts_probe(", safe_sysfs, "read-only sysfs replacement")
+
+# Remove the automatic firmware version comparison and update routine from probe.
+probe = source.find("static int melfas_ts_probe(")
+if probe < 0:
+    raise SystemExit("missing Melfas probe")
+a = source.find("#ifndef FW_FROM_FILE", probe)
+b = source.find("\n\tinput = input_allocate_device();", a)
+if a < 0 or b < 0:
+    raise SystemExit("missing automatic firmware-update probe block")
+source = source[:a] + "/* INFOAND: automatic firmware update/ISP/ISC disabled. */\n" + source[b:]
+
+# Remove locals used only by the deleted firmware-update and factory-test paths.
+unused = {
+    "bool empty_chip = false;",
+    "u8 val_mst = 0;",
+    "u8 val_slv = 0;",
+    "u8 fw_ver = 0;",
+    "int ret_slv = 0;",
+    "u8 val_core = 0;",
+    "u8 val_private = 0;",
+    "u8 val_public = 0;",
+    "int ret_core = 0;",
+    "int ret_private = 0;",
+    "int ret_public = 0;",
+    "int val_firm = -1;",
+}
+lines = source.splitlines()
+lines = [line for line in lines if line.strip() not in unused]
+source = "\n".join(lines) + "\n"
+
+# Keep download-related conditional blocks permanently disabled even if a build
+# accidentally supplies one of the vendor feature macros.
+source = source.replace("#ifdef SET_DOWNLOAD_BY_GPIO", "#if 0 /* INFOAND read-only: firmware writes disabled */")
+source = source.replace('#include "mcs8000_download.h"', "/* INFOAND read-only: ISP/ISC downloader not included. */")
+
+for forbidden in (
+    "static int firmware_update(",
+    "static ssize_t store_firmware(",
+    "mcsdl_download_binary_file(",
+    "mcsdl_download_binary_data(",
+    "mms100_ISC_download_binary_data(",
+    "static ssize_t store_debug_mode(",
+    "static ssize_t store_debug_log(",
+    "sec_touch_factory_attr_group",
+    "DEVICE_ATTR(fw_dev, S_IWUSR",
+    "DEVICE_ATTR(debug_mode,",
+    "DEVICE_ATTR(debug_log,",
+):
+    if forbidden in source:
+        raise SystemExit(f"unsafe Melfas path remains: {forbidden}")
+
+if "DEVICE_ATTR(fw_dev, S_IRUGO, show_firmware_dev, NULL);" not in source:
+    raise SystemExit("Melfas firmware status sysfs is not read-only")
+if "melfas_ts_read_input(ts);" not in source:
+    raise SystemExit("normal Melfas touch reporting was removed")
+
+path.write_text(source)
+print("P5 Melfas input preserved; firmware update, ISP/ISC, debug writes and factory sysfs disabled.")
