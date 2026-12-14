@@ -7,6 +7,8 @@ MKBOOTIMG_DIR="${3:?Informe a pasta android_system_tools_mkbootimg}"
 OUT="${4:?Informe a pasta de saída}"
 KERNEL_CONFIG="${5:-}"
 INITRAMFS="${6:-}"
+READONLY_MARKER="${7:-}"
+PATCHED_MELFAS="${8:-}"
 
 [[ -s "$KERNEL" && -s "$SYSTEM_IMAGE" && -s "$MKBOOTIMG_DIR/mkbootimg.py" && -s "$MKBOOTIMG_DIR/unpack_bootimg.py" ]] || {
   echo "ERRO: kernel, system image ou ferramentas mkbootimg ausentes." >&2
@@ -104,6 +106,8 @@ cp "$SYSTEM_IMAGE" "$OUT/package/system.img"
 cp "$KERNEL" "$OUT/package/zImage"
 [[ -z "$KERNEL_CONFIG" ]] || cp "$KERNEL_CONFIG" "$OUT/package/kernel.config"
 [[ -z "$INITRAMFS" ]] || cp "$INITRAMFS" "$OUT/package/rootfs.cpio.gz"
+[[ -z "$READONLY_MARKER" ]] || cp "$READONLY_MARKER" "$OUT/package/MELFAS-READONLY-ENFORCED.txt"
+[[ -z "$PATCHED_MELFAS" ]] || cp "$PATCHED_MELFAS" "$OUT/package/melfas_ts.c"
 cat > "$OUT/package/INSTALLATION-STATUS.txt" <<'EOF'
 InfoAND P5 native Linux — ROM candidate bundle
 
@@ -128,6 +132,8 @@ EOF
   sha256sum boot.img system.img zImage > SHA256SUMS
   [[ ! -f kernel.config ]] || sha256sum kernel.config >> SHA256SUMS
   [[ ! -f rootfs.cpio.gz ]] || sha256sum rootfs.cpio.gz >> SHA256SUMS
+  [[ ! -f MELFAS-READONLY-ENFORCED.txt ]] || sha256sum MELFAS-READONLY-ENFORCED.txt >> SHA256SUMS
+  [[ ! -f melfas_ts.c ]] || sha256sum melfas_ts.c >> SHA256SUMS
   zip -9 -q -r "$OUT/InfoAND-P5-Linux-ROM-candidate.zip" .
 )
 echo "Candidate bundle: $OUT/InfoAND-P5-Linux-ROM-candidate.zip"
