@@ -144,6 +144,7 @@ NOT YET CLEARED FOR FLASHING:
 - The actual mmcblk0p3 capacity has not been measured on the target tablet.
 - The archive build does not flash the tablet. The included recovery installer checks the device and partition sizes, verifies hashes, backs up both original partitions to external SD, and requires explicit typed confirmation before writing.
 - No physical boot, display, touch, suspend/resume, Wi-Fi or audio test has passed.
+- Wi-Fi/Bluetooth firmware and audio routing are not integrated or validated in this candidate.
 EOF
 (
   cd "$OUT/package"
