@@ -154,7 +154,7 @@ jobs:
           printf '%s\n' "P5 Melfas touch retained; automatic firmware update, ISP/ISC, debug writes and factory sysfs removed." > out/p5-legacy-kernel/MELFAS-READONLY-ENFORCED.txt
           printf '%s\n' "7f68c1e8eaa1b9d6d4aa7aaf48fc10a07d564ce5" > out/p5-legacy-kernel/source-commit.txt
           printf '%s\n' "Linux 3.1.10 Samsung P5 kernel; Melfas firmware programming and debug/factory writes disabled; build artifact only." > out/p5-legacy-kernel/BUILD-LIMITATIONS.txt
-          sha256sum out/p5-legacy-kernel/* > out/p5-legacy-kernel/SHA256SUMS
+          (cd out/p5-legacy-kernel && sha256sum BUILD-LIMITATIONS.txt MELFAS-READONLY-ENFORCED.txt kernel.config melfas_ts.c source-commit.txt zImage > SHA256SUMS)
 
       - name: Upload kernel feasibility artifact
         uses: actions/upload-artifact@v4
