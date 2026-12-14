@@ -28,12 +28,18 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y bc bison ccache flex libssl-dev libncurses5-dev             libelf-dev make perl python3 xz-utils wget
 
-      - name: Install ARM soft-float cross compiler
+      - name: Install pinned Linaro GCC 4.9.4 ARM soft-float toolchain
         run: |
           set -euo pipefail
-          sudo apt-get install -y gcc-arm-linux-gnueabi binutils-arm-linux-gnueabi
-          arm-linux-gnueabi-gcc --version
-          echo "CROSS_COMPILE=arm-linux-gnueabi-" >> "$GITHUB_ENV"
+          TOOLCHAIN_URL="https://releases.linaro.org/components/toolchain/binaries/4.9-2017.01/arm-linux-gnueabi/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi.tar.xz"
+          curl --fail --location --retry 3 --retry-all-errors "$TOOLCHAIN_URL" -o /tmp/arm-toolchain.tar.xz
+          file /tmp/arm-toolchain.tar.xz | grep -q "XZ compressed data"
+          xz --test /tmp/arm-toolchain.tar.xz
+          mkdir -p "$RUNNER_TEMP/arm-toolchain"
+          tar -xJf /tmp/arm-toolchain.tar.xz -C "$RUNNER_TEMP/arm-toolchain" --strip-components=1
+          "$RUNNER_TEMP/arm-toolchain/bin/arm-linux-gnueabi-gcc" --version
+          echo "$RUNNER_TEMP/arm-toolchain/bin" >> "$GITHUB_PATH"
+          echo "CROSS_COMPILE=$RUNNER_TEMP/arm-toolchain/bin/arm-linux-gnueabi-" >> "$GITHUB_ENV"
 
       - name: Fetch exact Samsung P5 legacy kernel source
         run: |
