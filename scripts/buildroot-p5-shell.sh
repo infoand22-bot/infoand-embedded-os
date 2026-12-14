@@ -58,7 +58,8 @@ if grep -q '^BR2_LINUX_KERNEL=y' "$OUTPUT_DIR/.config"; then
   exit 4
 fi
 
-make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" WGET="wget --timeout=30 --read-timeout=30 -nd -t 3 --connect-timeout=10" -j"${JOBS:-2}" rootfs-tar rootfs-cpio rootfs-ext2
+export WGET="wget --timeout=30 --read-timeout=30 -nd -t 3 --connect-timeout=10"
+make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" -j"${JOBS:-2}" rootfs-tar rootfs-cpio rootfs-ext2
 
 ROOTFS="$OUTPUT_DIR/images/rootfs.tar"
 INITRAMFS="$OUTPUT_DIR/images/rootfs.cpio.gz"
