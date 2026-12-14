@@ -31,9 +31,10 @@ jobs:
       - name: Install pinned ARM soft-float toolchain
         run: |
           set -euo pipefail
-          TOOLCHAIN_URL="https://releases.linaro.org/components/toolchain/binaries/4.9-2017.01/arm-linux-gnueabi/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi.tar.xz"
+          TOOLCHAIN_URL="https://publishing-ap-linaro-org.s3.amazonaws.com/releases/components/toolchain/binaries/4.9-2017.01/arm-linux-gnueabi/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi.tar.xz"
           curl --fail --location --retry 3 --retry-all-errors "$TOOLCHAIN_URL" -o /tmp/arm-toolchain.tar.xz
           file /tmp/arm-toolchain.tar.xz
+          file /tmp/arm-toolchain.tar.xz | grep -q "XZ compressed data" || { echo "ERRO: download não é arquivo XZ válido"; head -c 500 /tmp/arm-toolchain.tar.xz; exit 1; }
           xz --test /tmp/arm-toolchain.tar.xz
           mkdir -p "$RUNNER_TEMP/arm-toolchain"
           tar -xJf /tmp/arm-toolchain.tar.xz -C "$RUNNER_TEMP/arm-toolchain" --strip-components=1
