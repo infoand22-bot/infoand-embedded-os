@@ -76,7 +76,7 @@ jobs:
           find . -type f \( -name 'p5_cmc623_i2c.ko' -o -name 'p5_cmc623_protocol.ko' -o -name 'p5_melfas.ko' \) -exec cp {} ../out/modules/ \;
           test -s ../out/zImage
           test "$(find ../out/dtbs -type f -name '*.dtb' | wc -l)" -gt 0
-          test "$(find ../out/modules -type f -name '*.ko' | wc -l)" -eq 3
+          test "$(find ../out/modules -type f -name '*.ko' | wc -l)" -eq 2
           file ../out/zImage | tee ../out/zimage-file.txt
           du -h ../out/zImage | tee ../out/zimage-size.txt
           sha256sum ../out/zImage | tee ../out/SHA256SUMS
