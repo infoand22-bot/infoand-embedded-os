@@ -31,7 +31,7 @@ jobs:
       - name: Install pinned ARM soft-float toolchain
         run: |
           set -euo pipefail
-          TOOLCHAIN_URL="https://releases.linaro.org/archive/15.05/components/toolchain/binaries/arm-linux-gnueabi/gcc-linaro-4.9-2015.05-x86_64_arm-linux-gnueabi.tar.xz"
+          TOOLCHAIN_URL="https://releases.linaro.org/components/toolchain/binaries/4.9-2017.01/arm-linux-gnueabi/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi.tar.xz"
           curl --fail --location --retry 3 --retry-all-errors "$TOOLCHAIN_URL" -o /tmp/arm-toolchain.tar.xz
           file /tmp/arm-toolchain.tar.xz
           xz --test /tmp/arm-toolchain.tar.xz
