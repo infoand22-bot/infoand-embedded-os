@@ -16,7 +16,7 @@ Um pacote compilado isoladamente não representa uma funcionalidade pronta. Cada
 2. **Base do sistema:** Buildroot, init, usuários/grupos, montagem de armazenamento, logs, rede, relógio, permissões e recuperação.
 3. **Sessão gráfica:** shell InfoAND 2D iniciado como sessão principal, sem exigir X11, Wayland ou GPU 3D.
 4. **Dispositivos:** backend de vídeo framebuffer/DRM conforme o driver realmente validado; entrada touchscreen via evdev.
-5. **Aplicativos:** Arquivos, Configurações, Rede, Andy remoto e InfoAND Browser quando houver binário Linux ARM32 compatível comprovado.
+5. **Aplicativos:** Arquivos, Configurações, Rede, Andy remoto e cliente Linux ARM32 do InfoAND Browser (interface portável para LVGL, API Chromium remota). APK Android não é executável diretamente no rootfs Buildroot.
 6. **Operação:** atualização verificável, rollback compatível com o mapa de partições, logs e diagnóstico.
 
 ## Diretrizes de UX
@@ -42,8 +42,8 @@ Um pacote compilado isoladamente não representa uma funcionalidade pronta. Cada
 **Aceite:** fluxo completo revisável em 1280 × 800; ações indisponíveis claramente identificadas.
 
 ### P1 — Shell nativo executável
-- [ ] Fixar toolkit gráfico, versão, commit e licença.
-- [ ] Implementar shell nativo ARM32 e simulador desktop com a mesma camada de interface.
+- [x] Selecionar LVGL 9.2.2 e fixar o commit upstream no pacote Buildroot; revisão final de licenciamento e UX continua pendente.
+- [x] Implementar shell C/LVGL e simulador SDL2 compartilhando a camada de UI; build desktop e rootfs ARM32 candidato já foram compilados.
 - [ ] Implementar painel, navegação global, voltar, relógio, estado do sistema e páginas locais.
 - [ ] Implementar backend de vídeo e toque isolados por interfaces, sem presumir framebuffer ou touchscreen antes do teste.
 - [ ] Adicionar testes de navegação, estados e inicialização.
@@ -52,7 +52,7 @@ Um pacote compilado isoladamente não representa uma funcionalidade pronta. Cada
 **Aceite:** shell executável no simulador, sem ações fictícias; build ARM32 reproduzível; backend do P5 ainda pode permanecer desativado até o driver ser validado.
 
 ### P2 — Sistema base de produto
-- [ ] Criar camada externa Buildroot versionada para os pacotes InfoAND.
+- [x] Criar camada externa Buildroot versionada para os pacotes InfoAND (pacotes LVGL e InfoAND Shell já estão no repositório; ABI final permanece provisória).
 - [ ] Fixar ABI, libc, float ABI e toolchain com testes de compatibilidade.
 - [ ] Criar overlay de produto com init, usuários, permissões, logs e diretórios persistentes.
 - [ ] Integrar rede, armazenamento, relógio, diagnóstico e recuperação.
@@ -74,7 +74,7 @@ Um pacote compilado isoladamente não representa uma funcionalidade pronta. Cada
 - [ ] Gerenciador de arquivos local com operações reais e confirmações.
 - [ ] Configurações reais de rede, tela, som, energia, idioma e acessibilidade conforme drivers disponíveis.
 - [ ] Cliente Andy remoto com HTTPS, autenticação segura, streaming, reconexão e estados offline.
-- [ ] Auditoria independente do InfoAND Browser para Linux ARM32/Chromium.
+- [ ] Portar a interface e o comportamento do InfoAND Browser oficial para cliente Linux ARM32/LVGL, reutilizando a API Chromium remota; não executar APK Android no rootfs Buildroot nem substituir por navegador genérico.
 - [ ] Downloads, notificações e persistência.
 
 **Aceite:** cada aplicativo executa sua função real no sistema; integrações não disponíveis permanecem explicitamente desativadas.
@@ -89,37 +89,27 @@ Um pacote compilado isoladamente não representa uma funcionalidade pronta. Cada
 
 **Aceite:** o usuário liga o P5 e encontra o InfoAND Embedded OS navegável, estável e com os recursos declarados como funcionais.
 
-## Estado técnico confirmado — atualização 2026-12-13
+## Estado técnico confirmado — atualização 2026-12-14
 
-- Buildroot 2025.02.20: rootfs ARM32 de laboratório gerado; shell nativo LVGL e camada br2-external já existem. O rootfs candidato ainda não é uma imagem inicializável.
-- Shell: aplicação C/LVGL com simulador desktop SDL2 e workflow de compilação; integração de produto, backend P5 e testes de UX continuam pendentes. Browser e Andy ainda são pontos de integração, não serviços operacionais.
-- Linux 6.12.121: compilação ARM32 Tegra genérica confirmada. O driver de transporte I²C CMC623 foi compilado como objeto ARM32 e o binding DT validado no workflow `49062860111` (sucesso). Isso não equivale a kernel P5 completo.
-- Melfas: objeto do driver compilado em CI; eventos, coordenadas, IRQ, alimentação e calibração ainda não foram validados no tablet.
-- DTS P5: ainda não existe versão validada e integrada com todos os dispositivos. A auditoria da fonte legada identificou barramentos/endereço do CMC623 e Melfas, GPIOs, duas variantes de timing do painel e dados históricos do PMIC; isso é referência de portabilidade, não validação elétrica.
-- Display/CMC623: apenas transporte I²C seguro; identificação de variante, sequência de energia, tabelas de inicialização, painel e backlight permanecem pendentes.
-- Wi-Fi BCM4330, áudio, PMIC, bateria, USB, armazenamento e suspensão: integração e teste pendentes.
-- Bootloader, mapa de partições e método reversível de boot: ainda precisam ser confirmados.
-- Android 7.1.2: permanece preservado no tablet; nenhum flash foi realizado.
+- **Buildroot 2025.02.20:** rootfs de laboratório e rootfs candidato com shell LVGL ARM32 já foram gerados anteriormente. O candidato contém `infoand-shell`, LVGL 9.2.2, glibc e ABI EABI5 soft-float provisória. É um `rootfs.tar`, não uma imagem inicializável.
+- **Shell InfoAND:** C/LVGL 9.2.2 está no pacote `br2-external`, com simulador SDL2 e backend candidato fbdev/evdev. O launcher foi corrigido para permanecer executável no Git; a CI agora verifica o modo do arquivo sem aplicar `chmod` para mascarar o problema. O shell ainda não foi executado no P5.
+- **Kernel e drivers:** Linux 6.12.121 ARM32/Tegra20 está fixado por tag/commit. Os objetos do transporte CMC623 e do driver Melfas compilaram isoladamente em CI; os testes de parser/protocolo também passaram. A compilação combinada atual está no workflow [Generic Tegra20 ARM32 + P5 modules](../.github/workflows/p5-kernel-integration.yml), execução [49213230005](https://github.com/infoand22-bot/infoand-embedded-os/actions/runs/49213230005). O alvo continua sendo Tegra20 genérico com módulos P5: não é kernel P5, não contém DTB P5 e não é bootável no tablet.
+- **DTS e display:** ainda não existe DTS P5 integrado/validado. O transporte CMC623 não implementa sequência de energia, tabelas de inicialização, controle real de backlight ou ligação do painel. A variante física S.LSI/Fujitsu ainda não foi identificada.
+- **Touchscreen:** existe parser de cinco bytes e driver I²C/Input somente leitura. O driver não habilita ainda o GPIO PJ2/regulador, não está ligado ao DTS P5 e não foi testado com IRQ/eventos reais no tablet.
+- **Placa:** diagnóstico anterior identifica revisão física 10 e bootloader P7300XXKJ2; isso permite selecionar os GPIOs condicionais MLCD_ON=PD0 e BL_RESET=PR5. O estado de TOUCH_ID, polaridades/rails, timings de painel e sequência CMC623 ainda precisam ser confirmados.
+- **Sistema base:** não estão homologados Wi-Fi BCM4330, áudio, PMIC/bateria, USB, armazenamento, suspensão/retomada, logs persistentes, usuários e recuperação. O campo DHCP atual do candidato usa eth0 e não representa ainda a configuração Wi-Fi do P5.
+- **InfoAND Browser:** os repositórios Android foram identificados e auditados. O APK Kotlin/Android e o plugin Browser AOSP não são executáveis diretamente no Buildroot. A decisão registrada é portar interface e comportamento do navegador InfoAND para LVGL ARM32 e reutilizar o Chromium remoto; o cliente Linux ainda não foi implementado. Autenticação revogável, isolamento de sessão e contrato de coordenadas também precisam ser fechados no backend.
+- **Andy:** arquitetura remota definida, mas o cliente Linux/API ainda não está integrado ao shell.
+- **Instalação:** não existe imagem completa/instalável homologada, mapa atual de partições confirmado nem método de boot reversível. Android 7.1.2 permanece preservado; nenhum flash foi realizado.
 
 ## Próxima execução obrigatória
 
-1. Verificar e fechar a execução do kernel genérico apenas como ferramenta de referência.
-2. Construir a primeira versão do shell nativo e o simulador desktop.
-3. Integrar o shell a uma camada externa Buildroot e produzir build ARM32 reproduzível.
-4. Em paralelo, concluir a auditoria de bootloader/partições e a matriz de hardware P5.
-5. Só depois unir shell, kernel específico, DTB e rootfs em uma imagem completa.
-
-
-
-### Decisão de integração do navegador — 2026-12-14
-
-- [x] Repositórios Android InfoAND Browser e Browser AOSP original identificados e auditados.
-- [x] Definida a arquitetura para Buildroot: cliente Linux ARM32/LVGL, interface InfoAND preservada e motor Chromium remoto.
-- [ ] Implementar cliente Linux integrado ao shell.
-- [ ] Corrigir/validar autenticação revogável, isolamento de sessão e contrato de coordenadas no backend.
-- [ ] Validar screenshot, navegação, toque, histórico e guias no P5.
-
-Consulte [decisão de integração do InfoAND Browser com Buildroot](decisao-integracao-infoand-browser-buildroot.md). A build do APK Android não conta como integração do navegador no Embedded OS.
+1. Fechar as execuções CI de rootfs e kernel genérico, validar os dois módulos combinados e guardar artefatos/checksums.
+2. Criar configuração de kernel e DTS específicos do P5 a partir dos dados rastreados da revisão 10; não selecionar variante CMC623 por suposição.
+3. Integrar recursos de energia e IRQ do touchscreen, painel CMC623/backlight e eMMC no DTS/kernel P5.
+4. Fechar o caminho não destrutivo de boot, limites reais de boot/partições e método de recuperação antes de qualquer teste no aparelho.
+5. Integrar o cliente InfoAND Browser e Andy remoto ao shell, com autenticação e isolamento de sessão.
+6. Produzir rootfs de produto, kernel, DTB e imagem completa; só homologar após boot real e testes de hardware.
 
 ## Segurança
 
