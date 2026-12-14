@@ -1,0 +1,2 @@
+obj-$(CONFIG_INFOAND_P5_CMC623) += p5_cmc623.o
+p5_cmc623-y := p5_cmc623_i2c.o p5_cmc623_protocol.o
