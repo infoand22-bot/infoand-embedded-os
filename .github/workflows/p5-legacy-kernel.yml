@@ -26,7 +26,7 @@ jobs:
       - name: Install host dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison flex libssl-dev libncurses5-dev             libelf-dev make perl python3 xz-utils wget
+          sudo apt-get install -y bc bison ccache flex libssl-dev libncurses5-dev             libelf-dev make perl python3 xz-utils wget
 
       - name: Install pinned ARM soft-float toolchain
         run: |
@@ -60,7 +60,7 @@ jobs:
           make ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" samsung_p5_defconfig
           grep -q '^CONFIG_MACH_SAMSUNG_P5=y$' .config
           grep -q '^CONFIG_ARCH_TEGRA=y$' .config
-          make ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" HOSTCC=gcc -j2 zImage modules
+          make ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" HOSTCC="ccache gcc" -j2 zImage modules
           test -s arch/arm/boot/zImage
           file arch/arm/boot/zImage
 
