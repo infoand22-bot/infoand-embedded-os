@@ -1,0 +1,112 @@
+name: Generic Tegra20 ARM32 kernel + P5 modules (non-bootable baseline)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "kernel/p5/cmc623/**"
+      - "kernel/p5/melfas/**"
+      - ".github/workflows/p5-kernel-integration.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infoand-p5-kernel-integration
+  cancel-in-progress: true
+
+jobs:
+  build-tegra20-with-p5-modules:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ARM32 kernel build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential flex gcc-arm-linux-gnueabihf \
+            libssl-dev libelf-dev device-tree-compiler python3-pip python3-setuptools
+          python3 -m pip install --break-system-packages dtschema
+
+      - name: Fetch pinned Linux 6.12.121
+        run: |
+          git clone --depth 1 --branch v6.12.121 \
+            https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux-stable.git linux
+          cd linux
+          test "$(git rev-parse HEAD)" = "9d1a0a88d90ae4f45ec1a123b0a20ffd35ae54e4"
+
+      - name: Integrate P5 CMC623 transport and Melfas input driver
+        run: |
+          install -m 0644 kernel/p5/cmc623/p5_cmc623_i2c.c linux/drivers/video/backlight/
+          install -m 0644 kernel/p5/cmc623/p5_cmc623_i2c.h linux/drivers/video/backlight/
+          install -m 0644 kernel/p5/cmc623/p5_cmc623_protocol.c linux/drivers/video/backlight/
+          install -m 0644 kernel/p5/cmc623/p5_cmc623_protocol.h linux/drivers/video/backlight/
+          printf '\n' >> linux/drivers/video/backlight/Kconfig
+          cat kernel/p5/cmc623/Kconfig.fragment >> linux/drivers/video/backlight/Kconfig
+          printf '\n' >> linux/drivers/video/backlight/Makefile
+          cat kernel/p5/cmc623/Makefile.fragment >> linux/drivers/video/backlight/Makefile
+          install -m 0644 kernel/p5/cmc623/samsung,p5-cmc623.yaml \
+            linux/Documentation/devicetree/bindings/mfd/
+
+          install -m 0644 kernel/p5/melfas/p5_melfas_i2c.c linux/drivers/input/touchscreen/
+          install -m 0644 kernel/p5/melfas/p5_melfas_parser.c linux/drivers/input/touchscreen/
+          install -m 0644 kernel/p5/melfas/p5_melfas_parser.h linux/drivers/input/touchscreen/
+          printf '\n' >> linux/drivers/input/touchscreen/Kconfig
+          cat kernel/p5/melfas/Kconfig.fragment >> linux/drivers/input/touchscreen/Kconfig
+          printf '\n' >> linux/drivers/input/touchscreen/Makefile
+          cat kernel/p5/melfas/Makefile.fragment >> linux/drivers/input/touchscreen/Makefile
+          install -m 0644 kernel/p5/melfas/samsung,p5-melfas.yaml \
+            linux/Documentation/devicetree/bindings/input/touchscreen/
+
+      - name: Configure Tegra20 ARM32 with P5 drivers
+        working-directory: linux
+        run: |
+          make ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- tegra_defconfig
+          scripts/config --module CONFIG_INFOAND_P5_CMC623
+          scripts/config --module CONFIG_TOUCHSCREEN_P5_MELFAS
+          make ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- olddefconfig
+          grep -E '^CONFIG_(INFOAND_P5_CMC623|TOUCHSCREEN_P5_MELFAS)=' .config
+          grep -qx 'CONFIG_INFOAND_P5_CMC623=m' .config
+          grep -qx 'CONFIG_TOUCHSCREEN_P5_MELFAS=m' .config
+
+      - name: Build ARM32 kernel, modules and generic Tegra20 DTBs
+        working-directory: linux
+        run: |
+          make -j2 ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- zImage modules dtbs
+          mkdir -p ../out/dtbs ../out/modules
+          cp arch/arm/boot/zImage ../out/
+          find arch/arm/boot/dts -type f -name 'tegra20*.dtb' -exec cp {} ../out/dtbs/ \;
+          find . -type f \( -name 'p5_cmc623.ko' -o -name 'p5_melfas.ko' \) -exec cp {} ../out/modules/ \;
+          test -s ../out/zImage
+          test "$(find ../out/dtbs -type f -name '*.dtb' | wc -l)" -gt 0
+          test -s ../out/modules/p5_cmc623.ko
+          test -s ../out/modules/p5_melfas.ko
+          file ../out/modules/p5_cmc623.ko ../out/modules/p5_melfas.ko | tee ../out/modules-file.txt
+          file ../out/zImage | tee ../out/zimage-file.txt
+          du -h ../out/zImage | tee ../out/zimage-size.txt
+          sha256sum ../out/zImage | tee ../out/SHA256SUMS
+          find ../out/dtbs ../out/modules -type f -print0 | sort -z | xargs -0 sha256sum >> ../out/SHA256SUMS
+          git rev-parse HEAD > ../out/kernel-commit.txt
+          git describe --tags --exact-match > ../out/kernel-tag.txt
+          {
+            echo "GENERIC TEGRA20 INTEGRATION BUILD — NOT A P5 BOOT IMAGE"
+            echo "Kernel tag: $(cat ../out/kernel-tag.txt)"
+            echo "Kernel commit: $(cat ../out/kernel-commit.txt)"
+            echo "The P5-specific DTS, CMC623 panel sequencing, board power rails, bootloader and partition integration are not included."
+            echo "Do not flash or boot these artifacts on the GT-P7300."
+          } > ../out/BUILD-LIMITATIONS.txt
+
+      - name: Validate P5 Device Tree bindings
+        working-directory: linux
+        run: |
+          make dt_binding_check DT_SCHEMA_FILES=Documentation/devicetree/bindings/mfd/samsung,p5-cmc623.yaml
+          make dt_binding_check DT_SCHEMA_FILES=Documentation/devicetree/bindings/input/touchscreen/samsung,p5-melfas.yaml
+
+      - name: Upload integrated kernel baseline
+        uses: actions/upload-artifact@v4
+        with:
+          name: infoand-p5-integrated-kernel-baseline
+          path: out/
+          if-no-files-found: error
+          retention-days: 30
