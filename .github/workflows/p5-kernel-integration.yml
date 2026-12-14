@@ -80,6 +80,7 @@ jobs:
           make -j2 ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- zImage modules dtbs
           mkdir -p ../out/dtbs ../out/modules
           cp arch/arm/boot/zImage ../out/
+          cp System.map ../out/System.map
           cp arch/arm/boot/dts/nvidia/tegra20-p5-infoand.dtb ../out/dtbs/
           find arch/arm/boot/dts -type f -name 'tegra20*.dtb' -exec cp {} ../out/dtbs/ \;
           find . -type f \( -name 'p5_cmc623.ko' -o -name 'p5_melfas.ko' \) -exec cp {} ../out/modules/ \;
@@ -93,7 +94,7 @@ jobs:
           du -h ../out/zImage | tee ../out/zimage-size.txt
           (
             cd ../out
-            sha256sum zImage dtbs/*.dtb modules/*.ko > SHA256SUMS
+            sha256sum zImage System.map dtbs/*.dtb modules/*.ko > SHA256SUMS
           )
           git rev-parse HEAD > ../out/kernel-commit.txt
           git describe --tags --exact-match > ../out/kernel-tag.txt
@@ -101,6 +102,8 @@ jobs:
             echo "GENERIC TEGRA20 INTEGRATION BUILD — NOT A P5 BOOT IMAGE"
             echo "Kernel tag: $(cat ../out/kernel-tag.txt)"
             echo "Kernel commit: $(cat ../out/kernel-commit.txt)"
+            echo "Kernel release: 6.12.121"
+            echo "System.map included for Buildroot module dependency indexing."
             echo "Includes the P5 draft DTB compiled from board/p5/tegra20-p5-infoand.dts."
             echo "PMIC IRQ/topology remains disabled or TODO; CMC623 panel sequencing/backlight are not implemented."
             echo "Syntax/build artifact only, not hardware validated. Do not flash or boot on the GT-P7300."
