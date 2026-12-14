@@ -16,15 +16,6 @@ on:
       - "scripts/p5-install-kernel-modules.sh"
       - "tests/test-p5-shell-init.sh"
       - ".github/workflows/p5-shell-rootfs.yml"
-  push:
-    paths:
-      - "shell/**"
-      - "br2-external/**"
-      - "board/p5/rootfs-overlay/**"
-      - "tests/test-p5-shell-init.sh"
-      - "configs/p5_shell_candidate_defconfig"
-      - "scripts/buildroot-p5-shell.sh"
-      - ".github/workflows/p5-shell-rootfs.yml"
 
 permissions:
   contents: read
@@ -32,11 +23,11 @@ permissions:
 
 concurrency:
   group: infoand-p5-shell-rootfs
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build-p5-shell-rootfs:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name != 'push' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
