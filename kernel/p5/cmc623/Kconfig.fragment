@@ -1,0 +1,7 @@
+config INFOAND_P5_CMC623
+    tristate "InfoAND Samsung P5 CMC623 transport"
+    depends on I2C
+    help
+      Build the minimal I2C transport for the Samsung P5 CMC623 image
+      converter. Probe does not access registers or manipulate power.
+      Panel sequencing and backlight support are intentionally separate.
