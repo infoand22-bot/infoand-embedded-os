@@ -23,6 +23,13 @@ SYSTEM_BYTES="$(stat -c %s "$SYSTEM_IMAGE")"
   exit 3
 }
 tune2fs -l "$SYSTEM_IMAGE" >/dev/null
+command -v debugfs >/dev/null
+for required_path in /sbin/init /etc/init.d/rcS /etc/init.d/S99infoand-shell /usr/bin/infoand-shell; do
+  debugfs -R "stat $required_path" "$SYSTEM_IMAGE" 2>&1 | grep -q "Inode:" || {
+    echo "ERRO: arquivo obrigatório ausente no system.img: $required_path" >&2
+    exit 6
+  }
+done
 
 if [[ -n "$KERNEL_CONFIG" ]]; then
   [[ -s "$KERNEL_CONFIG" ]]
