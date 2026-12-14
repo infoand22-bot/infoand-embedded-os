@@ -109,6 +109,18 @@ Um pacote compilado isoladamente não representa uma funcionalidade pronta. Cada
 4. Em paralelo, concluir a auditoria de bootloader/partições e a matriz de hardware P5.
 5. Só depois unir shell, kernel específico, DTB e rootfs em uma imagem completa.
 
+
+
+### Decisão de integração do navegador — 2026-12-14
+
+- [x] Repositórios Android InfoAND Browser e Browser AOSP original identificados e auditados.
+- [x] Definida a arquitetura para Buildroot: cliente Linux ARM32/LVGL, interface InfoAND preservada e motor Chromium remoto.
+- [ ] Implementar cliente Linux integrado ao shell.
+- [ ] Corrigir/validar autenticação revogável, isolamento de sessão e contrato de coordenadas no backend.
+- [ ] Validar screenshot, navegação, toque, histórico e guias no P5.
+
+Consulte [decisão de integração do InfoAND Browser com Buildroot](decisao-integracao-infoand-browser-buildroot.md). A build do APK Android não conta como integração do navegador no Embedded OS.
+
 ## Segurança
 
 Nenhum artefato genérico deve ser gravado no GT-P7300. Nenhum flash, reparticionamento ou alteração do Android será realizado sem imagem completa validada especificamente para o P5, recuperação comprovada e autorização explícita do usuário.
