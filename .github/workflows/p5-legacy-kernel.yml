@@ -50,7 +50,7 @@ jobs:
           git remote add origin https://github.com/figue/android_kernel_samsung_p5_decatf.git
           git fetch --depth=1 origin 7f68c1e8eaa1b9d6d4aa7aaf48fc10a07d564ce5
           git checkout --detach FETCH_HEAD
-          test "$(git rev-parse HEAD)" = "7f68c1e8eaa1b9d4aa7aaf48fc10a07d564ce5"
+          test "$(git rev-parse HEAD)" = "7f68c1e8eaa1b9d6d4aa7aaf48fc10a07d564ce5"
           grep -E '^VERSION = 3|^PATCHLEVEL = 1|^SUBLEVEL = 10' Makefile
 
       - name: Apply Perl compatibility fix for legacy kernel generator
