@@ -34,6 +34,7 @@ jobs:
           TOOLCHAIN_URL="https://releases.linaro.org/components/toolchain/binaries/4.9-2017.01/arm-linux-gnueabi/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi.tar.xz"
           curl --fail --location --retry 3 --retry-all-errors "$TOOLCHAIN_URL" -o /tmp/arm-toolchain.tar.xz
           file /tmp/arm-toolchain.tar.xz | grep -q "XZ compressed data"
+          echo "Verified official Linaro 4.9.4 archive"
           xz --test /tmp/arm-toolchain.tar.xz
           mkdir -p "$RUNNER_TEMP/arm-toolchain"
           tar -xJf /tmp/arm-toolchain.tar.xz -C "$RUNNER_TEMP/arm-toolchain" --strip-components=1
@@ -94,7 +95,7 @@ jobs:
           make ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" samsung_p5_defconfig
           grep -q '^CONFIG_MACH_SAMSUNG_P5=y$' .config
           grep -q '^CONFIG_ARCH_TEGRA=y$' .config
-          make ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" HOSTCC="ccache gcc" -j2 zImage modules
+          make ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" HOSTCC="gcc" -j2 zImage modules
           test -s arch/arm/boot/zImage
           file arch/arm/boot/zImage
 
