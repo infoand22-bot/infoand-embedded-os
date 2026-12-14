@@ -94,22 +94,20 @@ jobs:
           make ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" samsung_p5_defconfig
           grep -q '^CONFIG_MACH_SAMSUNG_P5=y$' .config
           grep -q '^CONFIG_ARCH_TEGRA=y$' .config
-          # This source snapshot enables SIO by default but omits sio-iosched.c.
+          # The fork enables SIO by default but omits its source file.
           python3 - <<'PY'
           from pathlib import Path
+          import re
           makefile = Path("block/Makefile")
-          text = makefile.read_text()
-          line = "obj-$(CONFIG_IOSCHED_SIO)\t+= sio-iosched.o"
-          if line not in text:
-              raise SystemExit("Expected missing SIO scheduler entry not found")
-          makefile.write_text(text.replace(line + "\n", "", 1))
+          text, count = re.subn(r"^obj-\\$\\(CONFIG_IOSCHED_SIO\\)\\s*\\+=\\s*sio-iosched\\.o\\s*\\n", "", makefile.read_text(), count=1, flags=re.M)
+          if count != 1:
+              raise SystemExit("Missing SIO scheduler object entry")
+          makefile.write_text(text)
           kconfig = Path("block/Kconfig.iosched")
-          text = kconfig.read_text()
-          old = 'config IOSCHED_SIO\n       tristate "Simple I/O scheduler"\n       default y'
-          new = 'config IOSCHED_SIO\n       tristate "Simple I/O scheduler"\n       default n'
-          if old not in text:
-              raise SystemExit("Expected SIO default stanza not found")
-          kconfig.write_text(text.replace(old, new, 1))
+          text, count = re.subn(r'(?m)^(config IOSCHED_SIO\\n\\s+tristate "Simple I/O scheduler"\\n\\s+default )y\\s*$', r'\\g<1>n', kconfig.read_text(), count=1)
+          if count != 1:
+              raise SystemExit("Missing SIO Kconfig default")
+          kconfig.write_text(text)
           PY
           make ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" oldconfig </dev/null
           grep -q '^# CONFIG_IOSCHED_SIO is not set$' .config
