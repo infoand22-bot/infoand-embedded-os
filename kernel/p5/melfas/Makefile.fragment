@@ -1,0 +1,2 @@
+obj-$(CONFIG_TOUCHSCREEN_P5_MELFAS) += p5_melfas.o
+p5_melfas-y := p5_melfas_i2c.o p5_melfas_parser.o
