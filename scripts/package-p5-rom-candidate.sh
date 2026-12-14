@@ -24,6 +24,29 @@ SYSTEM_BYTES="$(stat -c %s "$SYSTEM_IMAGE")"
 }
 tune2fs -l "$SYSTEM_IMAGE" >/dev/null
 
+if [[ -n "$KERNEL_CONFIG" ]]; then
+  [[ -s "$KERNEL_CONFIG" ]]
+  for setting in \
+    CONFIG_MACH_SAMSUNG_P5=y \
+    CONFIG_DEVTMPFS=y \
+    CONFIG_DEVTMPFS_MOUNT=y \
+    CONFIG_EXT4_FS=y \
+    CONFIG_MMC_SDHCI_TEGRA=y \
+    CONFIG_MMC_BLOCK=y \
+    CONFIG_FB_TEGRA_CMC623=y \
+    CONFIG_TOUCHSCREEN_MELFAS=y \
+    "# CONFIG_CMDLINE_FORCE is not set"; do
+    grep -Fqx "$setting" "$KERNEL_CONFIG" || {
+      echo "ERRO: configuração do kernel P5 ausente: $setting" >&2
+      exit 4
+    }
+  done
+  if grep -q '^CONFIG_CMDLINE=.*init=/bin/ash' "$KERNEL_CONFIG"; then
+    echo "ERRO: kernel ainda força o shell de depuração como init." >&2
+    exit 5
+  fi
+fi
+
 CMDLINE="console=ttyS0,115200n8 earlyprintk root=/dev/mmcblk0p4 rootfstype=ext4 rootwait init=/sbin/init"
 python3 "$MKBOOTIMG_DIR/mkbootimg.py" \
   --kernel "$KERNEL" \
