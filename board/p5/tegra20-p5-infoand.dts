@@ -80,8 +80,8 @@
 		status = "okay";
 		/*
 		 * GPIO_TOUCH_EN = PJ2.
-		 * TODO: validate no source P5: add enable-gpios only after the
-		 * P5 Melfas binding/driver implements safe power sequencing.
+		 * TODO: validar no source P5 — adicionar enable-gpios somente após o
+		 * binding/driver Melfas implementar sequência segura de energia.
 		 * The driver must remain event-read-only: no firmware update,
 		 * ISP/ISC, reset pulse or controller writes during probe.
 		 */
@@ -103,7 +103,7 @@
 	pmic: pmic@34 {
 		compatible = "ti,tps6586x";
 		reg = <0x34>;
-		/* TODO: validate no source P5: map INT_EXTERNAL_PMU to Tegra IRQ. */
+		/* TODO: validar no source P5 — mapear INT_EXTERNAL_PMU para IRQ Tegra. */
 		status = "disabled";
 
 		regulators {
