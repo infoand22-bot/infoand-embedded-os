@@ -67,17 +67,17 @@ echo "Para gravar as imagens, digite exatamente INSTALL-INFOAND-P5:"
 read CONFIRM
 [ "$CONFIRM" = "INSTALL-INFOAND-P5" ] || fail "instalação cancelada; backup preservado."
 
-if ! dd if="$BOOT_IMG" of="$BOOT_PART" bs=1M conv=fsync; then
+if ! dd if="$BOOT_IMG" of="$BOOT_PART" bs=1M; then
   echo "Falha ao gravar boot; tentando restaurar backup." >&2
-  dd if="$BACKUP_DIR/boot-original.img" of="$BOOT_PART" bs=1M conv=fsync || true
+  dd if="$BACKUP_DIR/boot-original.img" of="$BOOT_PART" bs=1M || true
   sync
   fail "gravação do boot falhou; restauração tentada."
 fi
 
-if ! dd if="$SYSTEM_IMG" of="$SYSTEM_PART" bs=1M conv=fsync; then
+if ! dd if="$SYSTEM_IMG" of="$SYSTEM_PART" bs=1M; then
   echo "Falha ao gravar system; restaurando partições originais." >&2
-  dd if="$BACKUP_DIR/boot-original.img" of="$BOOT_PART" bs=1M conv=fsync || true
-  dd if="$BACKUP_DIR/system-original.img" of="$SYSTEM_PART" bs=1M conv=fsync || true
+  dd if="$BACKUP_DIR/boot-original.img" of="$BOOT_PART" bs=1M || true
+  dd if="$BACKUP_DIR/system-original.img" of="$SYSTEM_PART" bs=1M || true
   sync
   fail "gravação do system falhou; restauração tentada."
 fi
