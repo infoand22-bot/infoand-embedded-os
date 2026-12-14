@@ -13,6 +13,7 @@ on:
       - "board/p5/rootfs-overlay/**"
       - "configs/p5_shell_candidate_defconfig"
       - "scripts/buildroot-p5-shell.sh"
+      - "scripts/p5-install-kernel-modules.sh"
       - "tests/test-p5-shell-init.sh"
       - ".github/workflows/p5-shell-rootfs.yml"
   push:
