@@ -149,7 +149,7 @@ jobs:
           cp legacy-kernel/arch/arm/boot/zImage out/p5-legacy-kernel/
           cp legacy-kernel/.config out/p5-legacy-kernel/kernel.config
           cp legacy-kernel/drivers/input/touchscreen/melfas_ts.c out/p5-legacy-kernel/melfas_ts.c
-          printf '%s\\n' "P5 Melfas touch retained; automatic firmware update, ISP/ISC, debug writes and factory sysfs removed." > out/p5-legacy-kernel/MELFAS-READONLY-ENFORCED.txt
+          printf '%s\n' "P5 Melfas touch retained; automatic firmware update, ISP/ISC, debug writes and factory sysfs removed." > out/p5-legacy-kernel/MELFAS-READONLY-ENFORCED.txt
           printf '%s\n' "7f68c1e8eaa1b9d6d4aa7aaf48fc10a07d564ce5" > out/p5-legacy-kernel/source-commit.txt
           printf '%s\n' "Linux 3.1.10 legacy Samsung P5 kernel; build artifact only; not an installable image." > out/p5-legacy-kernel/BUILD-LIMITATIONS.txt
           sha256sum out/p5-legacy-kernel/* > out/p5-legacy-kernel/SHA256SUMS
