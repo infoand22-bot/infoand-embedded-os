@@ -6,6 +6,8 @@ LAUNCHER="$ROOT/board/p5/rootfs-overlay/etc/init.d/S99infoand-shell"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT HUP INT TERM
 
+[ -x "$LAUNCHER" ] || { echo "launcher must be executable in Git" >&2; exit 1; }
+
 mkdir -p "$TMP/bin"
 : > "$TMP/shell"
 chmod +x "$TMP/shell"
