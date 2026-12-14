@@ -43,10 +43,14 @@ if grep -q '^BR2_LINUX_KERNEL=y' "$OUTPUT_DIR/.config"; then
   exit 4
 fi
 
-make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" -j"${JOBS:-2}" rootfs-tar
+make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" -j"${JOBS:-2}" rootfs-tar rootfs-cpio
 
 ROOTFS="$OUTPUT_DIR/images/rootfs.tar"
+INITRAMFS="$OUTPUT_DIR/images/rootfs.cpio.gz"
 [[ -s "$ROOTFS" ]] || { echo "ERRO: rootfs.tar não foi gerado." >&2; exit 5; }
+[[ -s "$INITRAMFS" ]] || { echo "ERRO: rootfs.cpio.gz não foi gerado." >&2; exit 9; }
+gzip -t "$INITRAMFS"
+cpio -it < <(gzip -dc "$INITRAMFS") >/dev/null
 
 echo
 CHECK_DIR="$OUTPUT_DIR/shell-rootfs-check"
@@ -64,5 +68,6 @@ readelf -h "$SHELL_BIN" | grep -Eq 'Machine:.*ARM' || {
 file "$SHELL_BIN" | tee "$OUTPUT_DIR/infoand-shell-elf.txt"
 
 echo "ROOTFS CANDIDATO GERADO: $ROOTFS"
-sha256sum "$ROOTFS"
+echo "INITRAMFS CANDIDATO GERADO: $INITRAMFS"
+sha256sum "$ROOTFS" "$INITRAMFS"
 echo "Não inicializável no P5. Não gravar no tablet."
