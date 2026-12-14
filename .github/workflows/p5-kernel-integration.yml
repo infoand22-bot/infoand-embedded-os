@@ -85,8 +85,10 @@ jobs:
           file ../out/modules/p5_cmc623.ko ../out/modules/p5_melfas.ko | tee ../out/modules-file.txt
           file ../out/zImage | tee ../out/zimage-file.txt
           du -h ../out/zImage | tee ../out/zimage-size.txt
-          sha256sum ../out/zImage | tee ../out/SHA256SUMS
-          find ../out/dtbs ../out/modules -type f -print0 | sort -z | xargs -0 sha256sum >> ../out/SHA256SUMS
+          (
+            cd ../out
+            sha256sum zImage dtbs/*.dtb modules/*.ko > SHA256SUMS
+          )
           git rev-parse HEAD > ../out/kernel-commit.txt
           git describe --tags --exact-match > ../out/kernel-tag.txt
           {
