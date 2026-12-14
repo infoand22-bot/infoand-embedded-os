@@ -101,7 +101,6 @@ static irqreturn_t p5_melfas_irq_thread(int irq, void *data)
 		input_report_abs(ts->input, ABS_MT_PRESSURE, event.pressure);
 	}
 	input_mt_sync_frame(ts->input);
-	input_mt_report_pointer_emulation(ts->input, true);
 	input_sync(ts->input);
 
 	return IRQ_HANDLED;
