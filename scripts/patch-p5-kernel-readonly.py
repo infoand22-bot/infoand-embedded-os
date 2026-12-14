@@ -78,6 +78,14 @@ remove_once(
     "debug sysfs write handlers",
 )
 
+# Remove both the factory-test device declaration and probe registration blocks.
+while "#ifdef ENABLE_NOISE_TEST_MODE" in source:
+    a = source.find("#ifdef ENABLE_NOISE_TEST_MODE")
+    b = source.find("#endif", a)
+    if b < 0:
+        raise SystemExit("unterminated noise/factory sysfs block")
+    source = source[:a] + source[b + len("#endif"):]
+
 # Replace the entire sysfs/factory section with firmware-version reads only.
 remove_once(
     "static DEVICE_ATTR(fw_dev",
