@@ -99,7 +99,7 @@ jobs:
           from pathlib import Path
           makefile = Path("block/Makefile")
           lines = makefile.read_text().splitlines()
-          matches = [line for line in lines if line.strip() == "obj-$(CONFIG_IOSCHED_SIO) += sio-iosched.o"]
+          matches = [line for line in lines if line.split() == ["obj-$(CONFIG_IOSCHED_SIO)", "+=", "sio-iosched.o"]]
           if len(matches) != 1:
               raise SystemExit("Missing or duplicate SIO scheduler object entry")
           makefile.write_text("\n".join(line for line in lines if line not in matches) + "\n")
