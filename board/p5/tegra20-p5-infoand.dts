@@ -40,6 +40,16 @@
 	};
 
 	/*
+	 * Tegra20 PMC requires the board's 32.768-kHz input clock.
+	 * This fixed-clock declaration follows upstream Tegra20 board DTS usage.
+	 */
+	clk32k_in: clock-32k {
+		compatible = "fixed-clock";
+		clock-frequency = <32768>;
+		#clock-cells = <0>;
+	};
+
+	/*
 	 * CMC623 legacy bus 10 was GPIO-I2C:
 	 * SCL = Tegra PC6, SDA = Tegra PZ3, address = 0x38.
 	 * Adapter number is dynamically allocated by i2c-gpio in mainline.
