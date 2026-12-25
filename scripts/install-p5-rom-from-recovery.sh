@@ -39,6 +39,9 @@ SYSTEM_IMAGE_BYTES="$(wc -c < "$SYSTEM_IMG" | tr -d ' ')"
 [ -f ./SHA256SUMS ] || fail "SHA256SUMS ausente; execute na pasta extraída da ROM."
 sha256sum -c ./SHA256SUMS || fail "falha na verificação SHA-256."
 
+[ -f ./INSTALLATION-STATUS.txt ] || fail "INSTALLATION-STATUS.txt ausente."
+grep -Fqx "INSTALLATION-STATUS: CLEARED FOR FLASHING" ./INSTALLATION-STATUS.txt || fail "pacote ainda não foi homologado para flash; nenhuma partição foi alterada."
+
 grep -q ' /external_sd ' /proc/mounts || grep -q " $BACKUP_MOUNT " /proc/mounts || fail "cartão SD externo não está montado em $BACKUP_MOUNT."
 [ -d "$BACKUP_MOUNT" ] || fail "ponto de backup inexistente: $BACKUP_MOUNT."
 command -v df >/dev/null 2>&1 || fail "df indisponível."
