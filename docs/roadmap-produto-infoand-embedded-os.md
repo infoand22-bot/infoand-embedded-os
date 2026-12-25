@@ -89,14 +89,17 @@ Um pacote compilado isoladamente não representa uma funcionalidade pronta. Cada
 
 **Aceite:** o usuário liga o P5 e encontra o InfoAND Embedded OS navegável, estável e com os recursos declarados como funcionais.
 
-## Estado técnico confirmado
+## Estado técnico confirmado — atualização 2026-12-25
 
-- Buildroot 2025.02.20: existe um rootfs ARM32 de laboratório. Não é produto nem imagem inicializável.
-- Linux 6.12.121: workflow genérico Tegra20 criado; precisa concluir e ter artefatos inspecionados. Não é kernel P5.
-- DTS P5: ainda não existe versão validada.
-- Display/CMC623, touchscreen, Wi-Fi BCM4330, áudio e energia: integração e teste pendentes.
-- Shell: existe apenas protótipo HTML; shell nativo ainda não foi implementado.
-- Browser e Andy: não estão integrados ao Linux.
+- Buildroot 2025.02.20: rootfs ARM32 de laboratório existente; candidato integrado ao shell está sendo reconstruído com o kernel recém-compilado. Ainda não é imagem inicializável.
+- Linux 6.12.121 ARM32 Tegra20: compilação concluída com sucesso no workflow 14; zImage, System.map, DTB P5 draft e módulos CMC623/Melfas foram publicados como artefato.
+- DTS P5: compila e passa validação de bindings, mas permanece draft. Compilação não comprova mapeamento elétrico nem boot real.
+- Display/CMC623: controlador de display e PMIC permanecem desabilitados no DTS; sequência elétrica e pinmux ainda precisam ser fechados.
+- Touchscreen: driver Melfas compila; identificação de variante, IRQ, alimentação, coordenadas e operação no hardware continuam pendentes.
+- Wi-Fi BCM4330, áudio, bateria, carregamento, suspensão e energia: ainda não homologados.
+- Shell: aplicação C/LVGL 9.2.2 e simulador desktop existem; pacote Buildroot/ARM32 e backend framebuffer ainda precisam passar no build candidato e depois no hardware.
+- Browser e Andy: não estão integrados ao Linux; Andy deve permanecer remoto.
+- Bootloader, mapa de partições e método reversível de boot: ainda não auditados no dispositivo.
 - Android 7.1.2: permanece preservado no tablet.
 
 ## Próxima execução obrigatória
