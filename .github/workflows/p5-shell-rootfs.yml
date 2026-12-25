@@ -5,6 +5,17 @@ on:
   workflow_run:
     workflows: ["Generic Tegra20 ARM32 kernel + P5 modules (non-bootable baseline)"]
     types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - "shell/**"
+      - "br2-external/**"
+      - "board/p5/rootfs-overlay/**"
+      - "configs/p5_shell_candidate_defconfig"
+      - "scripts/buildroot-p5-shell.sh"
+      - "scripts/p5-install-kernel-modules.sh"
+      - "tests/test-p5-shell-init.sh"
+      - ".github/workflows/p5-shell-rootfs.yml"
   pull_request:
     paths:
       - "shell/**"
@@ -27,7 +38,7 @@ concurrency:
 
 jobs:
   build-p5-shell-rootfs:
-    if: github.event_name != 'push' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
