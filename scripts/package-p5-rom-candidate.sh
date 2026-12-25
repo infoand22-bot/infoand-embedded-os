@@ -155,6 +155,7 @@ EOF
   [[ ! -f melfas_ts.c ]] || sha256sum melfas_ts.c >> SHA256SUMS
   [[ ! -f kernel-source-commit.txt ]] || sha256sum kernel-source-commit.txt >> SHA256SUMS
   sha256sum install-p5-rom-from-recovery.sh >> SHA256SUMS
+  sha256sum INSTALLATION-STATUS.txt >> SHA256SUMS
   zip -9 -q -r "$OUT/InfoAND-P5-Linux-ROM-candidate.zip" .
 )
 echo "Candidate bundle: $OUT/InfoAND-P5-Linux-ROM-candidate.zip"
