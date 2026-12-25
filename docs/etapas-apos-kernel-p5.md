@@ -128,11 +128,13 @@ A instalação no armazenamento interno permanece bloqueada até que:
 3. Android possa ser restaurado;
 4. o usuário aprove explicitamente a instalação.
 
-## Situação conhecida antes do Marco K0
+## Situação técnica atual — 2026-12-25
 
-- Rootfs de laboratório ARM32 já foi compilado; não é imagem inicializável.
-- Kernel específico P5 e DTB ainda não estão concluídos.
-- CMC623 e touchscreen exigem validação de hardware.
-- Wi-Fi BCM4330, áudio, bateria e energia ainda não estão homologados.
-- Protótipo visual HTML do shell existe; shell LVGL ainda não foi implementado.
-- Android 7.1.2 deve permanecer intacto.
+- Rootfs Buildroot ARM32 de laboratório já foi compilado; não é imagem inicializável.
+- Shell nativo C/LVGL 9.2.2 compila no simulador desktop e possui pacote br2-external; integração ARM32/framebuffer ainda precisa de build reproduzível e teste no hardware.
+- Linux 6.12.121 ARM32 Tegra20 foi compilado no workflow 14, incluindo módulos CMC623 e Melfas e o DTB P5 draft. Artefato: `infoand-p5-integrated-kernel-baseline`.
+- O workflow 14 validou compilação e bindings; não validou boot nem periféricos no GT-P7300. O próprio artefato declara expressamente que não é imagem de boot.
+- O DTS mantém PMIC e controlador de display desabilitados; sequência CMC623/painel, pinmux e revisão de placa continuam pendentes. Wi-Fi permanece desabilitado.
+- Wi-Fi BCM4330, áudio, bateria, carregamento, suspensão e energia ainda não foram homologados.
+- Bootloader, mapa real de partições e método reversível de boot ainda precisam ser auditados no tablet.
+- Android 7.1.2 deve permanecer intacto até existir recuperação comprovada.
