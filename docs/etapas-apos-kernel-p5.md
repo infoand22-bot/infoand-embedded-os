@@ -50,6 +50,7 @@ Só considerar o kernel concluído quando:
 6. Gerar rootfs reproduzível e validar montagem, permissões e inicialização.
 
 Implementação de build: o pacote LVGL aplica patch C/ASM-only porque ThorVG, exemplos e demos estão desativados; assim, o toolchain alvo não precisa compilar libstdc++ nem runtime C++.
+O CI pré-baixa zlib 1.4 do release oficial no GitHub e valida o SHA-256 fixado pelo Buildroot; o endpoint zlib.net entregou HTML em vez do tarball. A validação de hash permanece obrigatória.
 
 **Saída:** rootfs de produto inicializando em ambiente de teste compatível.
 
