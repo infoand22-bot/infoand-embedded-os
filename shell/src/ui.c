@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 #include "lvgl.h"
 #include "infoand_ui.h"
 
@@ -18,6 +19,7 @@ static lv_obj_t * page_title;
 static lv_obj_t * page_subtitle;
 static lv_obj_t * page_body;
 static lv_obj_t * nav_buttons[6];
+static lv_obj_t * system_status_label;
 static const char * page_names[] = {"Painel", "Browser", "Andy", "Arquivos", "Rede", "Configurações"};
 static const char * page_subtitles[] = {
     "Seu espaço de trabalho",
@@ -74,6 +76,48 @@ static void add_card(const char * title, const char * description, const char * 
     label(card, state, C_ORANGE, &lv_font_montserrat_14);
 }
 
+static void refresh_system_status(lv_timer_t * timer)
+{
+    (void)timer;
+    if(system_status_label == NULL) return;
+
+    char line[160], memory_text[48], status[256];
+    unsigned long total_kb = 0, available_kb = 0;
+    double uptime_seconds = 0.0;
+    unsigned battery = 0;
+    FILE * file = fopen("/proc/meminfo", "r");
+    if(file != NULL) {
+        while(fgets(line, sizeof(line), file) != NULL) {
+            unsigned long value = 0;
+            if(sscanf(line, "MemTotal: %lu kB", &value) == 1) total_kb = value;
+            else if(sscanf(line, "MemAvailable: %lu kB", &value) == 1) available_kb = value;
+            if(total_kb && available_kb) break;
+        }
+        fclose(file);
+    }
+    file = fopen("/proc/uptime", "r");
+    if(file != NULL) {
+        (void)fscanf(file, "%lf", &uptime_seconds);
+        fclose(file);
+    }
+    if(total_kb && available_kb)
+        (void)snprintf(memory_text, sizeof(memory_text), "%lu / %lu MB livres/total", available_kb / 1024UL, total_kb / 1024UL);
+    else
+        (void)snprintf(memory_text, sizeof(memory_text), "indisponível");
+
+    unsigned long hours = (unsigned long)(uptime_seconds / 3600.0);
+    unsigned long minutes = ((unsigned long)(uptime_seconds / 60.0)) % 60UL;
+    file = fopen("/sys/class/power_supply/battery/capacity", "r");
+    if(file != NULL && fscanf(file, "%u", &battery) == 1) {
+        (void)snprintf(status, sizeof(status), "Memória: %s\\nLigado há: %lu h %lu min\\nBateria: %u%%", memory_text, hours, minutes, battery);
+    }
+    else {
+        (void)snprintf(status, sizeof(status), "Memória: %s\\nLigado há: %lu h %lu min\\nBateria: não detectada", memory_text, hours, minutes);
+    }
+    if(file != NULL) fclose(file);
+    lv_label_set_text(system_status_label, status);
+}
+
 static void show_page(unsigned page)
 {
     if(page > 5) return;
@@ -86,6 +130,12 @@ static void show_page(unsigned page)
     clear_body();
 
     if(page == 0) {
+        lv_obj_t * live_card = panel(page_body);
+        label(live_card, "Estado do dispositivo", C_TEXT, &lv_font_montserrat_20);
+        system_status_label = lv_label_create(live_card);
+        lv_obj_set_style_text_color(system_status_label, color(C_CYAN), 0);
+        lv_obj_set_style_text_font(system_status_label, &lv_font_montserrat_16, 0);
+        refresh_system_status(NULL);
         add_card("InfoAND Browser", "Navegação web integrada ao sistema.", "Integração Linux ARM32 ainda não validada");
         add_card("Andy", "Assistente executado no servidor InfoAND.", "Aguardando integração segura da API");
         add_card("Arquivos", "Gerenciamento do armazenamento local.", "Backend de arquivos pendente");
@@ -199,6 +249,7 @@ void infoand_ui_create(void)
 
     page_body = NULL;
     show_page(0);
+    (void)lv_timer_create(refresh_system_status, 5000, NULL);
 
     lv_obj_t * footer = lv_obj_create(root);
     lv_obj_set_width(footer, LV_PCT(100));
