@@ -40,4 +40,16 @@ semantics. Writes must preserve the exact three-byte big-endian format.
 - Both helpers serialize access and reject short transfers.
 - The API takes the bound CMC623 I2C device. It is not yet called by a panel/backlight consumer.
 
-This is a transport driver only. It does not identify the chip variant, initialize its image-processing tables, sequence power, or provide a functional backlight. The Linux 6.12.121 ARM32 kernel CI compile and Device Tree binding check passed in workflow run `49062860111`. This validates compilation only; no P5 hardware test has been performed.
+This is a transport driver only. It does not identify the chip variant, initialize its image-processing tables, sequence power, or provide a functional backlight.
+
+The legacy P5 panel path selects timings/profile based on CMC623 variant and
+board revision. `MLCD_ON` and `BL_RESET` GPIO assignments vary by revision,
+and the legacy backlight depends on the board callback
+`set_backlight_pwm(level)`. Those dependencies are not ported. The Tegra DC
+node therefore remains disabled; a successful I2C probe is not evidence that
+the LCD can be powered safely.
+
+The dedicated Linux 6.12.121 ARM32 compile and Device Tree binding workflow
+previously passed, validating the transport objects only. The full P5 kernel
+integration build is tracked separately. No physical P5 hardware test has
+been performed.
