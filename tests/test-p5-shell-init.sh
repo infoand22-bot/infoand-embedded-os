@@ -80,6 +80,17 @@ assert len(blocks) == 3, f"expected 3 embedded Python blocks, found {len(blocks)
 for block in blocks:
     compile(block, "<package-p5-rom-candidate>", "exec")
 PY
+python3 - "$KERNEL_WORKFLOW" <<'PY'
+from pathlib import Path
+import re
+import sys
+import textwrap
+source = Path(sys.argv[1]).read_text(encoding="utf-8")
+blocks = re.findall(r"^[ ]+python3 - <<'PY'\\n(.*?)^[ ]+PY$", source, re.M | re.S)
+assert len(blocks) == 2, f"expected 2 kernel workflow Python blocks, found {len(blocks)}"
+for block in blocks:
+    compile(textwrap.dedent(block), "<p5-kernel-workflow>", "exec")
+PY
 grep -Fq 'Linux 6.12.121' "$PACKAGE"
 grep -Fq 'e2fsck -fn "$SYSTEM_IMAGE"' "$PACKAGE"
 grep -Fq '/etc/init.d/S98infoand-diagnostics' "$PACKAGE"
