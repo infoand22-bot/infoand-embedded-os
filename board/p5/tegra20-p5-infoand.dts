@@ -87,13 +87,12 @@
 		interrupts = <TEGRA_GPIO(X, 6) IRQ_TYPE_LEVEL_LOW>;
 		touchscreen-size-x = <1280>;
 		touchscreen-size-y = <800>;
+		enable-gpios = <&gpio TEGRA_GPIO(J, 2) GPIO_ACTIVE_HIGH>;
 		status = "okay";
 		/*
-		 * GPIO_TOUCH_EN = PJ2.
-		 * TODO: validar no source P5 — adicionar enable-gpios somente após o
-		 * binding/driver Melfas implementar sequência segura de energia.
-		 * The driver must remain event-read-only: no firmware update,
-		 * ISP/ISC, reset pulse or controller writes during probe.
+		 * GPIO_TOUCH_EN = PJ2, set high by legacy touch_init_hw().
+		 * Driver only reads five-byte event reports; no firmware update,
+		 * ISP/ISC, reset pulse or controller configuration writes.
 		 */
 	};
 };
