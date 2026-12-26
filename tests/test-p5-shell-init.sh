@@ -25,6 +25,12 @@ grep -Fq 'network_state()' "$UI"
 grep -Fq 'gmtime(&now)' "$UI"
 grep -Fq 'update_clock, 1000, NULL' "$UI"
 
+BUILD="$ROOT/scripts/buildroot-p5-shell.sh"
+test -f "$BUILD"
+bash -n "$BUILD"
+grep -Fq 'DL_DIR="${BR2_DL_DIR:-$BUILDROOT_DIR/dl}"' "$BUILD"
+grep -Fq 'BR2_DL_DIR="$DL_DIR"' "$BUILD"
+
 PACKAGE="$ROOT/scripts/package-p5-rom-candidate.sh"
 test -f "$PACKAGE"
 bash -n "$PACKAGE"
