@@ -133,6 +133,7 @@ A instalação no armazenamento interno permanece bloqueada até que:
 - Rootfs Buildroot ARM32 de laboratório já foi compilado; não é imagem inicializável.
 - Shell nativo C/LVGL 9.2.2 compila no simulador desktop. Builds desktop #14 e #15 concluíram com sucesso; o build #15 validou o estado de rede. Alterações seguintes incluem armazenamento, relógio UTC, rolagem por toque e atualização segura dos indicadores; aguardam a validação do build mais recente.
 - O painel consulta memória, armazenamento raiz, uptime, bateria e estado das interfaces diretamente em procfs/sysfs. Isso não certifica conectividade à internet nem funcionamento dos drivers P5.
+- O driver Melfas agora aciona GPIO_TOUCH_EN/PJ2 em nível alto no probe e desliga no erro/remoção; mantém protocolo somente de leitura, sem firmware update ou escrita de configuração. A sequência ainda precisa de teste no tablet.
 - O serviço S98 gera inventário de hardware somente leitura em /run; o relatório é volátil e não altera partições.
 - Linux 6.12.121 ARM32 Tegra20 foi compilado no workflow 14, incluindo módulos CMC623 e Melfas e DTB P5 draft. O artefato é baseline genérico, não é imagem inicializável nem está validado no GT-P7300.
 - O workflow de kernel foi atualizado para publicar também o .config exato e validar o DTB compilado (identidade P5 e nó de RAM). Uma nova execução está em fila/em validação.
