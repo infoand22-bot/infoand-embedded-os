@@ -111,7 +111,7 @@ jobs:
           match = re.search(r"mmc@c8000600\s*\{([^}]*)\}", dts, re.S)
           assert match, "P5 eMMC SDMMC4 node missing"
           node = match.group(1)
-          assert re.search(r"bus-width\\s*=\\s*<0x0*8>", node), "eMMC must retain legacy 8-bit bus"
+          assert re.search(r"bus-width\s*=\s*<0x0*8>", node), "eMMC must retain legacy 8-bit bus"
           assert "non-removable" in node, "eMMC must be marked non-removable"
           assert "vmmc-supply" in node, "eMMC must reference the LDO5 supply"
           assert 'status = "disabled"' in node, "eMMC must remain disabled pending PMIC validation"
