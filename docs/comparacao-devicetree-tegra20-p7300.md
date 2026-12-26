@@ -40,9 +40,13 @@ A leitura de `board-p5-power.c` e `mach/irqs.h` do kernel legado confirma:
 - O código legado configura `PMC_CTRL_INTR_LOW`, portanto o rascunho DTS registra `IRQ_TYPE_LEVEL_LOW`.
 - A topologia dos rails de entrada do TPS6586x ainda não foi convertida para o binding Device Tree moderno. O nó PMIC permanece desabilitado.
 
+## Evidência nova do pinmux eMMC
+
+`board-p5-pinmux.c` configura os grupos `ATB`, `GMA` e `GME` para a função `SDIO4`, pull-up e tristate normal. O DTS traduz essa configuração para o pinctrl Tegra20 e associa o estado ao nó SDMMC4. O nó continua desabilitado, portanto a configuração não é aplicada até o controlador ser habilitado.
+
 ## Próxima ação técnica
 
-Fechar a topologia de alimentação do TPS6586x e o pinmux SDMMC4 antes de ativar PMIC/eMMC. Em paralelo, extrair o mapa completo de display Tegra, CMC623, PWM, reguladores e GPIOs. Até essa reconciliação, não ativar SDMMC4, PMIC ou controlador de display no DTS.
+Fechar a topologia de alimentação do TPS6586x e validar a revisão física antes de ativar PMIC/eMMC. Em paralelo, extrair o mapa completo de display Tegra, CMC623, PWM, reguladores e GPIOs. Até essa reconciliação, não ativar SDMMC4, PMIC ou controlador de display no DTS.
 
 ## Estado
 
