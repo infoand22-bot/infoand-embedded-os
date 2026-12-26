@@ -140,6 +140,7 @@ A instalação no armazenamento interno permanece bloqueada até que:
 - O empacotador ROM agora exige configuração Tegra/Device Tree, módulos P5 e SHA de 40 caracteres da fonte do kernel. Ele valida a integridade ext4 sem aplicar restrições do kernel legado 3.1.10.
 - O kernel de integração está sendo configurado com Tegra DRM + fbdev emulação, MMC/SDHCI, I²C, input e módulos P5. Isso habilita os drivers em build, mas não prova operação no tablet.
 - O DTS continua draft: o nó do controlador de display e PMIC permanecem desabilitados; sequência CMC623/painel, pinmux e revisão de placa continuam pendentes. Wi-Fi permanece desabilitado.
+- Os quatro controladores SDHCI definidos no `tegra20.dtsi` upstream começam desabilitados. O P5 ainda não identifica qual controlador atende o eMMC interno; não habilitar um aleatório nem presumir `/dev/mmcblk0p4` como root sem evidência da placa.
 - Wi-Fi BCM4330, áudio, bateria, carregamento, suspensão e energia ainda não foram homologados.
 - Bootloader, mapa real de partições e método reversível de boot ainda precisam ser auditados no tablet.
 - Android 7.1.2 deve permanecer intacto até existir recuperação comprovada.
