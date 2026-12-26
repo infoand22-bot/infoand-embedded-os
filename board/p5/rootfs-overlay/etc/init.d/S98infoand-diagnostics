@@ -1,0 +1,76 @@
+#!/bin/sh
+#
+# Read-only first-boot hardware inventory. Output is volatile under /run.
+#
+set -u
+
+REPORT=/run/infoand-hardware-report.txt
+
+case "${1:-start}" in
+  start|restart)
+    {
+      echo "InfoAND Embedded OS — P5 hardware report"
+      echo "Generated: $(date -u 2>/dev/null || echo unknown)"
+      echo
+      echo "== DEVICE =="
+      uname -a 2>/dev/null || true
+      if [ -r /proc/device-tree/model ]; then
+        printf "Model: "
+        tr -d '\000' < /proc/device-tree/model
+        echo
+      fi
+      echo
+      echo "== MEMORY =="
+      grep -E '^(MemTotal|MemAvailable):' /proc/meminfo 2>/dev/null || true
+      echo
+      echo "== DISPLAY =="
+      [ -c /dev/fb0 ] && echo "/dev/fb0: present" || echo "/dev/fb0: absent"
+      for item in /sys/class/graphics/fb*; do
+        [ -e "$item" ] || continue
+        printf '%s: ' "${item##*/}"
+        cat "$item/name" 2>/dev/null || echo unknown
+      done
+      echo
+      echo "== INPUT =="
+      if [ -r /proc/bus/input/devices ]; then
+        grep -E '^(N: Name=|H: Handlers=)' /proc/bus/input/devices || true
+      else
+        echo "Input inventory unavailable"
+      fi
+      echo
+      echo "== NETWORK =="
+      for item in /sys/class/net/*; do
+        [ -e "$item" ] || continue
+        iface="${item##*/}"
+        [ "$iface" = lo ] && continue
+        printf '%s: ' "$iface"
+        cat "$item/operstate" 2>/dev/null || echo unknown
+      done
+      echo
+      echo "== POWER =="
+      for item in /sys/class/power_supply/*; do
+        [ -e "$item" ] || continue
+        echo "${item##*/}:"
+        for field in type status capacity voltage_now; do
+          [ -r "$item/$field" ] || continue
+          printf '  %s=' "$field"
+          cat "$item/$field"
+        done
+      done
+      echo
+      echo "== BLOCK DEVICES =="
+      cat /proc/partitions 2>/dev/null || true
+      echo
+      echo "Report is volatile; no partition was mounted or modified by this script."
+    } > "$REPORT"
+    cat "$REPORT"
+    ;;
+  stop)
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|restart}" >&2
+    exit 1
+    ;;
+esac
+
+exit 0
