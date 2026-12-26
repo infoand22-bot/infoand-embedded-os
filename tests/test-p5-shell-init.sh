@@ -68,6 +68,13 @@ WRITE_LINE="$(grep -nF 'dd if="$BOOT_IMG" of="$BOOT_PART"' "$INSTALLER" | cut -d
 [ "$MARKER_LINE" -lt "$WRITE_LINE" ]
 [ "$CONFIRM_LINE" -lt "$WRITE_LINE" ]
 
+DEFCONFIG="$ROOT/configs/p5_shell_candidate_defconfig"
+LVGL_PATCH="$ROOT/br2-external/package/infoand-lvgl/0001-cmake-build-C-and-ASM-only.patch"
+test -f "$LVGL_PATCH"
+grep -Fq 'project(lvgl LANGUAGES C ASM' "$LVGL_PATCH"
+grep -Fq 'C/ASM only; no target C++ runtime is needed' "$DEFCONFIG"
+! grep -Fq 'BR2_TOOLCHAIN_BUILDROOT_CXX=y' "$DEFCONFIG"
+grep -Fq 'C++ runtime não deve ser construído' "$BUILD"
 PACKAGE="$ROOT/scripts/package-p5-rom-candidate.sh"
 test -f "$PACKAGE"
 bash -n "$PACKAGE"
