@@ -77,6 +77,8 @@ jobs:
           sh -n board/p5/rootfs-overlay/etc/init.d/S99infoand-shell
           sh tests/test-p5-shell-init.sh
           test -s "$RUNNER_TEMP/p5-kernel-artifact/kernel.config"
+          test -s "$RUNNER_TEMP/p5-kernel-artifact/kernel-release.txt"
+          grep -Fqx "6.12.121" "$RUNNER_TEMP/p5-kernel-artifact/kernel-release.txt"
           test -s "$RUNNER_TEMP/p5-kernel-artifact/zImage-p5-appended" || { echo "ERRO: kernel artifact predates the appended P5 DTB format." >&2; exit 31; }
           for setting in CONFIG_ARCH_TEGRA=y CONFIG_OF=y CONFIG_ARM_APPENDED_DTB=y CONFIG_DRM=y CONFIG_COMMON_CLK=y CONFIG_PINCTRL_TEGRA20=y CONFIG_DRM_TEGRA=y CONFIG_DRM_FBDEV_EMULATION=y CONFIG_FB=y CONFIG_I2C=y CONFIG_I2C_TEGRA=y CONFIG_INPUT=y CONFIG_INPUT_EVDEV=y CONFIG_GPIOLIB=y CONFIG_GPIO_TEGRA=y CONFIG_DEVTMPFS=y CONFIG_DEVTMPFS_MOUNT=y CONFIG_MMC=y CONFIG_MMC_SDHCI=y CONFIG_MMC_SDHCI_PLTFM=y CONFIG_MMC_BLOCK=y CONFIG_MMC_SDHCI_TEGRA=y CONFIG_EXT4_FS=y CONFIG_INFOAND_P5_CMC623=m CONFIG_TOUCHSCREEN_P5_MELFAS=m; do
             grep -Fqx "$setting" "$RUNNER_TEMP/p5-kernel-artifact/kernel.config" || { echo "Kernel artifact missing: $setting" >&2; exit 1; }
@@ -114,6 +116,7 @@ jobs:
           cp "$RUNNER_TEMP/p5-kernel-artifact/zImage" dist/p5-shell-candidate/
           cp "$RUNNER_TEMP/p5-kernel-artifact/zImage-p5-appended" dist/p5-shell-candidate/
           cp "$RUNNER_TEMP/p5-kernel-artifact/System.map" dist/p5-shell-candidate/
+          cp "$RUNNER_TEMP/p5-kernel-artifact/kernel-release.txt" dist/p5-shell-candidate/
           cp "$RUNNER_TEMP/p5-kernel-artifact/kernel.config" dist/p5-shell-candidate/kernel.config
           cp "$RUNNER_TEMP/p5-kernel-artifact/kernel-tag.txt" dist/p5-shell-candidate/
           cp "$RUNNER_TEMP/p5-kernel-artifact/kernel-commit.txt" dist/p5-shell-candidate/
@@ -121,7 +124,7 @@ jobs:
           cp "$RUNNER_TEMP/p5-kernel-artifact/dtbs/tegra20-p5-infoand.dtb" dist/p5-shell-candidate/dtbs/
           cp "$RUNNER_TEMP/p5-kernel-artifact/dtbs/tegra20-p5-infoand.compiled.dts" dist/p5-shell-candidate/dtbs/
           cp "$RUNNER_TEMP/p5-kernel-artifact/modules/"*.ko dist/p5-shell-candidate/modules/
-          (cd dist/p5-shell-candidate && sha256sum rootfs.tar rootfs.cpio.gz rootfs.ext4 zImage zImage-p5-appended System.map kernel.config dtbs/*.dtb dtbs/*.compiled.dts modules/*.ko > SHA256SUMS)
+          (cd dist/p5-shell-candidate && sha256sum rootfs.tar rootfs.cpio.gz rootfs.ext4 zImage zImage-p5-appended System.map kernel.config kernel-release.txt dtbs/*.dtb dtbs/*.compiled.dts modules/*.ko > SHA256SUMS)
           printf '%s\n' "Buildroot: 2025.02.20" "LVGL: 9.2.2 pinned commit" "Target: ARMv7-A Cortex-A9 (provisional ABI)" "Kernel: Linux 6.12.121 ARM32 generic Tegra20 build" "Kernel config: exact .config included; P5 boot support not yet proven" "DTB: P5 draft compiled; hardware not validated" "Modules: P5 CMC623 + Melfas copied and depmod-indexed" "Bootloader: not packaged or validated" "Panel power sequence/PMIC activation: disabled or TODO" "Initramfs: compressed cpio.gz paired with kernel artifact" "System: ext4 candidate; not flashable until boot packaging and physical validation" "Status: integrated software candidate only; NOT BOOTABLE; do not flash" > dist/p5-shell-candidate/BUILD-LIMITATIONS.txt
 
       - name: Upload candidate rootfs
