@@ -9,6 +9,7 @@ test -f "$DIAG"
 sh -n "$DIAG"
 grep -Fq "Report is volatile" "$DIAG"
 grep -Fq "/run/infoand-hardware-report.txt" "$DIAG"
+! grep -Eq '(^|[[:space:]])(dd|mkfs|mount|umount|mkswap|flash_erase)([[:space:]]|$)' "$DIAG"
 
 test -f "$INIT"
 sh -n "$INIT"
