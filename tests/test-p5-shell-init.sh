@@ -56,4 +56,9 @@ grep -Fq 'kernel.config P5 é obrigatório' "$PACKAGE"
 grep -Fq 'commit exato da fonte do kernel é obrigatório' "$PACKAGE"
 ! grep -Fq 'incompatível com Linux 3.1.10' "$PACKAGE"
 
+KERNEL_WORKFLOW="$ROOT/.github/workflows/p5-kernel-integration.yml"
+ROOTFS_WORKFLOW="$ROOT/.github/workflows/p5-shell-rootfs.yml"
+grep -Fq 'cp .config ../out/kernel.config' "$KERNEL_WORKFLOW"
+grep -Fq 'kernel.config' "$ROOTFS_WORKFLOW"
+
 echo "PASS: init script syntax, guarded framebuffer startup and live telemetry hooks"
