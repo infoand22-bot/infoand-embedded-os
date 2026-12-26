@@ -175,7 +175,6 @@ jobs:
         working-directory: linux
         run: |
           make dt_binding_check DT_SCHEMA_FILES="Documentation/devicetree/bindings/mfd/samsung,p5-cmc623.yaml Documentation/devicetree/bindings/input/touchscreen/samsung,p5-melfas.yaml"
-          make dt_binding_check DT_SCHEMA_FILES=Documentation/devicetree/bindings/input/touchscreen/samsung,p5-melfas.yaml
 
       - name: Upload integrated kernel baseline
         uses: actions/upload-artifact@v4
