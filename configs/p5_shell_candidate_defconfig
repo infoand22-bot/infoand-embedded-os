@@ -12,7 +12,8 @@ BR2_TOOLCHAIN_BUILDROOT_UCLIBC=y
 # LVGL's CMake project enables the CXX language even with ThorVG disabled.
 BR2_TOOLCHAIN_BUILDROOT_CXX=y
 
-BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_INFOAND_PATH)/board/p5/rootfs-overlay"
+# br2-external lives one directory below the repository root.
+BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_INFOAND_PATH)/../board/p5/rootfs-overlay"
 BR2_ROOTFS_POST_BUILD_SCRIPT="$(BR2_EXTERNAL_INFOAND_PATH)/../scripts/p5-install-kernel-modules.sh"
 
 BR2_TARGET_GENERIC_HOSTNAME="infoand-p5"
@@ -30,5 +31,3 @@ BR2_TARGET_ROOTFS_CPIO_GZIP=y
 BR2_TARGET_ROOTFS_EXT2=y
 BR2_TARGET_ROOTFS_EXT2_4=y
 BR2_TARGET_ROOTFS_EXT2_SIZE="512M"
-
-
