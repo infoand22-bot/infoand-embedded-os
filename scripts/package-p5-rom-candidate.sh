@@ -61,6 +61,7 @@ for setting in \
   CONFIG_FB=y \
   CONFIG_I2C=y \
   CONFIG_INPUT=y \
+  CONFIG_GPIOLIB=y \
   CONFIG_DEVTMPFS=y \
   CONFIG_DEVTMPFS_MOUNT=y \
   CONFIG_EXT4_FS=y \
