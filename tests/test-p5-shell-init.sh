@@ -55,6 +55,16 @@ test "$(grep -Fc 'BR2_DL_DIR="$DL_DIR"' "$BUILD")" -eq 3
 PACKAGE="$ROOT/scripts/package-p5-rom-candidate.sh"
 test -f "$PACKAGE"
 bash -n "$PACKAGE"
+python3 - "$PACKAGE" <<'PY'
+from pathlib import Path
+import re
+import sys
+source = Path(sys.argv[1]).read_text(encoding="utf-8")
+blocks = re.findall(r"^python3 - .*<<'PY'\\n(.*?)^PY$", source, re.M | re.S)
+assert len(blocks) == 2, f"expected 2 embedded Python blocks, found {len(blocks)}"
+for block in blocks:
+    compile(block, "<package-p5-rom-candidate>", "exec")
+PY
 grep -Fq 'Linux 6.12.121' "$PACKAGE"
 grep -Fq 'e2fsck -fn "$SYSTEM_IMAGE"' "$PACKAGE"
 grep -Fq '/etc/init.d/S98infoand-diagnostics' "$PACKAGE"
