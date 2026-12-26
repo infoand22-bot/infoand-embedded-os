@@ -54,6 +54,10 @@ done
 for setting in \
   CONFIG_ARCH_TEGRA=y \
   CONFIG_OF=y \
+  CONFIG_DRM=y \
+  CONFIG_DRM_TEGRA=y \
+  CONFIG_DRM_FBDEV_EMULATION=y \
+  CONFIG_FB=y \
   CONFIG_I2C=y \
   CONFIG_INPUT=y \
   CONFIG_DEVTMPFS=y \
