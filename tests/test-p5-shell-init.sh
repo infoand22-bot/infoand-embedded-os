@@ -23,4 +23,11 @@ grep -Fq 'system_status_label = NULL;' "$UI"
 grep -Fq '/sys/class/net' "$UI"
 grep -Fq 'network_state()' "$UI"
 
+PACKAGE="$ROOT/scripts/package-p5-rom-candidate.sh"
+test -f "$PACKAGE"
+bash -n "$PACKAGE"
+grep -Fq 'Linux 6.12.121' "$PACKAGE"
+grep -Fq 'e2fsck -fn "$SYSTEM_IMAGE"' "$PACKAGE"
+! grep -Fq 'incompatível com Linux 3.1.10' "$PACKAGE"
+
 echo "PASS: init script syntax, guarded framebuffer startup and live telemetry hooks"
