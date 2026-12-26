@@ -242,6 +242,22 @@
 };
 
 /*
+ * Legacy board-p5-sdhci.c maps internal eMMC to Tegra SDMMC4
+ * (controller id 3), 8-bit bus, built_in=1. board-p5-power.c maps
+ * its vcore_mmc consumer to TPS6586x LDO5 (3.3 V), initially OFF.
+ *
+ * Keep this node disabled until TPS6586x IRQ/regulator topology and
+ * the P5 board revision are validated. This records the source-backed
+ * mapping without probing an unpowered or incorrectly powered device.
+ */
+&{/mmc@c8000600} {
+    bus-width = <8>;
+    non-removable;
+    vmmc-supply = <&ldo5_reg>;
+    status = "disabled";
+};
+
+/*
  * Wi-Fi legacy map (not enabled in this DTS draft):
  * SDHCI0/SDIO, WLAN_EN = PQ2, WLAN_IRQ = PS0, 32-kHz blink clock.
  * The legacy SDIO CIS (0x02d0:0x4329) conflicts with historical BCM4330 B1
