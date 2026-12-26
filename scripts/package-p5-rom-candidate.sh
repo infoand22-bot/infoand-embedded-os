@@ -54,6 +54,8 @@ done
 for setting in \
   CONFIG_ARCH_TEGRA=y \
   CONFIG_OF=y \
+  CONFIG_I2C=y \
+  CONFIG_INPUT=y \
   CONFIG_DEVTMPFS=y \
   CONFIG_DEVTMPFS_MOUNT=y \
   CONFIG_EXT4_FS=y \
