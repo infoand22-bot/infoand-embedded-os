@@ -26,6 +26,7 @@ O driver legado define `COOD_ROTATE_270`. O board code informa `max_x=799` e `ma
 - Device Tree: `touchscreen-size-x = <1280>`, `touchscreen-size-y = <800>`.
 
 Foi adicionado teste C de host para contato, transformação de coordenadas, IDs especiais e limites. O CI executa esse teste junto às verificações do shell.
+O workflow dedicado de compilação ARM32 do Melfas e validação do binding passou (run #14); os testes do parser passaram (run #24). Isso comprova compilação e lógica do parser, não a operação no tablet.
 
 ## CMC623, LCD e backlight
 
@@ -54,6 +55,7 @@ O eMMC SDMMC4 também permanece desabilitado até resolver a ativação segura d
 ## Segurança e validação
 
 - O caminho de atualização de firmware do driver legado não foi portado.
+- O workflow dedicado CMC623 passou na compilação dos dois objetos de transporte e no binding (run #7); os testes de protocolo passaram (run #12).
 - O driver Melfas moderno não grava firmware nem configura o controlador durante o probe.
 - A sequência elétrica de alimentação, IRQ, painel, backlight, suspend/resume e a revisão da placa ainda precisam de teste físico.
 - O instalador continua bloqueado por `INSTALLATION-STATUS: NOT YET CLEARED FOR FLASHING`; exige caminhos reais de boot/system e confirmação digitada.
