@@ -108,6 +108,11 @@ static irqreturn_t p5_melfas_irq_thread(int irq, void *data)
 	return IRQ_HANDLED;
 }
 
+static void p5_melfas_power_off(void *data)
+{
+	gpiod_set_value_cansleep(data, 0);
+}
+
 static int p5_melfas_probe(struct i2c_client *client)
 {
 	struct device *dev = &client->dev;
@@ -127,6 +132,11 @@ static int p5_melfas_probe(struct i2c_client *client)
 	if (IS_ERR(enable))
 		return dev_err_probe(dev, PTR_ERR(enable),
 				     "failed to enable touchscreen power GPIO\n");
+
+	ret = devm_add_action_or_reset(dev, p5_melfas_power_off, enable);
+	if (ret)
+		return dev_err_probe(dev, ret,
+				     "failed to register touchscreen power cleanup\n");
 
 	ts = devm_kzalloc(dev, sizeof(*ts), GFP_KERNEL);
 	if (!ts)
