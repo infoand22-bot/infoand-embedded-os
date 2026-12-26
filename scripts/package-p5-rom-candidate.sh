@@ -75,7 +75,10 @@ fi
   echo "ERRO: commit exato da fonte do kernel é obrigatório no pacote." >&2
   exit 8
 }
-grep -Eq '^[0-9a-fA-F]{40}
+grep -Eq '^[0-9a-fA-F]{40}$' "$KERNEL_SOURCE_COMMIT" || {
+  echo "ERRO: kernel-source-commit.txt deve conter um SHA Git de 40 caracteres." >&2
+  exit 8
+}
 
 CMDLINE="console=ttyS0,115200n8 earlyprintk root=/dev/mmcblk0p4 rootfstype=ext4 rootwait init=/sbin/init"
 python3 "$MKBOOTIMG_DIR/mkbootimg.py" \
