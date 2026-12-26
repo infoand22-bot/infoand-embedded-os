@@ -108,7 +108,7 @@ jobs:
           import re
           path = "../out/dtbs/tegra20-p5-infoand.compiled.dts"
           dts = open(path, encoding="utf-8").read()
-          match = re.search(r"mmc@c8000600\\s*\\{([^}]*)\\}", dts, re.S)
+          match = re.search(r"mmc@c8000600\s*\{([^}]*)\}", dts, re.S)
           assert match, "P5 eMMC SDMMC4 node missing"
           node = match.group(1)
           assert "bus-width" in node and "0x08" in node, "eMMC must retain legacy 8-bit bus"
