@@ -3,8 +3,8 @@ set -eu
 
 BOOT_IMG="./boot.img"
 SYSTEM_IMG="./system.img"
-BOOT_PART="/dev/block/mmcblk0p3"
-SYSTEM_PART="/dev/block/mmcblk0p4"
+BOOT_PART="${INFOAND_P5_BOOT_PART:-}"
+SYSTEM_PART="${INFOAND_P5_SYSTEM_PART:-}"
 BACKUP_MOUNT="${BACKUP_MOUNT:-/external_sd}"
 
 fail() {
@@ -14,6 +14,12 @@ fail() {
 
 [ "$(id -u)" = "0" ] || fail "execute como root no recovery."
 command -v getprop >/dev/null 2>&1 || fail "getprop indisponível."
+[ -n "$BOOT_PART" ] && [ -n "$SYSTEM_PART" ] || fail "defina INFOAND_P5_BOOT_PART e INFOAND_P5_SYSTEM_PART após validar o mapa real de partições."
+case "$BOOT_PART:$SYSTEM_PART" in
+  /dev/block/mmcblk*p*:/dev/block/mmcblk*p*) ;;
+  *) fail "caminhos de partição inválidos; informe dispositivos mmcblk de boot e system." ;;
+esac
+
 DEVICE="$(getprop ro.product.device 2>/dev/null || true)"
 MODEL="$(getprop ro.product.model 2>/dev/null || true)"
 case "$DEVICE:$MODEL" in
