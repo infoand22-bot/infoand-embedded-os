@@ -13,7 +13,6 @@ on:
       - "board/p5/rootfs-overlay/**"
       - "configs/p5_shell_candidate_defconfig"
       - "scripts/buildroot-p5-shell.sh"
-      - "scripts/package-p5-rom-candidate.sh"
       - "scripts/p5-install-kernel-modules.sh"
       - ".github/workflows/p5-shell-rootfs.yml"
   pull_request:
@@ -24,7 +23,6 @@ on:
       - "board/p5/rootfs-overlay/**"
       - "configs/p5_shell_candidate_defconfig"
       - "scripts/buildroot-p5-shell.sh"
-      - "scripts/package-p5-rom-candidate.sh"
       - "scripts/p5-install-kernel-modules.sh"
       - ".github/workflows/p5-shell-rootfs.yml"
 
