@@ -65,6 +65,8 @@ dd if="$SYSTEM_PART" of="$BACKUP_DIR/system-original.img" bs=1M
 sync
 [ "$(wc -c < "$BACKUP_DIR/boot-original.img" | tr -d ' ')" = "$BOOT_BYTES" ] || fail "backup boot incompleto."
 [ "$(wc -c < "$BACKUP_DIR/system-original.img" | tr -d ' ')" = "$SYSTEM_BYTES" ] || fail "backup system incompleto."
+sha256sum "$BACKUP_DIR/boot-original.img" "$BACKUP_DIR/system-original.img" > "$BACKUP_DIR/SHA256SUMS"
+(cd "$BACKUP_DIR" && sha256sum -c SHA256SUMS) || fail "backup original não passou na verificação SHA-256."
 
 echo
 echo "Dispositivo: $DEVICE / $MODEL"
