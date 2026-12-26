@@ -158,7 +158,7 @@ grep -Eq '^[0-9a-fA-F]{40}$' "$KERNEL_SOURCE_COMMIT" || {
 
 CMDLINE="console=ttyS0,115200n8 earlyprintk root=/dev/mmcblk0p4 rootfstype=ext4 rootwait init=/sbin/init"
 python3 "$MKBOOTIMG_DIR/mkbootimg.py" \
-  --kernel "$KERNEL" \
+  --kernel "$KERNEL_IMAGE" \
   --base 0x10000000 \
   --kernel_offset 0x00008000 \
   --ramdisk_offset 0x01000000 \
@@ -171,7 +171,7 @@ python3 "$MKBOOTIMG_DIR/mkbootimg.py" \
   --output "$OUT/boot.img"
 
 python3 "$MKBOOTIMG_DIR/unpack_bootimg.py" --boot_img "$OUT/boot.img" --out "$OUT/unpacked" > "$OUT/boot-image-info.txt"
-python3 - "$OUT/boot.img" "$KERNEL" <<'PY'
+python3 - "$OUT/boot.img" "$KERNEL_IMAGE" <<'PY'
 from pathlib import Path
 import struct
 import sys
@@ -198,6 +198,8 @@ mkdir -p "$OUT/package"
 cp "$OUT/boot.img" "$OUT/package/boot.img"
 cp "$SYSTEM_IMAGE" "$OUT/package/system.img"
 cp "$KERNEL" "$OUT/package/zImage"
+cp "$KERNEL_IMAGE" "$OUT/package/zImage-p5-appended"
+cp "$DTB" "$OUT/package/tegra20-p5-infoand.dtb"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cp "$SCRIPT_DIR/install-p5-rom-from-recovery.sh" "$OUT/package/install-p5-rom-from-recovery.sh"
 chmod 0755 "$OUT/package/install-p5-rom-from-recovery.sh"
@@ -223,7 +225,7 @@ cat > "$OUT/package/INSTALLATION-STATUS.txt" <<'EOF'
 InfoAND P5 native Linux — ROM candidate bundle
 
 Included:
-- boot.img: Samsung P5 legacy-kernel Android boot header v0 candidate.
+- boot.img: Android boot header v0 candidate containing zImage with the P5 DTB appended.
 - system.img: Buildroot ARM32 ext4 root filesystem for /dev/block/mmcblk0p4.
 
 Device facts used:
@@ -233,7 +235,7 @@ Device facts used:
 - /system = /dev/block/mmcblk0p4, known partition size 699744256 bytes.
 
 NOT YET CLEARED FOR FLASHING:
-- The generated boot header has not been compared with an extracted stock P7300 boot.img.
+- The generated boot header and appended-DTB layout have not been compared with an extracted stock P7300 boot.img.
 - The actual mmcblk0p3 capacity has not been measured on the target tablet.
 - The archive build does not flash the tablet. The included recovery installer checks the device and partition sizes, verifies hashes, backs up both original partitions to external SD, and requires explicit typed confirmation before writing.
 - No physical boot, display, touch, suspend/resume, Wi-Fi or audio test has passed.
@@ -241,7 +243,7 @@ NOT YET CLEARED FOR FLASHING:
 EOF
 (
   cd "$OUT/package"
-  sha256sum boot.img system.img zImage > SHA256SUMS
+  sha256sum boot.img system.img zImage zImage-p5-appended tegra20-p5-infoand.dtb > SHA256SUMS
   [[ ! -f kernel.config ]] || sha256sum kernel.config >> SHA256SUMS
   [[ ! -f rootfs.cpio.gz ]] || sha256sum rootfs.cpio.gz >> SHA256SUMS
   [[ ! -f MELFAS-READONLY-ENFORCED.txt ]] || sha256sum MELFAS-READONLY-ENFORCED.txt >> SHA256SUMS
