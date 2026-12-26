@@ -110,6 +110,26 @@ if [[ ! -s "$GCC_CACHE" ]] || ! echo "$GCC_SHA512  $GCC_CACHE" | sha512sum -c - 
   mv "$GCC_CACHE.part" "$GCC_CACHE"
 fi
 
+# zlib.net served a 12 KiB HTML page instead of the pinned archive in CI.
+# Prefetch the official upstream GitHub release and keep Buildroot's SHA-256 gate.
+ZLIB_VERSION="1.4"
+ZLIB_SHA256="4f11c512053d7bab8d9e9b89bde3575add3e4c50a383b42ef6cb837035fc5a7c"
+ZLIB_URL="https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.xz"
+ZLIB_CACHE="$BUILDROOT_DIR/dl/libzlib/zlib-${ZLIB_VERSION}.tar.xz"
+mkdir -p "$(dirname "$ZLIB_CACHE")"
+if [[ ! -s "$ZLIB_CACHE" ]] || ! echo "$ZLIB_SHA256  $ZLIB_CACHE" | sha256sum -c - >/dev/null 2>&1; then
+  rm -f "$ZLIB_CACHE" "$ZLIB_CACHE.part"
+  curl --fail --location --retry 5 --retry-all-errors --connect-timeout 15 --max-time 180 \
+    "$ZLIB_URL" --output "$ZLIB_CACHE.part"
+  echo "$ZLIB_SHA256  $ZLIB_CACHE.part" | sha256sum -c -
+  mv "$ZLIB_CACHE.part" "$ZLIB_CACHE"
+fi
+# Keep the alternate default DL subdirectory populated for host/target package variants.
+mkdir -p "$BUILDROOT_DIR/dl/zlib"
+if [[ ! -s "$BUILDROOT_DIR/dl/zlib/zlib-${ZLIB_VERSION}.tar.xz" ]]; then
+  cp "$ZLIB_CACHE" "$BUILDROOT_DIR/dl/zlib/zlib-${ZLIB_VERSION}.tar.xz"
+fi
+
 make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" BR2_DL_DIR="$DL_DIR" -j"${JOBS:-2}" rootfs-tar rootfs-cpio rootfs-ext2
 
 ROOTFS="$OUTPUT_DIR/images/rootfs.tar"
