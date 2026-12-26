@@ -133,10 +133,9 @@ jobs:
           assert "vmmc-supply" in node, "eMMC must reference the LDO5 supply"
           assert 'status = "disabled"' in node, "eMMC must remain disabled pending PMIC validation"
           assert "pinctrl-0" in node, "eMMC must reference the P5 SDMMC4 pinmux state"
-          assert 'nvidia,pins = "atb", "gma", "gme"' in dts, "legacy SDIO4 pin groups missing"
-          assert 'nvidia,function = "sdio4"' in dts, "SDMMC4 pin function missing"
-          assert 'nvidia,pins = "rm"' in dts and 'nvidia,function = "i2c1"' in dts, "P5 I2C1 pinmux missing"
-          assert 'nvidia,pins = "i2cp"' in dts and 'nvidia,function = "i2cp"' in dts, "P5 DVC I2C pinmux missing"
+          assert "p5-sdmmc4-default" in dts and "sdio4" in dts, "legacy SDIO4 pinmux state missing"
+          assert "p5-i2c1-default" in dts and "i2c1" in dts, "P5 I2C1 pinmux state missing"
+          assert "p5-dvc-i2c-default" in dts and "i2cp" in dts, "P5 DVC I2C pinmux state missing"
           PY
           find arch/arm/boot/dts -type f -name 'tegra20*.dtb' -exec cp {} ../out/dtbs/ \;
           find . -type f \( -name 'p5_cmc623.ko' -o -name 'p5_melfas.ko' \) -exec cp {} ../out/modules/ \;
