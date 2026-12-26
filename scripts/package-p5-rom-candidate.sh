@@ -13,7 +13,7 @@ READONLY_MARKER="${9:-}"
 PATCHED_MELFAS="${10:-}"
 ROOT_DEVICE="${INFOAND_P5_ROOT_DEVICE:-}"
 
-[[ "$ROOT_DEVICE" =~ ^/dev/[A-Za-z0-9._/-]+$ ]] || {
+[[ "$ROOT_DEVICE" =~ ^/dev/mmcblk[0-9]+p[0-9]+$ || "$ROOT_DEVICE" =~ ^PARTUUID=[A-Fa-f0-9-]+$ ]] || {
   echo "ERRO: defina INFOAND_P5_ROOT_DEVICE somente após validar o dispositivo root real no tablet." >&2
   exit 27
 }
