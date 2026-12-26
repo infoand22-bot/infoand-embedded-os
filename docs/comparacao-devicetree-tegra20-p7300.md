@@ -22,9 +22,19 @@ Portanto, o DTS PAZ00 serve apenas como referência de sintaxe e de como declara
 - Não ativar GR2D/GR3D no DTS até conferir recursos, clocks e resets do P5.
 - Compilar o DTB e validar estaticamente antes de qualquer teste; boot real exige plano de retorno separado.
 
+## Evidência nova do armazenamento
+
+A leitura de `board-p5-sdhci.c` e `board-p5-power.c` do kernel legado P5 confirmou:
+- SDMMC1/SDHCI id 0 era o barramento SDIO do Wi-Fi Broadcom.
+- SDMMC4/SDHCI id 3 era o eMMC interno: `is_8bit=1`, `built_in=1`.
+- O consumidor `vcore_mmc` do controlador id 3 estava associado ao TPS6586x LDO5, 3,3 V, inicialmente desligado pelo board code.
+- O DTS atual registra SDMMC4 com barramento de 8 bits, `non-removable` e `vmmc-supply=&ldo5_reg`, mas mantém `status = "disabled"`.
+
+Isso identifica o controlador legado, mas não autoriza ativá-lo: o PMIC continua desabilitado no DTS e sua IRQ/topologia elétrica, pinmux e revisão da placa ainda precisam ser reconciliadas. A numeração Linux `/dev/mmcblk*` também não deve ser presumida.
+
 ## Próxima ação técnica
 
-A próxima tarefa é extrair do código legado P5 o mapa completo de recursos usados pelo display controller Tegra, CMC623, PWM, reguladores e GPIOs, e confrontá-lo com os bindings/drivers upstream. Até essa reconciliação, não existe base segura para publicar um `tegra20-p7300.dts` funcional.
+Fechar o PMIC TPS6586x: confirmar IRQ, mapeamento de rails, sequenciamento do LDO5 e pinmux SDMMC4 no código legado e nos bindings upstream. Em paralelo, extrair o mapa completo de display Tegra, CMC623, PWM, reguladores e GPIOs. Até essa reconciliação, não ativar SDMMC4, PMIC ou controlador de display no DTS.
 
 ## Estado
 
