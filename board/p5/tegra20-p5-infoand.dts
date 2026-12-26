@@ -4,6 +4,7 @@
 #include <dt-bindings/gpio/gpio.h>
 #include <dt-bindings/gpio/tegra-gpio.h>
 #include <dt-bindings/interrupt-controller/irq.h>
+#include <dt-bindings/pinctrl/pinctrl-tegra.h>
 
 #include "tegra20.dtsi"
 
@@ -243,6 +244,22 @@
 };
 
 /*
+ * Legacy board-p5-pinmux.c selects SDIO4 on ATB/GMA/GME with pull-ups
+ * and normal (non-tristated) operation. Apply this state only when the
+ * eMMC controller is enabled; the controller node remains disabled below.
+ */
+&pinmux {
+	p5_sdmmc4_default: p5-sdmmc4-default {
+		atb {
+			nvidia,pins = "atb", "gma", "gme";
+			nvidia,function = "sdio4";
+			nvidia,pull = <TEGRA_PIN_PULL_UP>;
+			nvidia,tristate = <TEGRA_PIN_DISABLE>;
+		};
+	};
+};
+
+/*
  * Legacy board-p5-sdhci.c maps internal eMMC to Tegra SDMMC4
  * (controller id 3), 8-bit bus, built_in=1. board-p5-power.c maps
  * its vcore_mmc consumer to TPS6586x LDO5 (3.3 V), initially OFF.
@@ -252,6 +269,8 @@
  * mapping without probing an unpowered or incorrectly powered device.
  */
 &{/mmc@c8000600} {
+    pinctrl-names = "default";
+    pinctrl-0 = <&p5_sdmmc4_default>;
     bus-width = <8>;
     non-removable;
     vmmc-supply = <&ldo5_reg>;
