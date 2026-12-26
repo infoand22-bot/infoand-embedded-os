@@ -11,6 +11,7 @@
 #include <linux/i2c.h>
 #include <linux/input.h>
 #include <linux/input/mt.h>
+#include <linux/input/touchscreen.h>
 #include <linux/interrupt.h>
 #include <linux/gpio/consumer.h>
 #include <linux/module.h>
@@ -27,6 +28,7 @@
 struct p5_melfas {
 	struct i2c_client *client;
 	struct input_dev *input;
+	struct touchscreen_properties prop;
 };
 
 static int p5_melfas_read_report(struct i2c_client *client,
@@ -98,8 +100,8 @@ static irqreturn_t p5_melfas_irq_thread(int irq, void *data)
 	input_mt_slot(ts->input, event.slot);
 	input_mt_report_slot_state(ts->input, MT_TOOL_FINGER, event.pressed);
 	if (event.pressed) {
-		input_report_abs(ts->input, ABS_MT_POSITION_X, event.x);
-		input_report_abs(ts->input, ABS_MT_POSITION_Y, event.y);
+		touchscreen_report_pos(ts->input, &ts->prop,
+				       event.x, event.y, true);
 		input_report_abs(ts->input, ABS_MT_PRESSURE, event.pressure);
 	}
 	input_mt_sync_frame(ts->input);
@@ -156,6 +158,8 @@ static int p5_melfas_probe(struct i2c_client *client)
 	input_set_abs_params(input, ABS_MT_POSITION_X, 0, P5_MELFAS_X_MAX, 0, 0);
 	input_set_abs_params(input, ABS_MT_POSITION_Y, 0, P5_MELFAS_Y_MAX, 0, 0);
 	input_set_abs_params(input, ABS_MT_PRESSURE, 0, 255, 0, 0);
+
+	touchscreen_parse_properties(input, true, &ts->prop);
 
 	ret = input_mt_init_slots(input, P5_MELFAS_SLOTS, INPUT_MT_DIRECT);
 	if (ret)
