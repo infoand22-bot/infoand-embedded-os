@@ -115,7 +115,7 @@ jobs:
           kernel = Path("../out/zImage").read_bytes()
           dtb = Path("../out/dtbs/tegra20-p5-infoand.dtb").read_bytes()
           offset = (len(kernel) + 3) & ~3
-          image = kernel + (b"\\0" * (offset - len(kernel))) + dtb
+          image = kernel + (b"\0" * (offset - len(kernel))) + dtb
           assert offset % 4 == 0
           assert image[offset:offset + 4] == bytes.fromhex("d00dfeed")
           Path("../out/zImage-p5-appended").write_bytes(image)
