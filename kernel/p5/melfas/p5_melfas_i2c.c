@@ -11,6 +11,7 @@
 #include <linux/input.h>
 #include <linux/input/mt.h>
 #include <linux/interrupt.h>
+#include <linux/gpio/consumer.h>
 #include <linux/module.h>
 #include <linux/of.h>
 
@@ -111,6 +112,7 @@ static int p5_melfas_probe(struct i2c_client *client)
 	struct device *dev = &client->dev;
 	struct p5_melfas *ts;
 	struct input_dev *input;
+	struct gpio_desc *enable;
 	int ret;
 
 	if (!i2c_check_functionality(client->adapter, I2C_FUNC_I2C))
@@ -119,6 +121,11 @@ static int p5_melfas_probe(struct i2c_client *client)
 
 	if (client->irq <= 0)
 		return dev_err_probe(dev, -EINVAL, "missing active-low IRQ\n");
+
+	enable = devm_gpiod_get(dev, "enable", GPIOD_OUT_HIGH);
+	if (IS_ERR(enable))
+		return dev_err_probe(dev, PTR_ERR(enable),
+				     "failed to enable touchscreen power GPIO\n");
 
 	ts = devm_kzalloc(dev, sizeof(*ts), GFP_KERNEL);
 	if (!ts)
