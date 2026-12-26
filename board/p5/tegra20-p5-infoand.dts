@@ -89,6 +89,10 @@
 		reg = <0x48>;
 		interrupt-parent = <&gpio>;
 		interrupts = <TEGRA_GPIO(X, 6) IRQ_TYPE_LEVEL_LOW>;
+		/*
+		 * Legacy COOD_ROTATE_270: raw ranges are X=1279/Y=799;
+		 * p5_melfas_parser applies the legacy Y inversion.
+		 */
 		touchscreen-size-x = <1280>;
 		touchscreen-size-y = <800>;
 		enable-gpios = <&gpio TEGRA_GPIO(J, 2) GPIO_ACTIVE_HIGH>;
