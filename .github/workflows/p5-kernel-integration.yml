@@ -103,6 +103,8 @@ jobs:
         run: |
           make -j4 ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- zImage modules
           mkdir -p ../out/dtbs ../out/modules
+          make -s ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- kernelrelease > ../out/kernel-release.txt
+          test "$(cat ../out/kernel-release.txt)" = "6.12.121"
           cp arch/arm/boot/zImage ../out/
           cp System.map ../out/System.map
           cp .config ../out/kernel.config
