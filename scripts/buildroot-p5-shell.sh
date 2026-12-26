@@ -47,7 +47,7 @@ make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" BR2_DL_DIR="$D
 
 for symbol in \
   BR2_arm BR2_cortex_a9 BR2_ARM_EABI BR2_ARM_SOFT_FLOAT \
-  BR2_TOOLCHAIN_BUILDROOT_UCLIBC BR2_TOOLCHAIN_BUILDROOT_CXX \
+  BR2_TOOLCHAIN_BUILDROOT_UCLIBC \
   BR2_PACKAGE_INFOAND_SHELL BR2_PACKAGE_INFOAND_LVGL BR2_PACKAGE_KMOD \
   BR2_TARGET_ROOTFS_TAR BR2_TARGET_ROOTFS_CPIO BR2_TARGET_ROOTFS_CPIO_GZIP \
   BR2_TARGET_ROOTFS_EXT2 BR2_TARGET_ROOTFS_EXT2_4; do
@@ -56,6 +56,11 @@ for symbol in \
     exit 3
   }
 done
+if grep -qx 'BR2_TOOLCHAIN_BUILDROOT_CXX=y' "$OUTPUT_DIR/.config"; then
+  echo "ERRO: C++ runtime não deve ser construído; LVGL foi corrigido para C/ASM." >&2
+  exit 26
+fi
+
 grep -q '^BR2_ROOTFS_POST_BUILD_SCRIPT=.*p5-install-kernel-modules.sh' "$OUTPUT_DIR/.config" || {
   echo "ERRO: hook de instalação dos módulos P5 não está configurado." >&2
   exit 25
