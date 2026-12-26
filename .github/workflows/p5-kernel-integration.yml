@@ -152,7 +152,7 @@ jobs:
           du -h ../out/zImage | tee ../out/zimage-size.txt
           (
             cd ../out
-            sha256sum zImage zImage-p5-appended System.map kernel.config dtbs/*.dtb dtbs/*.compiled.dts modules/*.ko > SHA256SUMS
+            sha256sum zImage zImage-p5-appended System.map kernel.config kernel-release.txt dtbs/*.dtb dtbs/*.compiled.dts modules/*.ko > SHA256SUMS
           )
           git rev-parse HEAD > ../out/kernel-commit.txt
           git describe --tags --exact-match > ../out/kernel-tag.txt
