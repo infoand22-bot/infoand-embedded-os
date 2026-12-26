@@ -11,7 +11,12 @@ KERNEL_SOURCE_COMMIT="${7:-}"
 INITRAMFS="${8:-}"
 READONLY_MARKER="${9:-}"
 PATCHED_MELFAS="${10:-}"
+ROOT_DEVICE="${INFOAND_P5_ROOT_DEVICE:-}"
 
+[[ "$ROOT_DEVICE" =~ ^/dev/mmcblk[0-9]+p[0-9]+$ ]] || {
+  echo "ERRO: defina INFOAND_P5_ROOT_DEVICE somente após validar o dispositivo root real no tablet." >&2
+  exit 27
+}
 [[ -s "$KERNEL" && -s "$SYSTEM_IMAGE" && -s "$DTB" && -s "$MKBOOTIMG_DIR/mkbootimg.py" && -s "$MKBOOTIMG_DIR/unpack_bootimg.py" ]] || {
   echo "ERRO: kernel, system image, DTB ou ferramentas mkbootimg ausentes." >&2
   exit 2
