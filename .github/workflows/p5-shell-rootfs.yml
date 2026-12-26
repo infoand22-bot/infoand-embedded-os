@@ -34,7 +34,7 @@ permissions:
 
 concurrency:
   group: infoand-p5-shell-rootfs
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build-p5-shell-rootfs:
