@@ -111,6 +111,17 @@ jobs:
           grep -Fq 'samsung,gt-p7300' ../out/dtbs/tegra20-p5-infoand.compiled.dts
           grep -Fq '0x40000000' ../out/dtbs/tegra20-p5-infoand.compiled.dts
           python3 - <<'PY'
+          from pathlib import Path
+          kernel = Path("../out/zImage").read_bytes()
+          dtb = Path("../out/dtbs/tegra20-p5-infoand.dtb").read_bytes()
+          offset = (len(kernel) + 3) & ~3
+          image = kernel + (b"\\0" * (offset - len(kernel))) + dtb
+          assert offset % 4 == 0
+          assert image[offset:offset + 4] == bytes.fromhex("d00dfeed")
+          Path("../out/zImage-p5-appended").write_bytes(image)
+          print(f"Appended P5 DTB at aligned offset {offset}; image size {len(image)}")
+          PY
+          python3 - <<'PY'
           import re
           path = "../out/dtbs/tegra20-p5-infoand.compiled.dts"
           dts = open(path, encoding="utf-8").read()
@@ -130,6 +141,7 @@ jobs:
           find arch/arm/boot/dts -type f -name 'tegra20*.dtb' -exec cp {} ../out/dtbs/ \;
           find . -type f \( -name 'p5_cmc623.ko' -o -name 'p5_melfas.ko' \) -exec cp {} ../out/modules/ \;
           test -s ../out/zImage
+          test -s ../out/zImage-p5-appended
           test -s ../out/dtbs/tegra20-p5-infoand.dtb
           test "$(find ../out/dtbs -type f -name '*.dtb' | wc -l)" -gt 0
           test -s ../out/modules/p5_cmc623.ko
@@ -139,7 +151,7 @@ jobs:
           du -h ../out/zImage | tee ../out/zimage-size.txt
           (
             cd ../out
-            sha256sum zImage System.map kernel.config dtbs/*.dtb dtbs/*.compiled.dts modules/*.ko > SHA256SUMS
+            sha256sum zImage zImage-p5-appended System.map kernel.config dtbs/*.dtb dtbs/*.compiled.dts modules/*.ko > SHA256SUMS
           )
           git rev-parse HEAD > ../out/kernel-commit.txt
           git describe --tags --exact-match > ../out/kernel-tag.txt
