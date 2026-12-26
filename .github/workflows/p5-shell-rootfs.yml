@@ -15,7 +15,6 @@ on:
       - "scripts/buildroot-p5-shell.sh"
       - "scripts/package-p5-rom-candidate.sh"
       - "scripts/p5-install-kernel-modules.sh"
-      - "tests/test-p5-shell-init.sh"
       - ".github/workflows/p5-shell-rootfs.yml"
   pull_request:
     paths:
@@ -27,7 +26,6 @@ on:
       - "scripts/buildroot-p5-shell.sh"
       - "scripts/package-p5-rom-candidate.sh"
       - "scripts/p5-install-kernel-modules.sh"
-      - "tests/test-p5-shell-init.sh"
       - ".github/workflows/p5-shell-rootfs.yml"
 
 permissions:
