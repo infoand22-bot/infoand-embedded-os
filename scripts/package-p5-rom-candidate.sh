@@ -52,14 +52,14 @@ done
   exit 4
 }
 for setting in \
-  CONFIG_MACH_SAMSUNG_P5=y \
+  CONFIG_OF=y \
   CONFIG_DEVTMPFS=y \
   CONFIG_DEVTMPFS_MOUNT=y \
   CONFIG_EXT4_FS=y \
   CONFIG_MMC_SDHCI_TEGRA=y \
   CONFIG_MMC_BLOCK=y \
-  CONFIG_FB_TEGRA_CMC623=y \
-  CONFIG_TOUCHSCREEN_MELFAS=y \
+  CONFIG_INFOAND_P5_CMC623=m \
+  CONFIG_TOUCHSCREEN_P5_MELFAS=m \
   "# CONFIG_CMDLINE_FORCE is not set"; do
   grep -Fqx "$setting" "$KERNEL_CONFIG" || {
     echo "ERRO: configuração do kernel P5 ausente: $setting" >&2
