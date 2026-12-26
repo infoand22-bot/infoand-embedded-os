@@ -244,6 +244,8 @@ EOF
 cat > "$OUT/package/INSTALLATION-STATUS.txt" <<EOF
 InfoAND P5 native Linux — ROM candidate bundle
 
+INSTALLATION-STATUS: NOT YET CLEARED FOR FLASHING
+
 Included:
 - boot.img: Android boot header v0 candidate containing zImage with the P5 DTB appended.
 - system.img: Buildroot ARM32 ext4 root filesystem.
