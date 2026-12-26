@@ -19,6 +19,7 @@ case "$BOOT_PART:$SYSTEM_PART" in
   /dev/block/mmcblk*p*:/dev/block/mmcblk*p*) ;;
   *) fail "caminhos de partição inválidos; informe dispositivos mmcblk de boot e system." ;;
 esac
+[ "$BOOT_PART" != "$SYSTEM_PART" ] || fail "boot e system não podem apontar para a mesma partição."
 
 DEVICE="$(getprop ro.product.device 2>/dev/null || true)"
 MODEL="$(getprop ro.product.model 2>/dev/null || true)"
