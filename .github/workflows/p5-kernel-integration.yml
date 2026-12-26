@@ -128,6 +128,8 @@ jobs:
             echo "System.map included for Buildroot module dependency indexing."
             echo "Includes the P5 draft DTB compiled from board/p5/tegra20-p5-infoand.dts."
             echo "PMIC IRQ/topology remains disabled or TODO; CMC623 panel sequencing/backlight are not implemented."
+            echo "eMMC/SDHCI board controller is not identified; Tegra20 SDHCI nodes remain disabled in the P5 DTS."
+            echo "Do not assume root=/dev/mmcblk0p4 or attempt boot from internal storage."
             echo "Syntax/build artifact only, not hardware validated. Do not flash or boot on the GT-P7300."
           } > ../out/BUILD-LIMITATIONS.txt
 
