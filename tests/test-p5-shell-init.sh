@@ -20,5 +20,7 @@ grep -Fq '"/proc/uptime"' "$UI"
 grep -Fq '"/sys/class/power_supply/battery/capacity"' "$UI"
 grep -Fq 'lv_timer_create(refresh_system_status, 5000, NULL)' "$UI"
 grep -Fq 'system_status_label = NULL;' "$UI"
+grep -Fq '/sys/class/net' "$UI"
+grep -Fq 'network_state()' "$UI"
 
 echo "PASS: init script syntax, guarded framebuffer startup and live telemetry hooks"
