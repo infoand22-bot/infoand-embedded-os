@@ -159,10 +159,10 @@ static void refresh_system_status(lv_timer_t * timer)
     unsigned long minutes = ((unsigned long)(uptime_seconds / 60.0)) % 60UL;
     file = fopen("/sys/class/power_supply/battery/capacity", "r");
     if(file != NULL && fscanf(file, "%u", &battery) == 1) {
-        (void)snprintf(status, sizeof(status), "Memória: %s\nLigado há: %lu h %lu min\nBateria: %u%%\nRede: %s", memory_text, hours, minutes, battery, net);
+        (void)snprintf(status, sizeof(status), "Memória: %s\nArmazenamento: %s\nLigado há: %lu h %lu min\nBateria: %u%%\nRede: %s", memory_text, storage_text, hours, minutes, battery, net);
     }
     else {
-        (void)snprintf(status, sizeof(status), "Memória: %s\nLigado há: %lu h %lu min\nBateria: não detectada\nRede: %s", memory_text, hours, minutes, net);
+        (void)snprintf(status, sizeof(status), "Memória: %s\nArmazenamento: %s\nLigado há: %lu h %lu min\nBateria: não detectada\nRede: %s", memory_text, storage_text, hours, minutes, net);
     }
     if(file != NULL) fclose(file);
     if(system_status_label != NULL) lv_label_set_text(system_status_label, status);
