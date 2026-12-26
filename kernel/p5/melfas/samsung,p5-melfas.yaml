@@ -27,7 +27,7 @@ properties:
   interrupts:
     maxItems: 1
     description: Active-low interrupt from the touchscreen controller.
-
+\n  enable-gpios:\n    maxItems: 1\n    description: Active-high legacy GPIO_TOUCH_EN (PJ2) power enable.\n
   touchscreen-size-x:
     const: 1280
 
