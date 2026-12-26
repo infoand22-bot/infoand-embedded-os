@@ -5,6 +5,9 @@ on:
   push:
     paths:
       - "shell/**"
+      - "tests/test-p5-shell-init.sh"
+      - "scripts/buildroot-p5-shell.sh"
+      - "scripts/package-p5-rom-candidate.sh"
       - ".github/workflows/shell-native.yml"
 
 permissions:
@@ -21,6 +24,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Run P5 shell and packaging checks
+        run: |
+          chmod +x tests/test-p5-shell-init.sh
+          sh tests/test-p5-shell-init.sh
 
       - name: Install build dependencies
         run: |
