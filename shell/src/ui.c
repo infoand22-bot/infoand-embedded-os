@@ -102,7 +102,7 @@ static const char * network_state(void)
     int active = 0;
     while((entry = readdir(directory)) != NULL) {
         if(entry->d_name[0] == '.' || strcmp(entry->d_name, "lo") == 0) continue;
-        char path[256], state[16] = {0};
+        char path[512], state[16] = {0};
         (void)snprintf(path, sizeof(path), "/sys/class/net/%s/operstate", entry->d_name);
         FILE * file = fopen(path, "r");
         if(file == NULL) continue;
@@ -119,7 +119,7 @@ static void refresh_system_status(lv_timer_t * timer)
     (void)timer;
     if(system_status_label == NULL && network_status_label == NULL) return;
 
-    char line[160], memory_text[48], status[256];
+    char line[160], memory_text[80], status[320];
     unsigned long total_kb = 0, available_kb = 0;
     double uptime_seconds = 0.0;
     unsigned battery = 0;
@@ -135,7 +135,7 @@ static void refresh_system_status(lv_timer_t * timer)
     }
     file = fopen("/proc/uptime", "r");
     if(file != NULL) {
-        (void)fscanf(file, "%lf", &uptime_seconds);
+        if(fscanf(file, "%lf", &uptime_seconds) != 1) uptime_seconds = 0.0;
         fclose(file);
     }
     if(total_kb && available_kb)
