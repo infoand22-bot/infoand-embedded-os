@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+Subject: [PATCH] cmake: avoid requiring C++ when building LVGL C sources
+
+InfoAND disables ThorVG, examples and demos. The LVGL library sources used by
+this target are C and ASM only; requiring CXX unnecessarily builds libstdc++
+into the Buildroot toolchain and increases build time and image dependencies.
+
+Keep CXX enabled for MSVC builds, but use C and ASM for the non-MSVC target.
+
+---
+ CMakeLists.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -5,7 +5,7 @@ set(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS ON)
+ 
+ if(NOT ESP_PLATFORM)
+   if(NOT (CMAKE_C_COMPILER_ID STREQUAL "MSVC"))
+-    project(lvgl LANGUAGES C CXX ASM HOMEPAGE_URL https://github.com/lvgl/lvgl)
++    project(lvgl LANGUAGES C ASM HOMEPAGE_URL https://github.com/lvgl/lvgl)
+   else()
+     project(lvgl LANGUAGES C CXX HOMEPAGE_URL https://github.com/lvgl/lvgl)
+   endif()
