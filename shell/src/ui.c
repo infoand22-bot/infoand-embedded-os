@@ -281,6 +281,8 @@ void infoand_ui_create(void)
     lv_obj_set_style_pad_all(content, 28, 0);
     lv_obj_set_style_pad_row(content, 10, 0);
     lv_obj_set_flex_flow(content, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_scroll_dir(content, LV_DIR_VER);
+    lv_obj_set_scrollbar_mode(content, LV_SCROLLBAR_MODE_AUTO);
     page_title = lv_label_create(content);
     lv_label_set_text(page_title, "Painel");
     lv_obj_set_style_text_color(page_title, color(C_TEXT), 0);
