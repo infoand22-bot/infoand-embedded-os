@@ -81,6 +81,7 @@ jobs:
           mkdir -p ../out/dtbs ../out/modules
           cp arch/arm/boot/zImage ../out/
           cp System.map ../out/System.map
+          cp .config ../out/kernel.config
           cp arch/arm/boot/dts/nvidia/tegra20-p5-infoand.dtb ../out/dtbs/
           find arch/arm/boot/dts -type f -name 'tegra20*.dtb' -exec cp {} ../out/dtbs/ \;
           find . -type f \( -name 'p5_cmc623.ko' -o -name 'p5_melfas.ko' \) -exec cp {} ../out/modules/ \;
@@ -94,7 +95,7 @@ jobs:
           du -h ../out/zImage | tee ../out/zimage-size.txt
           (
             cd ../out
-            sha256sum zImage System.map dtbs/*.dtb modules/*.ko > SHA256SUMS
+            sha256sum zImage System.map kernel.config dtbs/*.dtb modules/*.ko > SHA256SUMS
           )
           git rev-parse HEAD > ../out/kernel-commit.txt
           git describe --tags --exact-match > ../out/kernel-tag.txt
