@@ -32,6 +32,9 @@ Do not run this configuration on the P7300 until its framebuffer device and pane
 - 1280×800 desktop simulator window.
 - InfoAND navy/cyan/lime visual language.
 - Touch-sized navigation for Painel, Browser, Andy, Arquivos, Rede and Configurações.
+- Dashboard telemetry reads Linux memory, uptime, battery-capacity and network-interface sysfs/procfs data; refreshes every 5 seconds.
+- Network page displays the detected interface link state; it does not claim Wi-Fi authentication or internet reachability.
+- Header clock uses UTC until the target image configures a device timezone.
 - Explicit pending states; no fake hardware status or simulated disk/network operations.
 - Browser and Andy are integration placeholders, not yet connected services.
 
