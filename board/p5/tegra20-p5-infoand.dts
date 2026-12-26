@@ -18,7 +18,7 @@
  * not driven by this DTS until verified against the exact P7300 revision.
  *
  * // TODO: validar no source P5 — confirmar revisão da placa e pinmux.
- * // TODO: validar no source P5 — fechar IRQ do PMIC e topologia de rails.
+ * // TODO: fechar topologia de entrada dos rails do PMIC e confirmar revisão da placa.
  */
 
 / {
@@ -108,7 +108,10 @@
  * Legacy registration uses DVC adapter 4 (Tegra I2C controller @7000d000).
  *
  * Regulator voltage constraints and boot states are copied from
- * board-p5-power.c. Input-supply topology and IRQ mapping are not yet closed.
+ * board-p5-power.c. IRQ mapping is source-derived but not electrically verified.
+ * Input-supply topology remains unresolved. Legacy SM0/SM1 require PWM_ONLY
+ * and 3520/1760 uV/s slew respectively; this is not represented in the
+ * current upstream Device Tree regulator path.
  */
 &{/i2c@7000d000} {
 	pinctrl-names = "default";
