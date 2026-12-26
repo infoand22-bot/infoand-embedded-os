@@ -77,7 +77,8 @@ jobs:
       - name: Validate product overlay
         run: |
           chmod +x board/p5/rootfs-overlay/etc/init.d/S98infoand-diagnostics board/p5/rootfs-overlay/etc/init.d/S99infoand-shell tests/test-p5-shell-init.sh
-          sh -n board/p5/rootfs-overlay/etc/init.d/S98infoand-diagnostics\n          sh -n board/p5/rootfs-overlay/etc/init.d/S99infoand-shell
+          sh -n board/p5/rootfs-overlay/etc/init.d/S98infoand-diagnostics
+          sh -n board/p5/rootfs-overlay/etc/init.d/S99infoand-shell
           sh tests/test-p5-shell-init.sh
 
       - name: Fetch pinned Buildroot release
