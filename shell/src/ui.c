@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <dirent.h>
 #include <string.h>
 #include <stdlib.h>
 #include "lvgl.h"
@@ -77,6 +78,27 @@ static void add_card(const char * title, const char * description, const char * 
     label(card, state, C_ORANGE, &lv_font_montserrat_14);
 }
 
+static const char * network_state(void)
+{
+    DIR * directory = opendir("/sys/class/net");
+    if(directory == NULL) return "indisponível";
+    struct dirent * entry;
+    static char result[32];
+    int active = 0;
+    while((entry = readdir(directory)) != NULL) {
+        if(entry->d_name[0] == '.' || strcmp(entry->d_name, "lo") == 0) continue;
+        char path[256], state[16] = {0};
+        (void)snprintf(path, sizeof(path), "/sys/class/net/%s/operstate", entry->d_name);
+        FILE * file = fopen(path, "r");
+        if(file == NULL) continue;
+        if(fgets(state, sizeof(state), file) != NULL && strncmp(state, "up", 2) == 0) active++;
+        fclose(file);
+    }
+    closedir(directory);
+    (void)snprintf(result, sizeof(result), "%s", active ? "interface ativa" : "sem link ativo");
+    return result;
+}
+
 static void refresh_system_status(lv_timer_t * timer)
 {
     (void)timer;
@@ -110,10 +132,10 @@ static void refresh_system_status(lv_timer_t * timer)
     unsigned long minutes = ((unsigned long)(uptime_seconds / 60.0)) % 60UL;
     file = fopen("/sys/class/power_supply/battery/capacity", "r");
     if(file != NULL && fscanf(file, "%u", &battery) == 1) {
-        (void)snprintf(status, sizeof(status), "Memória: %s\\nLigado há: %lu h %lu min\\nBateria: %u%%", memory_text, hours, minutes, battery);
+        (void)snprintf(status, sizeof(status), "Memória: %s\\nLigado há: %lu h %lu min\\nBateria: %u%%\\nRede: %s", memory_text, hours, minutes, battery, network_state());
     }
     else {
-        (void)snprintf(status, sizeof(status), "Memória: %s\\nLigado há: %lu h %lu min\\nBateria: não detectada", memory_text, hours, minutes);
+        (void)snprintf(status, sizeof(status), "Memória: %s\\nLigado há: %lu h %lu min\\nBateria: não detectada\\nRede: %s", memory_text, hours, minutes, network_state());
     }
     if(file != NULL) fclose(file);
     lv_label_set_text(system_status_label, status);
