@@ -32,9 +32,17 @@ A leitura de `board-p5-sdhci.c` e `board-p5-power.c` do kernel legado P5 confirm
 
 Isso identifica o controlador legado, mas não autoriza ativá-lo: o PMIC continua desabilitado no DTS e sua IRQ/topologia elétrica, pinmux e revisão da placa ainda precisam ser reconciliadas. A numeração Linux `/dev/mmcblk*` também não deve ser presumida.
 
+## Evidência nova do PMIC
+
+A leitura de `board-p5-power.c` e `mach/irqs.h` do kernel legado confirma:
+- O PMIC é registrado no barramento I²C DVC 4, endereço `0x74` passado diretamente a `I2C_BOARD_INFO` (endereço de 7 bits; não converter para `0x34`).
+- A IRQ `INT_EXTERNAL_PMU` corresponde a GIC SPI 86.
+- O código legado configura `PMC_CTRL_INTR_LOW`, portanto o rascunho DTS registra `IRQ_TYPE_LEVEL_LOW`.
+- A topologia dos rails de entrada do TPS6586x ainda não foi convertida para o binding Device Tree moderno. O nó PMIC permanece desabilitado.
+
 ## Próxima ação técnica
 
-Fechar o PMIC TPS6586x: confirmar IRQ, mapeamento de rails, sequenciamento do LDO5 e pinmux SDMMC4 no código legado e nos bindings upstream. Em paralelo, extrair o mapa completo de display Tegra, CMC623, PWM, reguladores e GPIOs. Até essa reconciliação, não ativar SDMMC4, PMIC ou controlador de display no DTS.
+Fechar a topologia de alimentação do TPS6586x e o pinmux SDMMC4 antes de ativar PMIC/eMMC. Em paralelo, extrair o mapa completo de display Tegra, CMC623, PWM, reguladores e GPIOs. Até essa reconciliação, não ativar SDMMC4, PMIC ou controlador de display no DTS.
 
 ## Estado
 
