@@ -114,6 +114,7 @@ int main(void)
     for(;;) {
         uint32_t wait_ms = lv_timer_handler();
 #if defined(INFOAND_FBDEV)
+        if(wait_ms < 1) wait_ms = 1;
         if(wait_ms > 20) wait_ms = 20;
         struct timespec delay = {.tv_sec = 0, .tv_nsec = (long)wait_ms * 1000000L};
         (void)nanosleep(&delay, NULL);
