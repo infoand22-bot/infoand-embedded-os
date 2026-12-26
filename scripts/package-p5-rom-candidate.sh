@@ -26,12 +26,19 @@ SYSTEM_BYTES="$(stat -c %s "$SYSTEM_IMAGE")"
   exit 3
 }
 EXT4_FEATURES="$(tune2fs -l "$SYSTEM_IMAGE" | awk -F: '/Filesystem features/ { print $2 }')"
-for feature in 64bit metadata_csum metadata_csum_seed orphan_file fast_commit casefold encrypt verity inline_data project; do
-  if grep -qw "$feature" <<<"$EXT4_FEATURES"; then
-    echo "ERRO: system.img usa recurso ext4 incompatível com Linux 3.1.10: $feature" >&2
-    exit 7
-  fi
-done
+[[ -n "$EXT4_FEATURES" ]] || {
+  echo "ERRO: não foi possível identificar os recursos ext4 de system.img." >&2
+  exit 7
+}
+# This candidate rootfs is paired with the Linux 6.12.121 build, not the
+# tablet's legacy Android 3.1.10 kernel. Do not reject modern ext4 features
+# using assumptions from the stock kernel; validate filesystem integrity
+# here and validate feature support against the exact packaged kernel later.
+command -v e2fsck >/dev/null
+e2fsck -fn "$SYSTEM_IMAGE" || {
+  echo "ERRO: verificação estrutural do system.img falhou." >&2
+  exit 7
+}
 command -v debugfs >/dev/null
 for required_path in /sbin/init /etc/init.d/rcS /etc/init.d/S99infoand-shell /usr/bin/infoand-shell; do
   debugfs -R "stat $required_path" "$SYSTEM_IMAGE" 2>&1 | grep -q "Inode:" || {
