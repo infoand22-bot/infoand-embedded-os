@@ -99,8 +99,9 @@
 };
 
 /*
- * Legacy P5 PMIC: TPS6586x, legacy board-info address 0x74 is the
- * 8-bit form; Device Tree uses the normalized 7-bit address 0x34.
+ * Legacy P5 PMIC: TPS6586x, board-p5-power.c passes address 0x74
+ * directly to I2C_BOARD_INFO; Linux I2C board-info uses a 7-bit address.
+ * Keep 0x74 unchanged (do not shift it to 0x3A or substitute generic 0x34).
  * Legacy registration uses DVC adapter 4 (Tegra I2C controller @7000d000).
  *
  * Regulator voltage constraints and boot states are copied from
@@ -110,9 +111,9 @@
 	status = "okay";
 	clock-frequency = <100000>;
 
-	pmic: pmic@34 {
+	pmic: pmic@74 {
 		compatible = "ti,tps6586x";
-		reg = <0x34>;
+		reg = <0x74>;
 		/* TODO: validar no source P5 — mapear INT_EXTERNAL_PMU para IRQ Tegra. */
 		status = "disabled";
 
