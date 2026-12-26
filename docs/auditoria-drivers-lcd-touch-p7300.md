@@ -1,42 +1,64 @@
-# Auditoria dos drivers LCD/backlight e Melfas — P7300
+# Auditoria LCD/backlight e Melfas — Samsung GT-P7300
 
-Auditoria estática da branch aosp-lollipop-stable do kernel comunitário P5. Nenhum driver foi portado nem compilado.
+Auditoria baseada no kernel comunitário P5 e no port atual para Linux 6.12.121.
+A implementação continua sem homologação física no tablet.
 
-## Backlight CMC623 PWM
+## Touchscreen Melfas — port atual
 
-Arquivo: drivers/video/backlight/cmc623_pwm_bl.c.
+Arquivos atuais:
+- `kernel/p5/melfas/p5_melfas_i2c.c`
+- `kernel/p5/melfas/p5_melfas_parser.c`
+- `kernel/p5/melfas/samsung,p5-melfas.yaml`
 
-Achados no código:
-- o driver registra um backlight Linux chamado pwm-backlight, com brilho máximo 255 e padrão 150;
-- o controle efetivo chama a função externa set_backlight_pwm(level), portanto o driver depende de implementação de placa fora deste arquivo;
-- há curva de brilho por níveis e callbacks de suspend/resume;
-- o arquivo contém uma definição incondicional CONFIG_MACH_SAMSUNG_P4 antes dos ramos condicionais P4/P5. Isso faz com que o ramo P5 não seja selecionado nesse arquivo tal como está escrito, embora os valores de brilho mostrados nos dois ramos sejam iguais. Não copiar esse arquivo sem corrigir e compreender a seleção de placa;
-- depende da API antiga early_suspend, que não existe como interface equivalente direta em kernels Linux atuais.
+O port atual:
+- usa I2C e input-multitouch com 10 slots;
+- lê somente os relatórios de cinco bytes;
+- não executa firmware update, ISP/ISC, reset ou configuração por escrita;
+- controla apenas o GPIO de alimentação PJ2, ativo em nível alto, desligando-o no cleanup;
+- valida IDs, coordenadas e relatórios especiais.
 
-Consequência: o backlight P7300 não está resolvido por habilitar apenas backlight-pwm. É necessário localizar a implementação P5 de set_backlight_pwm, os pinos PWM/clock, o controle CMC623 e a sequência de energia.
+### Rotação e resolução
 
-## Touchscreen Melfas
+O driver legado define `COOD_ROTATE_270`. O board code informa `max_x=799` e `max_y=1279`; o evento legado inverte Y com `max_x - raw_y`. O parser atual reproduz essa transformação:
 
-Arquivos: drivers/input/touchscreen/melfas_ts.c e include/linux/melfas_ts.h.
+- X resultante: 0–1279;
+- Y resultante: 0–799;
+- Device Tree: `touchscreen-size-x = <1280>`, `touchscreen-size-y = <800>`.
 
-Achados no código:
-- o driver é específico da família Melfas MCS e utiliza platform-data legado;
-- declara P5_MAX_TOUCH=10 e lê eventos pelo I2C;
-- define SET_DOWNLOAD_BY_GPIO e inclui mcs8000_download.h, habilitando no próprio driver o caminho de download por GPIO;
-- também contém rotina firmware_update e reset com desligamento/ligamento do touch. Isso é uma operação potencialmente destrutiva para o firmware interno do controlador, não apenas leitura de coordenadas;
-- utiliza early_suspend e APIs de GPIO específicas do kernel Tegra/Samsung antigo.
+Foi adicionado teste C de host para contato, transformação de coordenadas, IDs especiais e limites. O CI executa esse teste junto às verificações do shell.
 
-Consequência: não transportar o driver integral como está. A primeira implementação moderna deve separar o protocolo de leitura de eventos da rotina de atualização de firmware, removendo o download por GPIO do caminho normal de probe. Só usar firmware depois de identificar exatamente o controlador e validar o arquivo correspondente. A compatibilidade elétrica de IRQ, reset, alimentação e revisão de placa deve ser preservada.
+## CMC623, LCD e backlight
 
-## Próximos passos específicos
+Arquivos atuais do transporte:
+- `kernel/p5/cmc623/p5_cmc623_i2c.c`
+- `kernel/p5/cmc623/p5_cmc623_protocol.c`
+- binding `samsung,p5-cmc623.yaml`
 
-1. Localizar no kernel legado a implementação de set_backlight_pwm e o registro dos dispositivos sec_cmc623/cmc623_pwm_bl.
-2. Rastrear os GPIOs, PWM, clocks e reguladores usados pelo LCD e pelo CMC623 até board-p5.c/board-p5-panel.c/board-p5-power.c.
-3. Separar no Melfas o caminho de eventos do caminho de atualização de firmware; não fazer qualquer escrita de firmware nos testes iniciais.
-4. Mapear o driver para APIs atuais (I2C, input-multitouch, GPIO descriptor, regulator, backlight) antes de escrever o port.
-5. Compilar contra o kernel escolhido e testar somente quando existir método de boot seguro e reversível.
+O transporte I2C e o protocolo estão separados do controle de painel. Isso ainda não equivale a um display funcional.
 
-## Fontes
+Pendências:
+- portar e validar a sequência de energia/reset do CMC623 e do painel;
+- identificar a revisão real da placa: GPIOs `MLCD_ON` e `BL_RESET` variam por revisão;
+- resolver o PWM/backlight. O driver legado chama `set_backlight_pwm(level)`, função externa de placa;
+- confirmar a variante CMC623 e os timings de painel correspondentes;
+- habilitar o controlador Tegra DC somente depois de fechar painel, sequência e revisão.
+
+O nó do controlador de display permanece desabilitado no DTS.
+
+## PMIC e ativação do eMMC
+
+O TPS6586x foi mapeado no endereço legado `0x74`, com IRQ GIC SPI 86 ativo em nível baixo. O PMIC continua desabilitado porque a topologia de entrada dos rails não está fechada e o caminho upstream não representa o PWM_ONLY/slew específicos de SM0/SM1.
+
+O eMMC SDMMC4 também permanece desabilitado até resolver a ativação segura do PMIC/LDO5. Não gerar ROM flashável enquanto esses nós estiverem desabilitados.
+
+## Segurança e validação
+
+- O caminho de atualização de firmware do driver legado não foi portado.
+- O driver Melfas moderno não grava firmware nem configura o controlador durante o probe.
+- A sequência elétrica de alimentação, IRQ, painel, backlight, suspend/resume e a revisão da placa ainda precisam de teste físico.
+- O instalador continua bloqueado por `INSTALLATION-STATUS: NOT YET CLEARED FOR FLASHING`; exige caminhos reais de boot/system e confirmação digitada.
+
+## Fontes legadas
 
 - https://github.com/figue/android_kernel_samsung_p5_decatf/blob/aosp-lollipop-stable/drivers/video/backlight/cmc623_pwm_bl.c
 - https://github.com/figue/android_kernel_samsung_p5_decatf/blob/aosp-lollipop-stable/drivers/input/touchscreen/melfas_ts.c
