@@ -4,7 +4,8 @@
  *
  * This driver intentionally implements event reads only. It does not issue
  * controller configuration writes, firmware commands, resets or GPIO
- * bit-banging. Board power sequencing remains outside this first revision.
+ * bit-banging. It only asserts the documented active-high PJ2 power enable;
+ * timing and suspend sequencing still require hardware validation.
  */
 #include <linux/errno.h>
 #include <linux/i2c.h>
