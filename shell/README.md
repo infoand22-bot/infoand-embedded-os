@@ -36,6 +36,7 @@ Do not run this configuration on the P7300 until its framebuffer device and pane
 - Dashboard telemetry reads Linux memory, root filesystem capacity, uptime, battery-capacity and network-interface sysfs/procfs data; refreshes every 5 seconds.
 - Network page displays the detected interface link state; it does not claim Wi-Fi authentication or internet reachability.
 - Header clock uses UTC until the target image configures a device timezone.
+- Framebuffer event loop sleeps between 1 and 20 ms to avoid a zero-delay CPU busy loop.
 - Explicit pending states; no fake hardware status or simulated disk/network operations.
 - Browser and Andy are integration placeholders, not yet connected services.
 - The first-boot `S98infoand-diagnostics` service writes a read-only hardware inventory to volatile `/run/infoand-hardware-report.txt`.
