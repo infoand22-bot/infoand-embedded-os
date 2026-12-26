@@ -46,6 +46,8 @@ test -f "$BUILD"
 bash -n "$BUILD"
 grep -Fq 'DL_DIR="${BR2_DL_DIR:-$BUILDROOT_DIR/dl}"' "$BUILD"
 grep -Fq 'BR2_DL_DIR="$DL_DIR"' "$BUILD"
+test "$(grep -Fc 'BR2_DL_DIR="$DL_DIR"' "$BUILD")" -eq 3
+! grep -Fq 'BR2_DL_DIR="$BUILDROOT_DIR/dl"' "$BUILD"
 
 PACKAGE="$ROOT/scripts/package-p5-rom-candidate.sh"
 test -f "$PACKAGE"
