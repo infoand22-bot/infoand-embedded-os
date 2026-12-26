@@ -70,6 +70,9 @@ in the upstream regulator path.
 Therefore `root=/dev/mmcblk0p4` remains a historical candidate, not a verified
 root device. The modern kernel's MMC enumeration and the actual partition table
 must be confirmed on the target before setting the final command line.
+The ROM packager has no default root path: it requires `INFOAND_P5_ROOT_DEVICE`
+with the verified `/dev/mmcblkXpY` node or `PARTUUID=...` selector. It writes that
+explicit value into the boot command line and validates it in the boot header.
 
 ## Release gates
 
