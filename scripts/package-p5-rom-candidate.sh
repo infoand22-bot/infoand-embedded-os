@@ -49,6 +49,7 @@ def node_block(name):
 pmic = node_block("pmic@74")
 pmic_header = pmic.split("regulators", 1)[0]
 emmc = node_block("mmc@c8000600")
+ldo5 = node_block("ldo5")
 if not re.search(r'status\s*=\s*"okay"', pmic_header):
     raise SystemExit("ROM packaging blocked: TPS6586x PMIC node is disabled.")
 if not re.search(r'status\s*=\s*"okay"', emmc):
@@ -62,6 +63,12 @@ if not re.search(r'bus-width\s*=\s*<0x0*8>', emmc):
     raise SystemExit("ROM packaging blocked: eMMC must use the legacy 8-bit bus.")
 if "non-removable" not in emmc or "vmmc-supply" not in emmc or "pinctrl-0" not in emmc:
     raise SystemExit("ROM packaging blocked: eMMC supply or pinmux is incomplete.")
+if 'regulator-name = "p5-vcore-mmc"' not in ldo5:
+    raise SystemExit("ROM packaging blocked: LDO5 is not mapped as vcore_mmc.")
+for prop in ("regulator-min-microvolt", "regulator-max-microvolt"):
+    value = re.search(r"\\b" + prop + r"\\s*=\\s*<([^>]*)>", ldo5)
+    if not value or 3300000 not in [int(x, 0) for x in value.group(1).split()]:
+        raise SystemExit("ROM packaging blocked: LDO5 must be fixed at 3.3 V.")
 print("P5 PMIC and eMMC DT nodes are enabled and structurally mapped.")
 PY
 
