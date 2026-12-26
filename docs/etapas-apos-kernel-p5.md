@@ -138,7 +138,8 @@ A instalação no armazenamento interno permanece bloqueada até que:
 - O workflow de kernel foi atualizado para publicar também o .config exato e validar o DTB compilado (identidade P5 e nó de RAM). Uma nova execução está em fila/em validação.
 - O rootfs de produto está em compilação no Buildroot 2025.02.20. O workflow agora preserva cache de downloads, exige o .config do kernel e inclui evidência do DTB no artefato.
 - O empacotador ROM agora exige configuração Tegra/Device Tree, módulos P5 e SHA de 40 caracteres da fonte do kernel. Ele valida a integridade ext4 sem aplicar restrições do kernel legado 3.1.10.
-- O DTS continua draft. PMIC, controlador de display e sequência CMC623/painel, pinmux e revisão de placa continuam pendentes. Wi-Fi permanece desabilitado.
+- O kernel de integração está sendo configurado com Tegra DRM + fbdev emulação, MMC/SDHCI, I²C, input e módulos P5. Isso habilita os drivers em build, mas não prova operação no tablet.
+- O DTS continua draft: o nó do controlador de display e PMIC permanecem desabilitados; sequência CMC623/painel, pinmux e revisão de placa continuam pendentes. Wi-Fi permanece desabilitado.
 - Wi-Fi BCM4330, áudio, bateria, carregamento, suspensão e energia ainda não foram homologados.
 - Bootloader, mapa real de partições e método reversível de boot ainda precisam ser auditados no tablet.
 - Android 7.1.2 deve permanecer intacto até existir recuperação comprovada.
