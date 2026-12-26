@@ -159,6 +159,7 @@ static int p5_melfas_probe(struct i2c_client *client)
 	input_set_abs_params(input, ABS_MT_POSITION_Y, 0, P5_MELFAS_Y_MAX, 0, 0);
 	input_set_abs_params(input, ABS_MT_PRESSURE, 0, 255, 0, 0);
 
+	/* DTS dimensions are post-COOD_ROTATE_270; parser already inverts raw Y. */
 	touchscreen_parse_properties(input, true, &ts->prop);
 
 	ret = input_mt_init_slots(input, P5_MELFAS_SLOTS, INPUT_MT_DIRECT);
