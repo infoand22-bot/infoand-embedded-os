@@ -15,10 +15,6 @@ fail() {
 [ "$(id -u)" = "0" ] || fail "execute como root no recovery."
 command -v getprop >/dev/null 2>&1 || fail "getprop indisponível."
 [ -n "$BOOT_PART" ] && [ -n "$SYSTEM_PART" ] || fail "defina INFOAND_P5_BOOT_PART e INFOAND_P5_SYSTEM_PART após validar o mapa real de partições."
-case "$BOOT_PART:$SYSTEM_PART" in
-  /dev/block/mmcblk*p*:/dev/block/mmcblk*p*) ;;
-  *) fail "caminhos de partição inválidos; informe dispositivos mmcblk de boot e system." ;;
-esac
 [ "$BOOT_PART" != "$SYSTEM_PART" ] || fail "boot e system não podem apontar para a mesma partição."
 
 DEVICE="$(getprop ro.product.device 2>/dev/null || true)"
