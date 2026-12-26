@@ -3,6 +3,9 @@ set -eu
 
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 INIT="$ROOT/board/p5/rootfs-overlay/etc/init.d/S99infoand-shell"
+KERNEL_WORKFLOW="$ROOT/.github/workflows/p5-kernel-integration.yml"
+ROOTFS_WORKFLOW="$ROOT/.github/workflows/p5-shell-rootfs.yml"
+DTS="$ROOT/board/p5/tegra20-p5-infoand.dts"
 
 DIAG="$ROOT/board/p5/rootfs-overlay/etc/init.d/S98infoand-diagnostics"
 test -f "$DIAG"
@@ -83,9 +86,6 @@ grep -Fq 'CONFIG_MMC_SDHCI_PLTFM=y' "$PACKAGE"
 grep -Fq 'commit exato da fonte do kernel é obrigatório' "$PACKAGE"
 ! grep -Fq 'incompatível com Linux 3.1.10' "$PACKAGE"
 
-KERNEL_WORKFLOW="$ROOT/.github/workflows/p5-kernel-integration.yml"
-ROOTFS_WORKFLOW="$ROOT/.github/workflows/p5-shell-rootfs.yml"
-DTS="$ROOT/board/p5/tegra20-p5-infoand.dts"
 grep -Fq 'cp .config ../out/kernel.config' "$KERNEL_WORKFLOW"
 grep -Fq "samsung,gt-p7300" "$KERNEL_WORKFLOW"
 grep -Fq 'scripts/config --enable CONFIG_MMC_SDHCI_TEGRA' "$KERNEL_WORKFLOW"
