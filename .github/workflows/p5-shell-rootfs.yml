@@ -80,6 +80,7 @@ jobs:
           sh -n board/p5/rootfs-overlay/etc/init.d/S98infoand-diagnostics
           sh -n board/p5/rootfs-overlay/etc/init.d/S99infoand-shell
           sh tests/test-p5-shell-init.sh
+          test -s "$RUNNER_TEMP/p5-kernel-artifact/kernel.config"
 
       - name: Fetch pinned Buildroot release
         run: |
