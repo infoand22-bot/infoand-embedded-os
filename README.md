@@ -22,7 +22,7 @@ Não mudar de plataforma sem decisão explícita do mantenedor.
 
 A inspeção do BusyBox confirmou ELF ARM 32-bit, EABI5 soft-float e ARMv7-A. Este resultado valida a geração do userland de laboratório, não a inicialização no tablet. O perfil glibc/soft-float permanece provisório.
 
-**Estado do produto — shell nativo em validação.** O shell C/LVGL 9.2.2 já compila como simulador desktop SDL2 em GitHub Actions, com artefato publicado. A interface contém Painel, Browser, Andy, Arquivos, Rede e Configurações, com estados pendentes explícitos. Não é mais apenas um protótipo HTML.
+**Estado do produto — shell nativo em validação.** O shell C/LVGL 9.2.2 compila como simulador desktop SDL2 em GitHub Actions. O Painel agora lê memória disponível/total (`/proc/meminfo`), tempo ligado (`/proc/uptime`), bateria (`/sys/class/power_supply`) e estado das interfaces (`/sys/class/net`), atualizando os indicadores a cada 5 segundos. A página Rede também mostra o estado real das interfaces detectadas. O build desktop #15 concluiu com sucesso; o build seguinte valida os ajustes de apresentação. A interface contém Painel, Browser, Andy, Arquivos, Rede e Configurações, com integrações ainda pendentes explicitadas. Não é mais apenas um protótipo HTML.
 
 A camada `br2-external` foi criada com pacotes Buildroot para LVGL e InfoAND Shell. O alvo P5 usa framebuffer Linux e inclui descoberta de touchscreen via evdev (ABS_X/ABS_Y + BTN_TOUCH); a detecção ainda precisa ser validada no hardware real. Um workflow está compilando o rootfs ARM32 candidato. Esse rootfs, mesmo após compilar, não será uma imagem inicializável: ainda faltam kernel P5, DTS, bootloader, sequência CMC623/painel, validação do touchscreen e demais periféricos.
 
