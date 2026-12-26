@@ -4,6 +4,12 @@ set -eu
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 INIT="$ROOT/board/p5/rootfs-overlay/etc/init.d/S99infoand-shell"
 
+DIAG="$ROOT/board/p5/rootfs-overlay/etc/init.d/S98infoand-diagnostics"
+test -f "$DIAG"
+sh -n "$DIAG"
+grep -Fq "Report is volatile" "$DIAG"
+grep -Fq "/run/infoand-hardware-report.txt" "$DIAG"
+
 test -f "$INIT"
 sh -n "$INIT"
 grep -Fq 'test ! -c /dev/fb0' "$INIT" || grep -Fq '[ ! -c /dev/fb0 ]' "$INIT"
