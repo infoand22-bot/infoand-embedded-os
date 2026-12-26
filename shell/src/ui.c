@@ -85,9 +85,9 @@ static void update_clock(lv_timer_t * timer)
     (void)timer;
     if(clock_label == NULL) return;
     time_t now = time(NULL);
-    struct tm * local = localtime(&now);
+    struct tm * local = gmtime(&now);
     char value[32] = "--:--";
-    if(local != NULL) (void)strftime(value, sizeof(value), "%a  %H:%M", local);
+    if(local != NULL) (void)strftime(value, sizeof(value), "%a  %H:%M UTC", local);
     lv_label_set_text(clock_label, value);
 }
 
