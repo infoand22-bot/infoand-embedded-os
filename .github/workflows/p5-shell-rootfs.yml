@@ -85,7 +85,17 @@ jobs:
           git clone --depth 1 --branch 2025.02.20 https://gitlab.com/buildroot.org/buildroot.git "$RUNNER_TEMP/buildroot-2025.02.20"
           git -C "$RUNNER_TEMP/buildroot-2025.02.20" rev-parse HEAD | tee "$RUNNER_TEMP/buildroot-commit.txt"
 
+      - name: Cache Buildroot downloads
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.cache/buildroot-dl
+          key: buildroot-downloads-${{ runner.os }}-2025.02.20-${{ hashFiles('configs/p5_shell_candidate_defconfig', 'br2-external/package/**') }}
+          restore-keys: |
+            buildroot-downloads-${{ runner.os }}-2025.02.20-
+
       - name: Build ARM32 shell rootfs candidate
+        env:
+          BR2_DL_DIR: ${{ github.workspace }}/.cache/buildroot-dl
         run: |
           chmod +x scripts/buildroot-p5-shell.sh
           JOBS=4 scripts/buildroot-p5-shell.sh "$RUNNER_TEMP/buildroot-2025.02.20" "$RUNNER_TEMP/output-p5-shell" "$RUNNER_TEMP/p5-kernel-artifact"
