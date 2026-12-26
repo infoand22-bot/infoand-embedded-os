@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <dirent.h>
+#include <time.h>
 #include <string.h>
 #include <stdlib.h>
 #include "lvgl.h"
@@ -21,6 +22,7 @@ static lv_obj_t * page_subtitle;
 static lv_obj_t * page_body;
 static lv_obj_t * nav_buttons[6];
 static lv_obj_t * system_status_label;
+static lv_obj_t * clock_label;
 static const char * page_names[] = {"Painel", "Browser", "Andy", "Arquivos", "Rede", "Configurações"};
 static const char * page_subtitles[] = {
     "Seu espaço de trabalho",
@@ -76,6 +78,17 @@ static void add_card(const char * title, const char * description, const char * 
     label(card, title, C_TEXT, &lv_font_montserrat_20);
     label(card, description, C_MUTED, &lv_font_montserrat_14);
     label(card, state, C_ORANGE, &lv_font_montserrat_14);
+}
+
+static void update_clock(lv_timer_t * timer)
+{
+    (void)timer;
+    if(clock_label == NULL) return;
+    time_t now = time(NULL);
+    struct tm * local = localtime(&now);
+    char value[32] = "--:--";
+    if(local != NULL) (void)strftime(value, sizeof(value), "%a  %H:%M", local);
+    lv_label_set_text(clock_label, value);
 }
 
 static const char * network_state(void)
@@ -235,6 +248,10 @@ void infoand_ui_create(void)
     lv_obj_set_flex_align(header, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     label(header, "InfoAND", C_CYAN, &lv_font_montserrat_24);
     label(header, "P5  ·  ARM32  ·  Sistema em desenvolvimento", C_MUTED, &lv_font_montserrat_14);
+    clock_label = lv_label_create(header);
+    lv_obj_set_style_text_color(clock_label, color(C_LIME), 0);
+    lv_obj_set_style_text_font(clock_label, &lv_font_montserrat_16, 0);
+    update_clock(NULL);
 
     lv_obj_t * main = lv_obj_create(root);
     lv_obj_set_width(main, LV_PCT(100));
@@ -276,6 +293,7 @@ void infoand_ui_create(void)
     page_body = NULL;
     show_page(0);
     (void)lv_timer_create(refresh_system_status, 5000, NULL);
+    (void)lv_timer_create(update_clock, 1000, NULL);
 
     lv_obj_t * footer = lv_obj_create(root);
     lv_obj_set_width(footer, LV_PCT(100));
