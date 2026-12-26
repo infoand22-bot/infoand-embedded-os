@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-KERNEL="${1:?Uso: $0 zImage rootfs.ext4 tegra20-p5-infoand.dtb mkbootimg-dir output-dir kernel.config kernel-source-commit.txt [rootfs.cpio.gz] [readonly-marker] [patched-melfas.c]}"
+KERNEL="${1:?Uso: $0 zImage rootfs.ext4 tegra20-p5-infoand.dtb mkbootimg-dir output-dir kernel.config kernel-source-commit.txt [rootfs.cpio.gz] [readonly-marker] [patched-melfas.c] kernel-release.txt}"
 SYSTEM_IMAGE="${2:?Informe rootfs.ext4}"
 DTB="${3:?Informe tegra20-p5-infoand.dtb}"
 MKBOOTIMG_DIR="${4:?Informe a pasta android_system_tools_mkbootimg}"
@@ -11,11 +11,16 @@ KERNEL_SOURCE_COMMIT="${7:-}"
 INITRAMFS="${8:-}"
 READONLY_MARKER="${9:-}"
 PATCHED_MELFAS="${10:-}"
+KERNEL_RELEASE_FILE="${11:-}"
 ROOT_DEVICE="${INFOAND_P5_ROOT_DEVICE:-}"
 
 [[ "$ROOT_DEVICE" =~ ^/dev/mmcblk[0-9]+p[0-9]+$ || "$ROOT_DEVICE" =~ ^PARTUUID=[A-Fa-f0-9-]+$ ]] || {
   echo "ERRO: defina INFOAND_P5_ROOT_DEVICE somente após validar o dispositivo root real no tablet." >&2
   exit 27
+}
+[[ -s "$KERNEL_RELEASE_FILE" && "$(cat "$KERNEL_RELEASE_FILE")" == "6.12.121" ]] || {
+  echo "ERRO: forneça kernel-release.txt com a versão exata 6.12.121." >&2
+  exit 29
 }
 [[ -s "$KERNEL" && -s "$SYSTEM_IMAGE" && -s "$DTB" && -s "$MKBOOTIMG_DIR/mkbootimg.py" && -s "$MKBOOTIMG_DIR/unpack_bootimg.py" ]] || {
   echo "ERRO: kernel, system image, DTB ou ferramentas mkbootimg ausentes." >&2
