@@ -28,7 +28,7 @@ A leitura de `board-p5-sdhci.c` e `board-p5-power.c` do kernel legado P5 confirm
 - SDMMC1/SDHCI id 0 era o barramento SDIO do Wi-Fi Broadcom.
 - SDMMC4/SDHCI id 3 era o eMMC interno: `is_8bit=1`, `built_in=1`.
 - O consumidor `vcore_mmc` do controlador id 3 estava associado ao TPS6586x LDO5, 3,3 V, inicialmente desligado pelo board code.
-- O DTS atual registra SDMMC4 com barramento de 8 bits, `non-removable` e `vmmc-supply=&ldo5_reg`, mas mantém `status = "disabled"`.
+- O DTS atual registra SDMMC4 com barramento de 8 bits, `non-removable` e `vmmc-supply=&ldo5_reg`, mas mantém `status = "disabled"`. O mesmo código legado configura o grupo RM para I2C1 e I2CP para DVC/I2C; o DTS agora associa esses estados aos controladores da tela de toque e do PMIC.
 
 Isso identifica o controlador legado, mas não autoriza ativá-lo: o PMIC continua desabilitado no DTS e sua IRQ/topologia elétrica, pinmux e revisão da placa ainda precisam ser reconciliadas. A numeração Linux `/dev/mmcblk*` também não deve ser presumida.
 
