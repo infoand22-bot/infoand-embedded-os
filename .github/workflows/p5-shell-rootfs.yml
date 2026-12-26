@@ -86,7 +86,7 @@ jobs:
       - name: Build ARM32 shell rootfs candidate
         run: |
           chmod +x scripts/buildroot-p5-shell.sh
-          JOBS=2 scripts/buildroot-p5-shell.sh "$RUNNER_TEMP/buildroot-2025.02.20" "$RUNNER_TEMP/output-p5-shell" "$RUNNER_TEMP/p5-kernel-artifact"
+          JOBS=4 scripts/buildroot-p5-shell.sh "$RUNNER_TEMP/buildroot-2025.02.20" "$RUNNER_TEMP/output-p5-shell" "$RUNNER_TEMP/p5-kernel-artifact"
 
       - name: Collect candidate rootfs
         run: |
