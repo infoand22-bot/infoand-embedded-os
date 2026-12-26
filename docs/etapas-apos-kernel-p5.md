@@ -49,6 +49,8 @@ Só considerar o kernel concluído quando:
 5. Configurar relógio, logs persistentes, armazenamento, rede básica e recuperação.
 6. Gerar rootfs reproduzível e validar montagem, permissões e inicialização.
 
+Implementação de build: o pacote LVGL aplica patch C/ASM-only porque ThorVG, exemplos e demos estão desativados; assim, o toolchain alvo não precisa compilar libstdc++ nem runtime C++.
+
 **Saída:** rootfs de produto inicializando em ambiente de teste compatível.
 
 ## Fase 4 — Shell InfoAND
