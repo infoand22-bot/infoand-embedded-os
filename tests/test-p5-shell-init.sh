@@ -22,6 +22,8 @@ grep -Fq 'lv_timer_create(refresh_system_status, 5000, NULL)' "$UI"
 grep -Fq 'system_status_label = NULL;' "$UI"
 grep -Fq '/sys/class/net' "$UI"
 grep -Fq 'network_state()' "$UI"
+grep -Fq 'gmtime(&now)' "$UI"
+grep -Fq 'update_clock, 1000, NULL' "$UI"
 
 PACKAGE="$ROOT/scripts/package-p5-rom-candidate.sh"
 test -f "$PACKAGE"
