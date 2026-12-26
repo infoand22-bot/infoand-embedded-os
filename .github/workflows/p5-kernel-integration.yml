@@ -162,6 +162,7 @@ jobs:
             echo "Kernel release: 6.12.121"
             echo "System.map included for Buildroot module dependency indexing."
             echo "Includes the P5 draft DTB compiled from board/p5/tegra20-p5-infoand.dts."
+            echo "Also emits zImage-p5-appended with aligned DTB; stock P5 bootloader compatibility is unverified."
             echo "TPS6586x address 0x74 and active-low GIC SPI 86 are mapped from legacy board code; PMIC node remains disabled pending regulator input topology and board validation."
             echo "Legacy SM0/SM1 PWM_ONLY and 3520/1760 uV/s slew settings are not ported to the upstream regulator path."
             echo "CMC623 panel sequencing/backlight are not implemented."
