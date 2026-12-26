@@ -59,6 +59,7 @@ Só produzir instruções de instalação depois de comprovar:
 - Guardar ROM, recovery, PIT/partições e instruções originais fora do tablet.
 - Um arquivo de ROM sozinho não garante recuperação; é necessário conhecer o método de restauração e preservar os componentes necessários.
 - O empacotador exige `INFOAND_P5_ROOT_DEVICE` validado no tablet. O instalador de recovery exige `INFOAND_P5_BOOT_PART` e `INFOAND_P5_SYSTEM_PART` verificados no recovery, além do marcador `INSTALLATION-STATUS: CLEARED FOR FLASHING` e confirmação digitada. Esses valores não devem ser preenchidos por suposição.
+- O empacotador também exige `kernel-release.txt` como último argumento e valida exatamente `6.12.121`; os módulos do rootfs são instalados sob esse mesmo release.
 
 ## Como será a instalação quando estiver pronta
 
