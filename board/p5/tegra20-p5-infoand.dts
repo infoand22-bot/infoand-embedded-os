@@ -79,6 +79,8 @@
  * and never invokes firmware or ISP operations.
  */
 &{/i2c@7000c000} {
+	pinctrl-names = "default";
+	pinctrl-0 = <&p5_i2c1_default>;
 	status = "okay";
 	clock-frequency = <400000>;
 
@@ -109,6 +111,8 @@
  * board-p5-power.c. Input-supply topology and IRQ mapping are not yet closed.
  */
 &{/i2c@7000d000} {
+	pinctrl-names = "default";
+	pinctrl-0 = <&p5_dvc_i2c_default>;
 	status = "okay";
 	clock-frequency = <100000>;
 
@@ -250,6 +254,24 @@
  * eMMC controller is enabled; the controller node remains disabled below.
  */
 &pinmux {
+	p5_i2c1_default: p5-i2c1-default {
+		rm {
+			nvidia,pins = "rm";
+			nvidia,function = "i2c1";
+			nvidia,pull = <TEGRA_PIN_PULL_NONE>;
+			nvidia,tristate = <TEGRA_PIN_DISABLE>;
+		};
+	};
+
+	p5_dvc_i2c_default: p5-dvc-i2c-default {
+		i2cp {
+			nvidia,pins = "i2cp";
+			nvidia,function = "i2cp";
+			nvidia,pull = <TEGRA_PIN_PULL_NONE>;
+			nvidia,tristate = <TEGRA_PIN_DISABLE>;
+		};
+	};
+
 	p5_sdmmc4_default: p5-sdmmc4-default {
 		atb {
 			nvidia,pins = "atb", "gma", "gme";
