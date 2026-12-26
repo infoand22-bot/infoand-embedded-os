@@ -120,4 +120,4 @@ grep -Fq 'test -s "$RUNNER_TEMP/p5-kernel-artifact/kernel.config"' "$ROOTFS_WORK
 grep -Fq 'CONFIG_DRM_TEGRA=y' "$ROOTFS_WORKFLOW"
 grep -Fq 'CONFIG_TOUCHSCREEN_P5_MELFAS=m' "$ROOTFS_WORKFLOW"
 
-echo "PASS: init script syntax, guarded framebuffer startup and live telemetry hooks"
+echo "PASS: shell, telemetry, P5 drivers, DT mappings and ROM safety gates"
