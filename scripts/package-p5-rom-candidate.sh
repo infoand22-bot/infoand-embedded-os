@@ -1,20 +1,22 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-KERNEL="${1:?Uso: $0 zImage rootfs.ext4 mkbootimg-dir output-dir kernel.config kernel-source-commit.txt [rootfs.cpio.gz] [readonly-marker] [patched-melfas.c]}"
+KERNEL="${1:?Uso: $0 zImage rootfs.ext4 tegra20-p5-infoand.dtb mkbootimg-dir output-dir kernel.config kernel-source-commit.txt [rootfs.cpio.gz] [readonly-marker] [patched-melfas.c]}"
 SYSTEM_IMAGE="${2:?Informe rootfs.ext4}"
-MKBOOTIMG_DIR="${3:?Informe a pasta android_system_tools_mkbootimg}"
-OUT="${4:?Informe a pasta de saída}"
-KERNEL_CONFIG="${5:-}"
-KERNEL_SOURCE_COMMIT="${6:-}"
-INITRAMFS="${7:-}"
-READONLY_MARKER="${8:-}"
-PATCHED_MELFAS="${9:-}"
+DTB="${3:?Informe tegra20-p5-infoand.dtb}"
+MKBOOTIMG_DIR="${4:?Informe a pasta android_system_tools_mkbootimg}"
+OUT="${5:?Informe a pasta de saída}"
+KERNEL_CONFIG="${6:-}"
+KERNEL_SOURCE_COMMIT="${7:-}"
+INITRAMFS="${8:-}"
+READONLY_MARKER="${9:-}"
+PATCHED_MELFAS="${10:-}"
 
-[[ -s "$KERNEL" && -s "$SYSTEM_IMAGE" && -s "$MKBOOTIMG_DIR/mkbootimg.py" && -s "$MKBOOTIMG_DIR/unpack_bootimg.py" ]] || {
-  echo "ERRO: kernel, system image ou ferramentas mkbootimg ausentes." >&2
+[[ -s "$KERNEL" && -s "$SYSTEM_IMAGE" && -s "$DTB" && -s "$MKBOOTIMG_DIR/mkbootimg.py" && -s "$MKBOOTIMG_DIR/unpack_bootimg.py" ]] || {
+  echo "ERRO: kernel, system image, DTB ou ferramentas mkbootimg ausentes." >&2
   exit 2
 }
+command -v dtc >/dev/null
 command -v tune2fs >/dev/null
 command -v zip >/dev/null
 mkdir -p "$OUT"
