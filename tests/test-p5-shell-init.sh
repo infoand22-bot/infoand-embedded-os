@@ -16,6 +16,7 @@ ROOTFS_WORKFLOW="$ROOT/.github/workflows/p5-shell-rootfs.yml"
 DTS="$ROOT/board/p5/tegra20-p5-infoand.dts"
 MELFAS="$ROOT/kernel/p5/melfas/p5_melfas_i2c.c"
 MELFAS_BINDING="$ROOT/kernel/p5/melfas/samsung,p5-melfas.yaml"
+MELFAS_PARSER="$ROOT/kernel/p5/melfas/p5_melfas_parser.c"
 
 # Read-only diagnostics and shell startup.
 test -f "$DIAG"
@@ -186,5 +187,9 @@ grep -Fq 'devm_add_action_or_reset(dev, p5_melfas_power_off, enable)' "$MELFAS"
 grep -Fq 'gpiod_set_value_cansleep(data, 0)' "$MELFAS"
 grep -Fq 'enable-gpios:' "$MELFAS_BINDING"
 grep -Fq '  - enable-gpios' "$MELFAS_BINDING"
+grep -Fq 'event->y = max_x - raw_y;' "$MELFAS_PARSER"
+grep -Fq 'COOD_ROTATE_270' "$DTS"
+grep -Fq 'touchscreen-size-x = <1280>;' "$DTS"
+grep -Fq 'touchscreen-size-y = <800>;' "$DTS"
 
 echo "PASS: shell, telemetry, P5 drivers, DT mappings and ROM safety gates"
