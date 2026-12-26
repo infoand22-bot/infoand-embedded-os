@@ -50,10 +50,16 @@ pmic = node_block("pmic@74")
 pmic_header = pmic.split("regulators", 1)[0]
 emmc = node_block("mmc@c8000600")
 ldo5 = node_block("ldo5")
+display = node_block("dc@54200000")
+cmc623 = node_block("cmc623@38")
 if not re.search(r'status\s*=\s*"okay"', pmic_header):
     raise SystemExit("ROM packaging blocked: TPS6586x PMIC node is disabled.")
 if not re.search(r'status\s*=\s*"okay"', emmc):
     raise SystemExit("ROM packaging blocked: eMMC SDMMC4 node is disabled.")
+if not re.search(r'status\s*=\s*"okay"', display):
+    raise SystemExit("ROM packaging blocked: Tegra display controller node is disabled.")
+if not re.search(r'status\s*=\s*"okay"', cmc623):
+    raise SystemExit("ROM packaging blocked: CMC623 node is disabled.")
 if not re.search(r'reg\s*=\s*<0x0*74>', pmic_header):
     raise SystemExit("ROM packaging blocked: TPS6586x address is not legacy 0x74.")
 irq = re.search(r'interrupts\s*=\s*<([^>]*)>', pmic_header)
