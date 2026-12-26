@@ -43,7 +43,7 @@ echo "== ARMv7-A/Cortex-A9, EABI soft-float, uClibc-ng =="
 echo "== Rootfs Buildroot + módulos P5 do kernel 6.12.121 =="
 
 make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" BR2_DL_DIR="$DL_DIR" BR2_DEFCONFIG="$DEFCONFIG" defconfig
-make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" BR2_DL_DIR="$BUILDROOT_DIR/dl" olddefconfig
+make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" BR2_DL_DIR="$DL_DIR" olddefconfig
 
 for symbol in \
   BR2_arm BR2_cortex_a9 BR2_ARM_EABI BR2_ARM_SOFT_FLOAT \
@@ -105,7 +105,7 @@ if [[ ! -s "$GCC_CACHE" ]] || ! echo "$GCC_SHA512  $GCC_CACHE" | sha512sum -c - 
   mv "$GCC_CACHE.part" "$GCC_CACHE"
 fi
 
-make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" BR2_DL_DIR="$BUILDROOT_DIR/dl" -j"${JOBS:-2}" rootfs-tar rootfs-cpio rootfs-ext2
+make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" BR2_DL_DIR="$DL_DIR" -j"${JOBS:-2}" rootfs-tar rootfs-cpio rootfs-ext2
 
 ROOTFS="$OUTPUT_DIR/images/rootfs.tar"
 INITRAMFS="$OUTPUT_DIR/images/rootfs.cpio.gz"
