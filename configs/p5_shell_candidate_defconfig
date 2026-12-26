@@ -9,8 +9,7 @@ BR2_ARM_SOFT_FLOAT=y
 
 BR2_TOOLCHAIN_BUILDROOT=y
 BR2_TOOLCHAIN_BUILDROOT_UCLIBC=y
-# LVGL's CMake project enables the CXX language even with ThorVG disabled.
-BR2_TOOLCHAIN_BUILDROOT_CXX=y
+# InfoAND LVGL patch builds C/ASM only; no target C++ runtime is needed.
 
 # br2-external lives one directory below the repository root.
 BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_INFOAND_PATH)/../board/p5/rootfs-overlay"
