@@ -52,6 +52,7 @@ done
   exit 4
 }
 for setting in \
+  CONFIG_ARCH_TEGRA=y \
   CONFIG_OF=y \
   CONFIG_DEVTMPFS=y \
   CONFIG_DEVTMPFS_MOUNT=y \
