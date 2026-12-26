@@ -32,7 +32,7 @@ import sys
 text = Path(sys.argv[1]).read_text(encoding="utf-8")
 
 def node_block(name):
-    match = re.search(r"\\b" + re.escape(name) + r"\\s*\\{", text)
+    match = re.search(r"\b" + re.escape(name) + r"\s*\{", text)
     if not match:
         raise SystemExit("Required DT node missing: " + name)
     start = match.end()
@@ -48,16 +48,16 @@ def node_block(name):
 
 pmic = node_block("pmic@74")
 emmc = node_block("mmc@c8000600")
-if not re.search(r'status\\s*=\\s*"okay"', pmic):
+if not re.search(r'status\s*=\s*"okay"', pmic):
     raise SystemExit("ROM packaging blocked: TPS6586x PMIC node is disabled.")
-if not re.search(r'status\\s*=\\s*"okay"', emmc):
+if not re.search(r'status\s*=\s*"okay"', emmc):
     raise SystemExit("ROM packaging blocked: eMMC SDMMC4 node is disabled.")
-if not re.search(r'reg\\s*=\\s*<0x0*74>', pmic):
+if not re.search(r'reg\s*=\s*<0x0*74>', pmic):
     raise SystemExit("ROM packaging blocked: TPS6586x address is not legacy 0x74.")
-irq = re.search(r'interrupts\\s*=\\s*<([^>]*)>', pmic)
+irq = re.search(r'interrupts\s*=\s*<([^>]*)>', pmic)
 if not irq or [int(x, 0) for x in irq.group(1).split()][1:] != [86, 8]:
     raise SystemExit("ROM packaging blocked: PMIC IRQ must be GIC SPI 86, level-low.")
-if not re.search(r'bus-width\\s*=\\s*<0x0*8>', emmc):
+if not re.search(r'bus-width\s*=\s*<0x0*8>', emmc):
     raise SystemExit("ROM packaging blocked: eMMC must use the legacy 8-bit bus.")
 if "non-removable" not in emmc or "vmmc-supply" not in emmc or "pinctrl-0" not in emmc:
     raise SystemExit("ROM packaging blocked: eMMC supply or pinmux is incomplete.")
@@ -72,7 +72,7 @@ import sys
 kernel = Path(sys.argv[1]).read_bytes()
 dtb = Path(sys.argv[2]).read_bytes()
 offset = (len(kernel) + 3) & ~3
-image = kernel + (b"\\0" * (offset - len(kernel))) + dtb
+image = kernel + (b"\0" * (offset - len(kernel))) + dtb
 if image[offset:offset + 4] != bytes.fromhex("d00dfeed"):
     raise SystemExit("DTB magic missing at appended offset")
 Path(sys.argv[3]).write_bytes(image)
