@@ -73,9 +73,10 @@
 };
 
 /*
- * Legacy P5 bus 0 is Tegra I2C controller 1 (adapter_nr = 0).
- * PC4/PC5 are the documented touch SCL/SDA pins.
- * // TODO: validar no source P5 — confirmar pinmux PC4/PC5 no kernel 6.12.
+ * Legacy P5 registers the Melfas device on I2C bus 0 (Tegra I2C1).
+ * The legacy platform data also names PC4/PC5 as touch SCL/SDA for its
+ * firmware/ISP path. This event-only driver does not bit-bang those pins
+ * and never invokes firmware or ISP operations.
  */
 &{/i2c@7000c000} {
 	status = "okay";
