@@ -3,7 +3,10 @@ set -Eeuo pipefail
 
 TARGET_DIR="${1:?Buildroot post-build: TARGET_DIR ausente}"
 ARTIFACT_DIR="${INFOAND_KERNEL_ARTIFACT_DIR:?Defina INFOAND_KERNEL_ARTIFACT_DIR}"
-KERNEL_RELEASE="6.12.121"
+KERNEL_RELEASE_FILE="$ARTIFACT_DIR/kernel-release.txt"
+[[ -s "$KERNEL_RELEASE_FILE" ]] || { echo "ERRO: kernel-release.txt ausente." >&2; exit 24; }
+KERNEL_RELEASE="$(cat "$KERNEL_RELEASE_FILE")"
+[[ "$KERNEL_RELEASE" == "6.12.121" ]] || { echo "ERRO: release do kernel incompatível: $KERNEL_RELEASE" >&2; exit 25; }
 MODULE_DIR="$TARGET_DIR/lib/modules/$KERNEL_RELEASE"
 SYSTEM_MAP="$ARTIFACT_DIR/System.map"
 
