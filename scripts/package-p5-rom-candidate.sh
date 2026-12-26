@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-KERNEL="${1:?Uso: $0 zImage rootfs.ext4 mkbootimg-dir output-dir [kernel.config] [rootfs.cpio.gz] [readonly-marker] [patched-melfas.c] [kernel-source-commit.txt]}"
+KERNEL="${1:?Uso: $0 zImage rootfs.ext4 mkbootimg-dir output-dir kernel.config [rootfs.cpio.gz] [readonly-marker] [patched-melfas.c] kernel-source-commit.txt}"
 SYSTEM_IMAGE="${2:?Informe rootfs.ext4}"
 MKBOOTIMG_DIR="${3:?Informe a pasta android_system_tools_mkbootimg}"
 OUT="${4:?Informe a pasta de saída}"
