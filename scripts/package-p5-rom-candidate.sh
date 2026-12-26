@@ -47,14 +47,15 @@ def node_block(name):
     raise SystemExit("Unclosed DT node: " + name)
 
 pmic = node_block("pmic@74")
+pmic_header = pmic.split("regulators", 1)[0]
 emmc = node_block("mmc@c8000600")
-if not re.search(r'status\s*=\s*"okay"', pmic):
+if not re.search(r'status\s*=\s*"okay"', pmic_header):
     raise SystemExit("ROM packaging blocked: TPS6586x PMIC node is disabled.")
 if not re.search(r'status\s*=\s*"okay"', emmc):
     raise SystemExit("ROM packaging blocked: eMMC SDMMC4 node is disabled.")
-if not re.search(r'reg\s*=\s*<0x0*74>', pmic):
+if not re.search(r'reg\s*=\s*<0x0*74>', pmic_header):
     raise SystemExit("ROM packaging blocked: TPS6586x address is not legacy 0x74.")
-irq = re.search(r'interrupts\s*=\s*<([^>]*)>', pmic)
+irq = re.search(r'interrupts\s*=\s*<([^>]*)>', pmic_header)
 if not irq or [int(x, 0) for x in irq.group(1).split()][1:] != [86, 8]:
     raise SystemExit("ROM packaging blocked: PMIC IRQ must be GIC SPI 86, level-low.")
 if not re.search(r'bus-width\s*=\s*<0x0*8>', emmc):
