@@ -57,6 +57,11 @@ test -f "$INSTALLER"
 sh -n "$INSTALLER"
 grep -Fq 'INSTALLATION-STATUS: CLEARED FOR FLASHING' "$INSTALLER"
 grep -Fq 'INSTALL-INFOAND-P5' "$INSTALLER"
+MARKER_LINE="$(grep -nF 'INSTALLATION-STATUS: CLEARED FOR FLASHING' "$INSTALLER" | cut -d: -f1)"
+CONFIRM_LINE="$(grep -nF '[ "$CONFIRM" = "INSTALL-INFOAND-P5" ]' "$INSTALLER" | cut -d: -f1)"
+WRITE_LINE="$(grep -nF 'dd if="$BOOT_IMG" of="$BOOT_PART"' "$INSTALLER" | cut -d: -f1)"
+[ "$MARKER_LINE" -lt "$WRITE_LINE" ]
+[ "$CONFIRM_LINE" -lt "$WRITE_LINE" ]
 
 PACKAGE="$ROOT/scripts/package-p5-rom-candidate.sh"
 test -f "$PACKAGE"
