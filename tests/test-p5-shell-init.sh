@@ -121,7 +121,7 @@ grep -Fq 'INFOAND_P5_ROOT_DEVICE' "$PACKAGE"
 grep -Fq 'root=$ROOT_DEVICE' "$PACKAGE"
 ! grep -Fq 'root=/dev/mmcblk0p4' "$PACKAGE"
 grep -Fq 'CONFIG_ARM_APPENDED_DTB' "$KERNEL_WORKFLOW"
-grep -Fq 'zImage modules
+grep -Fq 'make -j4 ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- zImage modules' "$KERNEL_WORKFLOW"
 grep -Fq 'zImage-p5-appended' "$ROOTFS_WORKFLOW"
 grep -Fq 'CONFIG_COMMON_CLK=y' "$PACKAGE"
 grep -Fq 'CONFIG_PINCTRL_TEGRA20=y' "$PACKAGE"
