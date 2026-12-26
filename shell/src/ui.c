@@ -22,6 +22,7 @@ static lv_obj_t * page_subtitle;
 static lv_obj_t * page_body;
 static lv_obj_t * nav_buttons[6];
 static lv_obj_t * system_status_label;
+static lv_obj_t * network_status_label;
 static lv_obj_t * clock_label;
 static const char * page_names[] = {"Painel", "Browser", "Andy", "Arquivos", "Rede", "Configurações"};
 static const char * page_subtitles[] = {
@@ -61,6 +62,7 @@ static lv_obj_t * panel(lv_obj_t * parent)
 static void clear_body(void)
 {
     system_status_label = NULL;
+    network_status_label = NULL;
     if(page_body) lv_obj_delete(page_body);
     page_body = lv_obj_create(content);
     lv_obj_set_width(page_body, LV_PCT(100));
@@ -115,7 +117,7 @@ static const char * network_state(void)
 static void refresh_system_status(lv_timer_t * timer)
 {
     (void)timer;
-    if(system_status_label == NULL) return;
+    if(system_status_label == NULL && network_status_label == NULL) return;
 
     char line[160], memory_text[48], status[256];
     unsigned long total_kb = 0, available_kb = 0;
@@ -141,14 +143,16 @@ static void refresh_system_status(lv_timer_t * timer)
     else
         (void)snprintf(memory_text, sizeof(memory_text), "indisponível");
 
+    const char * net = network_state();
+    if(network_status_label != NULL) lv_label_set_text(network_status_label, net);
     unsigned long hours = (unsigned long)(uptime_seconds / 3600.0);
     unsigned long minutes = ((unsigned long)(uptime_seconds / 60.0)) % 60UL;
     file = fopen("/sys/class/power_supply/battery/capacity", "r");
     if(file != NULL && fscanf(file, "%u", &battery) == 1) {
-        (void)snprintf(status, sizeof(status), "Memória: %s\nLigado há: %lu h %lu min\nBateria: %u%%\nRede: %s", memory_text, hours, minutes, battery, network_state());
+        (void)snprintf(status, sizeof(status), "Memória: %s\nLigado há: %lu h %lu min\nBateria: %u%%\nRede: %s", memory_text, hours, minutes, battery, net);
     }
     else {
-        (void)snprintf(status, sizeof(status), "Memória: %s\nLigado há: %lu h %lu min\nBateria: não detectada\nRede: %s", memory_text, hours, minutes, network_state());
+        (void)snprintf(status, sizeof(status), "Memória: %s\nLigado há: %lu h %lu min\nBateria: não detectada\nRede: %s", memory_text, hours, minutes, net);
     }
     if(file != NULL) fclose(file);
     lv_label_set_text(system_status_label, status);
@@ -190,7 +194,10 @@ static void show_page(unsigned page)
     else if(page == 4) {
         lv_obj_t * link_card = panel(page_body);
         label(link_card, "Estado das interfaces", C_TEXT, &lv_font_montserrat_20);
-        label(link_card, network_state(), C_CYAN, &lv_font_montserrat_16);
+        network_status_label = lv_label_create(link_card);
+        lv_obj_set_style_text_color(network_status_label, color(C_CYAN), 0);
+        lv_obj_set_style_text_font(network_status_label, &lv_font_montserrat_16, 0);
+        refresh_system_status(NULL);
         add_card("Wi-Fi BCM4330", "Conectividade do tablet P5.", "Driver, firmware e NVRAM ainda não validados");
         add_card("Rede segura", "DHCP, DNS e TLS.", "Serviços ainda não conectados");
     }
