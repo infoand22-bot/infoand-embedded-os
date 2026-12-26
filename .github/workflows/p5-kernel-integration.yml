@@ -98,10 +98,10 @@ jobs:
             grep -Fqx "$setting" .config || { echo "Missing required P5 kernel setting: $setting" >&2; exit 1; }
           done
 
-      - name: Build ARM32 kernel, modules and generic Tegra20 DTBs
+      - name: Build ARM32 kernel and modules (P5 DTB compiled separately)
         working-directory: linux
         run: |
-          make -j4 ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- zImage modules dtbs
+          make -j4 ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- zImage modules
           mkdir -p ../out/dtbs ../out/modules
           cp arch/arm/boot/zImage ../out/
           cp System.map ../out/System.map
