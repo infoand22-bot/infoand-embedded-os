@@ -38,7 +38,7 @@ A leitura de `board-p5-power.c` e `mach/irqs.h` do kernel legado confirma:
 - O PMIC é registrado no barramento I²C DVC 4, endereço `0x74` passado diretamente a `I2C_BOARD_INFO` (endereço de 7 bits; não converter para `0x34`).
 - A IRQ `INT_EXTERNAL_PMU` corresponde a GIC SPI 86.
 - O código legado configura `PMC_CTRL_INTR_LOW`, portanto o rascunho DTS registra `IRQ_TYPE_LEVEL_LOW`.
-- A topologia dos rails de entrada do TPS6586x ainda não foi convertida para o binding Device Tree moderno. O nó PMIC permanece desabilitado.
+- A topologia dos rails de entrada do TPS6586x ainda não foi convertida para o binding Device Tree moderno. O nó PMIC permanece desabilitado: a topologia de entrada dos rails ainda não foi fechada e o caminho DT upstream não representa o PWM_ONLY/slew específico de SM0/SM1 usado pelo board code P5.
 
 ## Evidência nova do pinmux eMMC
 
