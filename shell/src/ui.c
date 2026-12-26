@@ -57,6 +57,7 @@ static lv_obj_t * panel(lv_obj_t * parent)
 
 static void clear_body(void)
 {
+    system_status_label = NULL;
     if(page_body) lv_obj_delete(page_body);
     page_body = lv_obj_create(content);
     lv_obj_set_width(page_body, LV_PCT(100));
