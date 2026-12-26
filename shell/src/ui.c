@@ -155,7 +155,7 @@ static void refresh_system_status(lv_timer_t * timer)
         (void)snprintf(status, sizeof(status), "Memória: %s\nLigado há: %lu h %lu min\nBateria: não detectada\nRede: %s", memory_text, hours, minutes, net);
     }
     if(file != NULL) fclose(file);
-    lv_label_set_text(system_status_label, status);
+    if(system_status_label != NULL) lv_label_set_text(system_status_label, status);
 }
 
 static void show_page(unsigned page)
