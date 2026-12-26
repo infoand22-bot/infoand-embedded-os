@@ -64,6 +64,9 @@ test "$(grep -Fc 'BR2_DL_DIR="$DL_DIR"' "$BUILD")" -eq 3
 grep -Fq 'C++ runtime não deve ser construído' "$BUILD"
 grep -Fq 'ZLIB_SHA256="4f11c512053d7bab8d9e9b89bde3575add3e4c50a383b42ef6cb837035fc5a7c"' "$BUILD"
 grep -Fq 'https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.xz' "$BUILD"
+grep -Fq 'ZLIB_CACHE="$DL_DIR/libzlib/' "$BUILD"
+grep -Fq 'ZLIB_ALT_CACHE="$DL_DIR/zlib/' "$BUILD"
+grep -Fq 'GCC_CACHE="$DL_DIR/gcc/' "$BUILD"
 grep -Fq 'sha256sum -c' "$BUILD"
 
 test -f "$LVGL_PATCH"
