@@ -241,23 +241,24 @@ InfoAND P5 — instalação manual pelo recovery
 
 Não remova o backup original do microSD.
 EOF
-cat > "$OUT/package/INSTALLATION-STATUS.txt" <<'EOF'
+cat > "$OUT/package/INSTALLATION-STATUS.txt" <<EOF
 InfoAND P5 native Linux — ROM candidate bundle
 
 Included:
 - boot.img: Android boot header v0 candidate containing zImage with the P5 DTB appended.
-- system.img: Buildroot ARM32 ext4 root filesystem; actual target partition must be supplied and verified in recovery.
+- system.img: Buildroot ARM32 ext4 root filesystem.
+- Kernel root selector: $ROOT_DEVICE (caller-supplied; physical device mapping must be verified).
 
 Device facts used:
 - GT-P7300 / p5.
-- Boot base 0x10000000, page size 2048.
-- /boot = /dev/block/mmcblk0p3.
+- Boot base 0x10000000 and page size 2048 are legacy-derived candidate values, not yet compared with the stock boot image.
 - Historical P5 /system partition p4 size reference: 699744256 bytes; not an authoritative mapping for the installed tablet.
+- Recovery installer requires explicit INFOAND_P5_BOOT_PART and INFOAND_P5_SYSTEM_PART block-device paths; no partition path is hardcoded.
 
 NOT YET CLEARED FOR FLASHING:
 - The generated boot header and appended-DTB layout have not been compared with an extracted stock P7300 boot.img.
-- The actual mmcblk0p3 capacity has not been measured on the target tablet.
-- The archive build does not flash the tablet. The included recovery installer checks the device and partition sizes, verifies hashes, backs up both original partitions to external SD, and requires explicit typed confirmation before writing.
+- Actual boot and system partition capacities have not been measured on the target tablet.
+- The archive build does not flash the tablet. The recovery installer verifies hashes, backs up both original partitions to external SD, and requires explicit typed confirmation before writing.
 - No physical boot, display, touch, suspend/resume, Wi-Fi or audio test has passed.
 - Wi-Fi/Bluetooth firmware and audio routing are not integrated or validated in this candidate.
 EOF
