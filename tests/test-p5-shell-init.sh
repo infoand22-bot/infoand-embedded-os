@@ -53,6 +53,7 @@ grep -Fq 'Linux 6.12.121' "$PACKAGE"
 grep -Fq 'e2fsck -fn "$SYSTEM_IMAGE"' "$PACKAGE"
 grep -Fq '/etc/init.d/S98infoand-diagnostics' "$PACKAGE"
 grep -Fq 'kernel.config P5 é obrigatório' "$PACKAGE"
+grep -Fq 'commit exato da fonte do kernel é obrigatório' "$PACKAGE"
 ! grep -Fq 'incompatível com Linux 3.1.10' "$PACKAGE"
 
 echo "PASS: init script syntax, guarded framebuffer startup and live telemetry hooks"
