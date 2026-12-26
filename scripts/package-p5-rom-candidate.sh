@@ -246,13 +246,13 @@ InfoAND P5 native Linux — ROM candidate bundle
 
 Included:
 - boot.img: Android boot header v0 candidate containing zImage with the P5 DTB appended.
-- system.img: Buildroot ARM32 ext4 root filesystem for /dev/block/mmcblk0p4.
+- system.img: Buildroot ARM32 ext4 root filesystem; actual target partition must be supplied and verified in recovery.
 
 Device facts used:
 - GT-P7300 / p5.
 - Boot base 0x10000000, page size 2048.
 - /boot = /dev/block/mmcblk0p3.
-- /system = /dev/block/mmcblk0p4, known partition size 699744256 bytes.
+- Historical P5 /system partition p4 size reference: 699744256 bytes; not an authoritative mapping for the installed tablet.
 
 NOT YET CLEARED FOR FLASHING:
 - The generated boot header and appended-DTB layout have not been compared with an extracted stock P7300 boot.img.
