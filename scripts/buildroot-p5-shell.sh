@@ -20,9 +20,13 @@ grep -Fqx "export BR2_VERSION := $VERSION" "$BUILDROOT_DIR/Makefile" || {
   echo "ERRO: informe o diretório do artefato Linux 6.12.121 como terceiro argumento." >&2
   exit 18
 }
-[[ -s "$KERNEL_ARTIFACT_DIR/System.map" && -s "$KERNEL_ARTIFACT_DIR/modules/p5_cmc623.ko" && -s "$KERNEL_ARTIFACT_DIR/modules/p5_melfas.ko" ]] || {
+[[ -s "$KERNEL_ARTIFACT_DIR/System.map" && -s "$KERNEL_ARTIFACT_DIR/kernel-release.txt" && -s "$KERNEL_ARTIFACT_DIR/modules/p5_cmc623.ko" && -s "$KERNEL_ARTIFACT_DIR/modules/p5_melfas.ko" ]] || {
   echo "ERRO: artefato de kernel incompleto (System.map/CMC623/Melfas)." >&2
   exit 19
+}
+[[ "$(cat "$KERNEL_ARTIFACT_DIR/kernel-release.txt")" == "6.12.121" ]] || {
+  echo "ERRO: kernel-release.txt não corresponde ao kernel 6.12.121." >&2
+  exit 28
 }
 [[ "$(cat "$KERNEL_ARTIFACT_DIR/kernel-tag.txt")" == "v6.12.121" ]] || {
   echo "ERRO: artefato não corresponde exatamente ao Linux v6.12.121." >&2
