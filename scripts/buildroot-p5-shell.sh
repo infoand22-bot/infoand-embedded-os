@@ -125,9 +125,10 @@ if [[ ! -s "$ZLIB_CACHE" ]] || ! echo "$ZLIB_SHA256  $ZLIB_CACHE" | sha256sum -c
   mv "$ZLIB_CACHE.part" "$ZLIB_CACHE"
 fi
 # Keep the alternate default DL subdirectory populated for host/target package variants.
-mkdir -p "$BUILDROOT_DIR/dl/zlib"
-if [[ ! -s "$BUILDROOT_DIR/dl/zlib/zlib-${ZLIB_VERSION}.tar.xz" ]]; then
-  cp "$ZLIB_CACHE" "$BUILDROOT_DIR/dl/zlib/zlib-${ZLIB_VERSION}.tar.xz"
+ZLIB_ALT_CACHE="$BUILDROOT_DIR/dl/zlib/zlib-${ZLIB_VERSION}.tar.xz"
+mkdir -p "$(dirname "$ZLIB_ALT_CACHE")"
+if [[ ! -s "$ZLIB_ALT_CACHE" ]] || ! echo "$ZLIB_SHA256  $ZLIB_ALT_CACHE" | sha256sum -c - >/dev/null 2>&1; then
+  cp "$ZLIB_CACHE" "$ZLIB_ALT_CACHE"
 fi
 
 make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" BR2_DL_DIR="$DL_DIR" -j"${JOBS:-2}" rootfs-tar rootfs-cpio rootfs-ext2
