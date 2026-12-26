@@ -175,6 +175,9 @@ static void show_page(unsigned page)
         add_card("Armazenamento", "Arquivos e diretórios serão exibidos após integração do backend.", "Nenhuma operação de disco simulada");
     }
     else if(page == 4) {
+        lv_obj_t * link_card = panel(page_body);
+        label(link_card, "Estado das interfaces", C_TEXT, &lv_font_montserrat_20);
+        label(link_card, network_state(), C_CYAN, &lv_font_montserrat_16);
         add_card("Wi-Fi BCM4330", "Conectividade do tablet P5.", "Driver, firmware e NVRAM ainda não validados");
         add_card("Rede segura", "DHCP, DNS e TLS.", "Serviços ainda não conectados");
     }
