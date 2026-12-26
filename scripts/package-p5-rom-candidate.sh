@@ -62,6 +62,7 @@ for setting in \
   CONFIG_FB=y \
   CONFIG_I2C=y \
   CONFIG_INPUT=y \
+  CONFIG_INPUT_EVDEV=y \
   CONFIG_GPIOLIB=y \
   CONFIG_GPIO_TEGRA=y \
   CONFIG_DEVTMPFS=y \
