@@ -190,12 +190,13 @@ python3 "$MKBOOTIMG_DIR/mkbootimg.py" \
   --output "$OUT/boot.img"
 
 python3 "$MKBOOTIMG_DIR/unpack_bootimg.py" --boot_img "$OUT/boot.img" --out "$OUT/unpacked" > "$OUT/boot-image-info.txt"
-python3 - "$OUT/boot.img" "$KERNEL_IMAGE" <<'PY'
+python3 - "$OUT/boot.img" "$KERNEL_IMAGE" "$ROOT_DEVICE" <<'PY'
 from pathlib import Path
 import struct
 import sys
 image = Path(sys.argv[1]).read_bytes()
 kernel_size = Path(sys.argv[2]).stat().st_size
+root_device = sys.argv[3]
 if image[:8] != b"ANDROID!":
     raise SystemExit("Invalid Android boot image magic")
 fields = struct.unpack_from("<9I", image, 8)
@@ -207,7 +208,7 @@ if (k_addr, r_size, r_addr, second_size, second_addr, tags_addr, page_size, head
 ):
     raise SystemExit("Unexpected P5 boot header fields")
 cmdline = image[64:576].split(bytes([0]), 1)[0].decode("ascii", "strict")
-for required in ("root=/dev/mmcblk0p4", "rootfstype=ext4", "rootwait", "init=/sbin/init"):
+for required in (f"root={root_device}", "rootfstype=ext4", "rootwait", "init=/sbin/init"):
     if required not in cmdline:
         raise SystemExit("Missing boot command line setting: " + required)
 print("Android boot header v0 validated structurally.")
