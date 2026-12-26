@@ -32,7 +32,12 @@ Buildroot constrói o userland/root filesystem; ele não fornece automaticamente
 
 ## Documentos
 
-- [Roadmap de produto e critérios de aceite](docs/roadmap-produto-infoand-embedded-os.md)\n- [Shell nativo InfoAND: build e limitações](shell/README.md)\n- [Camada externa Buildroot e pacotes](br2-external/README.md)\n- [Defconfig candidato do shell P5](configs/p5_shell_candidate_defconfig)\n- [Workflow do rootfs candidato P5](.github/workflows/p5-shell-rootfs.yml)\n- [Workflow do simulador desktop](.github/workflows/shell-native.yml)
+- [Roadmap de produto e critérios de aceite](docs/roadmap-produto-infoand-embedded-os.md)
+- [Shell nativo InfoAND: build e limitações](shell/README.md)
+- [Camada externa Buildroot e pacotes](br2-external/README.md)
+- [Defconfig candidato do shell P5](configs/p5_shell_candidate_defconfig)
+- [Workflow do rootfs candidato P5](.github/workflows/p5-shell-rootfs.yml)
+- [Workflow do simulador desktop](.github/workflows/shell-native.yml)
 
 - [Compatibilidade do P7300](docs/compatibilidade-p7300.md)
 - [Inventário de drivers e componentes do P7300](docs/inventario-drivers-p7300.md)
