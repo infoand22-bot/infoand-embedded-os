@@ -104,6 +104,18 @@ jobs:
           dtc -I dtb -O dts ../out/dtbs/tegra20-p5-infoand.dtb > ../out/dtbs/tegra20-p5-infoand.compiled.dts
           grep -Fq 'samsung,gt-p7300' ../out/dtbs/tegra20-p5-infoand.compiled.dts
           grep -Fq '0x40000000' ../out/dtbs/tegra20-p5-infoand.compiled.dts
+          python3 - <<'PY'
+          import re
+          path = "../out/dtbs/tegra20-p5-infoand.compiled.dts"
+          dts = open(path, encoding="utf-8").read()
+          match = re.search(r"mmc@c8000600\\s*\\{([^}]*)\\}", dts, re.S)
+          assert match, "P5 eMMC SDMMC4 node missing"
+          node = match.group(1)
+          assert "bus-width" in node and "0x08" in node, "eMMC must retain legacy 8-bit bus"
+          assert "non-removable" in node, "eMMC must be marked non-removable"
+          assert "vmmc-supply" in node, "eMMC must reference the LDO5 supply"
+          assert 'status = "disabled"' in node, "eMMC must remain disabled pending PMIC validation"
+          PY
           find arch/arm/boot/dts -type f -name 'tegra20*.dtb' -exec cp {} ../out/dtbs/ \;
           find . -type f \( -name 'p5_cmc623.ko' -o -name 'p5_melfas.ko' \) -exec cp {} ../out/modules/ \;
           test -s ../out/zImage
@@ -128,7 +140,7 @@ jobs:
             echo "System.map included for Buildroot module dependency indexing."
             echo "Includes the P5 draft DTB compiled from board/p5/tegra20-p5-infoand.dts."
             echo "PMIC IRQ/topology remains disabled or TODO; CMC623 panel sequencing/backlight are not implemented."
-            echo "eMMC/SDHCI board controller is not identified; Tegra20 SDHCI nodes remain disabled in the P5 DTS."
+            echo "eMMC mapping is source-backed as Tegra SDMMC4/8-bit with TPS6586x LDO5; node remains disabled pending PMIC IRQ/regulator and pinmux validation."
             echo "Do not assume root=/dev/mmcblk0p4 or attempt boot from internal storage."
             echo "Syntax/build artifact only, not hardware validated. Do not flash or boot on the GT-P7300."
           } > ../out/BUILD-LIMITATIONS.txt
