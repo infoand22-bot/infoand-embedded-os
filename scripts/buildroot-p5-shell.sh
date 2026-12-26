@@ -8,6 +8,8 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DEFCONFIG="$REPO_ROOT/configs/p5_shell_candidate_defconfig"
 EXTERNAL="$REPO_ROOT/br2-external"
 VERSION="2025.02.20"
+DL_DIR="${BR2_DL_DIR:-$BUILDROOT_DIR/dl}"
+mkdir -p "$DL_DIR"
 
 [[ -f "$BUILDROOT_DIR/Makefile" ]] || { echo "ERRO: árvore Buildroot inválida." >&2; exit 2; }
 grep -Fqx "export BR2_VERSION := $VERSION" "$BUILDROOT_DIR/Makefile" || {
@@ -40,7 +42,7 @@ echo "== Buildroot $VERSION =="
 echo "== ARMv7-A/Cortex-A9, EABI soft-float, uClibc-ng =="
 echo "== Rootfs Buildroot + módulos P5 do kernel 6.12.121 =="
 
-make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" BR2_DL_DIR="$BUILDROOT_DIR/dl" BR2_DEFCONFIG="$DEFCONFIG" defconfig
+make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" BR2_DL_DIR="$DL_DIR" BR2_DEFCONFIG="$DEFCONFIG" defconfig
 make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" BR2_EXTERNAL="$EXTERNAL" BR2_DL_DIR="$BUILDROOT_DIR/dl" olddefconfig
 
 for symbol in \
@@ -75,7 +77,7 @@ GCC_VERSION="13.4.0"
 GCC_SIZE="88530720"
 GCC_SHA512="9b4b83ecf51ef355b868608b8d257b2fa435c06d2719cb86657a7c2c2a0828ff4ce04e9bac1055bbcad8ed5b4da524cafaef654785e23a50233d95d89201e35f"
 GCC_URL="https://ftp.gnu.org/gnu/gcc/gcc-${GCC_VERSION}/gcc-${GCC_VERSION}.tar.xz"
-GCC_CACHE="$BUILDROOT_DIR/dl/gcc/gcc-${GCC_VERSION}.tar.xz"
+GCC_CACHE="$DL_DIR/gcc/gcc-${GCC_VERSION}.tar.xz"
 mkdir -p "$(dirname "$GCC_CACHE")"
 if [[ ! -s "$GCC_CACHE" ]] || ! echo "$GCC_SHA512  $GCC_CACHE" | sha512sum -c - >/dev/null 2>&1; then
   rm -f "$GCC_CACHE" "$GCC_CACHE.part"
