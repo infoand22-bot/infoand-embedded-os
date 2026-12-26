@@ -175,7 +175,7 @@ grep -Eq '^[0-9a-fA-F]{40}$' "$KERNEL_SOURCE_COMMIT" || {
   exit 8
 }
 
-CMDLINE="console=ttyS0,115200n8 earlyprintk root=/dev/mmcblk0p4 rootfstype=ext4 rootwait init=/sbin/init"
+CMDLINE="console=ttyS0,115200n8 earlyprintk root=$ROOT_DEVICE rootfstype=ext4 rootwait init=/sbin/init"
 python3 "$MKBOOTIMG_DIR/mkbootimg.py" \
   --kernel "$KERNEL_IMAGE" \
   --base 0x10000000 \
