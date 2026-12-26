@@ -195,4 +195,10 @@ grep -Fq 'COOD_ROTATE_270' "$DTS"
 grep -Fq 'touchscreen-size-x = <1280>;' "$DTS"
 grep -Fq 'touchscreen-size-y = <800>;' "$DTS"
 
+PARSER_TEST_BIN="$(mktemp)"
+trap 'rm -f "$PARSER_TEST_BIN"' EXIT HUP INT TERM
+cc -std=c11 -Wall -Wextra -Werror -I "$ROOT/kernel/p5/melfas" \
+  "$MELFAS_PARSER" "$ROOT/tests/test-p5-melfas-parser.c" -o "$PARSER_TEST_BIN"
+"$PARSER_TEST_BIN"
+
 echo "PASS: shell, telemetry, P5 drivers, DT mappings and ROM safety gates"
