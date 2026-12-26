@@ -24,6 +24,8 @@ grep -Fq '/sys/class/net' "$UI"
 grep -Fq 'network_state()' "$UI"
 grep -Fq 'gmtime(&now)' "$UI"
 grep -Fq 'update_clock, 1000, NULL' "$UI"
+grep -Fq 'lv_obj_set_scroll_dir(content, LV_DIR_VER)' "$UI"
+grep -Fq 'lv_obj_set_scrollbar_mode(content, LV_SCROLLBAR_MODE_AUTO)' "$UI"
 
 BUILD="$ROOT/scripts/buildroot-p5-shell.sh"
 test -f "$BUILD"
