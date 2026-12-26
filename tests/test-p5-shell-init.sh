@@ -79,7 +79,7 @@ from pathlib import Path
 import re
 import sys
 source = Path(sys.argv[1]).read_text(encoding="utf-8")
-blocks = re.findall(r"^python3 - [^\\n]*<<'PY'\\n(.*?)^PY$", source, re.M | re.S)
+blocks = re.findall(r"^python3 - [^\n]*<<'PY'\n(.*?)^PY$", source, re.M | re.S)
 assert len(blocks) == 3, f"expected 3 embedded Python blocks, found {len(blocks)}"
 for block in blocks:
     compile(block, "<package-p5-rom-candidate>", "exec")
@@ -92,7 +92,7 @@ import re
 import sys
 import textwrap
 source = Path(sys.argv[1]).read_text(encoding="utf-8")
-blocks = re.findall(r"^[ ]+python3 - <<'PY'\\n(.*?)^[ ]+PY$", source, re.M | re.S)
+blocks = re.findall(r"^[ ]+python3 - <<'PY'\n(.*?)^[ ]+PY$", source, re.M | re.S)
 assert len(blocks) == 2, f"expected 2 kernel workflow Python blocks, found {len(blocks)}"
 for block in blocks:
     compile(textwrap.dedent(block), "<p5-kernel-workflow>", "exec")
