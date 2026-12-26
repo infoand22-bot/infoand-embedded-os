@@ -60,5 +60,6 @@ KERNEL_WORKFLOW="$ROOT/.github/workflows/p5-kernel-integration.yml"
 ROOTFS_WORKFLOW="$ROOT/.github/workflows/p5-shell-rootfs.yml"
 grep -Fq 'cp .config ../out/kernel.config' "$KERNEL_WORKFLOW"
 grep -Fq 'kernel.config' "$ROOTFS_WORKFLOW"
+grep -Fq 'test -s "$RUNNER_TEMP/p5-kernel-artifact/kernel.config"' "$ROOTFS_WORKFLOW"
 
 echo "PASS: init script syntax, guarded framebuffer startup and live telemetry hooks"
