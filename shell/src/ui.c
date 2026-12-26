@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <dirent.h>
 #include <time.h>
+#include <sys/statvfs.h>
 #include <string.h>
 #include "lvgl.h"
 #include "infoand_ui.h"
@@ -118,7 +119,7 @@ static void refresh_system_status(lv_timer_t * timer)
     (void)timer;
     if(system_status_label == NULL && network_status_label == NULL) return;
 
-    char line[160], memory_text[80], status[320];
+    char line[160], memory_text[80], storage_text[80], status[400];
     unsigned long total_kb = 0, available_kb = 0;
     double uptime_seconds = 0.0;
     unsigned battery = 0;
@@ -141,6 +142,16 @@ static void refresh_system_status(lv_timer_t * timer)
         (void)snprintf(memory_text, sizeof(memory_text), "%lu / %lu MB livres/total", available_kb / 1024UL, total_kb / 1024UL);
     else
         (void)snprintf(memory_text, sizeof(memory_text), "indisponível");
+
+    struct statvfs fs;
+    if(statvfs("/", &fs) == 0 && fs.f_frsize != 0) {
+        unsigned long long total_mb = ((unsigned long long)fs.f_blocks * fs.f_frsize) / (1024ULL * 1024ULL);
+        unsigned long long free_mb = ((unsigned long long)fs.f_bavail * fs.f_frsize) / (1024ULL * 1024ULL);
+        (void)snprintf(storage_text, sizeof(storage_text), "%llu / %llu MB livres/total", free_mb, total_mb);
+    }
+    else {
+        (void)snprintf(storage_text, sizeof(storage_text), "indisponível");
+    }
 
     const char * net = network_state();
     if(network_status_label != NULL) lv_label_set_text(network_status_label, net);
