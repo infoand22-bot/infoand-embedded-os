@@ -39,6 +39,7 @@ Do not run this configuration on the P7300 until its framebuffer device and pane
 - Explicit pending states; no fake hardware status or simulated disk/network operations.
 - Browser and Andy are integration placeholders, not yet connected services.
 - The first-boot `S98infoand-diagnostics` service writes a read-only hardware inventory to volatile `/run/infoand-hardware-report.txt`.
+- After a test boot, inspect it with `cat /run/infoand-hardware-report.txt`; the report disappears on reboot.
 
 ## Known gaps
 
