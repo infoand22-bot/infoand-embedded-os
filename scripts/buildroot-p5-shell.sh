@@ -115,7 +115,7 @@ fi
 ZLIB_VERSION="1.4"
 ZLIB_SHA256="4f11c512053d7bab8d9e9b89bde3575add3e4c50a383b42ef6cb837035fc5a7c"
 ZLIB_URL="https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.xz"
-ZLIB_CACHE="$BUILDROOT_DIR/dl/libzlib/zlib-${ZLIB_VERSION}.tar.xz"
+ZLIB_CACHE="$DL_DIR/libzlib/zlib-${ZLIB_VERSION}.tar.xz"
 mkdir -p "$(dirname "$ZLIB_CACHE")"
 if [[ ! -s "$ZLIB_CACHE" ]] || ! echo "$ZLIB_SHA256  $ZLIB_CACHE" | sha256sum -c - >/dev/null 2>&1; then
   rm -f "$ZLIB_CACHE" "$ZLIB_CACHE.part"
@@ -125,7 +125,7 @@ if [[ ! -s "$ZLIB_CACHE" ]] || ! echo "$ZLIB_SHA256  $ZLIB_CACHE" | sha256sum -c
   mv "$ZLIB_CACHE.part" "$ZLIB_CACHE"
 fi
 # Keep the alternate default DL subdirectory populated for host/target package variants.
-ZLIB_ALT_CACHE="$BUILDROOT_DIR/dl/zlib/zlib-${ZLIB_VERSION}.tar.xz"
+ZLIB_ALT_CACHE="$DL_DIR/zlib/zlib-${ZLIB_VERSION}.tar.xz"
 mkdir -p "$(dirname "$ZLIB_ALT_CACHE")"
 if [[ ! -s "$ZLIB_ALT_CACHE" ]] || ! echo "$ZLIB_SHA256  $ZLIB_ALT_CACHE" | sha256sum -c - >/dev/null 2>&1; then
   cp "$ZLIB_CACHE" "$ZLIB_ALT_CACHE"
