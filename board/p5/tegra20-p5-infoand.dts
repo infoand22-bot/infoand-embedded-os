@@ -114,7 +114,8 @@
 	pmic: pmic@74 {
 		compatible = "ti,tps6586x";
 		reg = <0x74>;
-		/* TODO: validar no source P5 — mapear INT_EXTERNAL_PMU para IRQ Tegra. */
+		/* INT_EXTERNAL_PMU = INT_TRI_BASE + 22 = GIC SPI 86; PMC configured active-low. */
+		interrupts = <GIC_SPI 86 IRQ_TYPE_LEVEL_LOW>;
 		status = "disabled";
 
 		regulators {
